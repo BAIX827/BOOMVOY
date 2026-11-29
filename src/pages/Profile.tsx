@@ -10,6 +10,7 @@ import { ThemePreview } from '../ThemeDecor'
 import { acceptDownloadedSnapshot, createSyncSnapshot, downloadSnapshot, restoreLocalPhotos, uploadSnapshot, type SyncConflict } from '../syncClient'
 import { isSyncSnapshot, mergeImportedProfile } from '../syncSchema'
 import { ProviderSettingsPanel } from '../ProviderSettingsPanel'
+import { AccountCard } from '../AccountCard'
 import { activePlaces } from '../domain'
 import boomiImg from '../assets/boomi.png'
 
@@ -150,6 +151,7 @@ export default function Profile() {
         <div className="k-card bg-mint"><b>{checkins}</b><small>{t('k.me.checkins')}</small></div>
         <div className="k-card bg-peach"><b>{mine.length}</b><small>{t('k.me.trips')}</small></div>
       </div>
+      <AccountCard />
       <CollaborationJoin />
       <div className="paper mb-6 space-y-4 p-6">
         <div>

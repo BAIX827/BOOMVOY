@@ -454,3 +454,19 @@ label { font-weight: 800; }
 .k-scene-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; background: var(--ground) repeat-x left bottom / auto 38px; }
 .k-bar-sm { height: 14px; border-width: 2px; }
 .k-bar-sm > i { border-right-width: 2px; }
+
+/* 我 → 账号和 AI 额度 (AccountCard.tsx) */
+.k-acct { margin: 0 0 24px; padding: 18px 20px; display: grid; gap: 10px; }
+.k-acct-title { font-size: 1.1rem; font-weight: 900; color: var(--ink); }
+.k-acct-text { font-size: .92rem; line-height: 1.55; color: var(--ink); opacity: .85; }
+.k-acct-note { font-size: .88rem; line-height: 1.5; color: var(--ink); background: var(--butter); border-radius: 12px; padding: 8px 12px; }
+.k-acct-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--ink); }
+.k-acct-row b { font-size: 1.15rem; font-weight: 900; }
+.k-acct-row small { font-weight: 700; opacity: .6; font-size: .8rem; }
+.k-acct .btn { justify-self: start; }
+.k-apple { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  background: #000; color: #fff; font-weight: 800; font-size: 1rem; border: var(--outline); box-shadow: 0 4px 0 var(--ink); justify-self: start; }
+.k-apple:disabled { opacity: .6; }
+.k-apple:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.k-apple { gap: 8px; }
+.k-apple-logo { font-size: 1.15rem; line-height: 1; font-family: -apple-system, system-ui, sans-serif; }

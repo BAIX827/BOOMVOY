@@ -134,7 +134,7 @@ export default function DaySuggest({ city, date, weather, existing, planned = []
       setSource(result.source)
       setPicked(0)
       setExcluded(new Set())
-      setError(result.error ? result.source === 'local' && result.items.length ? t('suggest.serviceFallback') : t(`suggest.${result.error}`) : '')
+      setError(result.cloudMessage ? result.cloudMessage : result.error ? result.source === 'local' && result.items.length ? t('suggest.serviceFallback') : t(`suggest.${result.error}`) : '')
       if (result.cached) setStatus(t('suggest.cached'))
     } catch {
       if (id === generation.current && !abort.signal.aborted) setError(t('suggest.failed'))

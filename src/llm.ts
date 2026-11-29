@@ -1,3 +1,4 @@
+import { aiFetch } from './cloudAi'
 import { RequestCache } from './requestCache'
 import { providerConfigurationRevision } from './providerGeneration'
 
@@ -50,7 +51,7 @@ async function postBackend<T>(url: string, body: unknown, timeoutMs: number): Pr
   })
   try {
     return await Promise.race([(async () => {
-      const response = await fetch(url, {
+      const response = await aiFetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

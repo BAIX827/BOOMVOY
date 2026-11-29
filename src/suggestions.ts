@@ -1,3 +1,4 @@
+import { aiFetch, CloudAiError } from './cloudAi'
 import type { Coords, PlaceSetting, PlaceStop, TransportMode, WeatherSnap } from './types'
 import { DEFAULT_RECOMMENDATION_PREFERENCES, normalizePlaceName, samePlace, scheduleSuggestion } from './recommendation'
 import type { PlannedPlace, RecommendationPreferences } from './recommendation'
@@ -21,7 +22,7 @@ type SuggestInput = {
   anchor?: PlaceStop
 }
 export type SuggestionError = 'offline' | 'failed' | 'empty' | 'timeout' | 'unavailable' | 'quality'
-export type SuggestionResult = { items: DaySuggestion[]; source: 'local' | 'api'; error?: SuggestionError; cached?: boolean }
+export type SuggestionResult = { items: DaySuggestion[]; source: 'local' | 'api'; error?: SuggestionError; cached?: boolean; cloudMessage?: string }
 const suggestionCache = new RequestCache<DaySuggestion[]>({ ttlMs: 10 * 60 * 1000, maxEntries: 40 })
 
 function place(name: [string, string], coords: [number, number], time: string, durationMin: number, setting: PlaceSetting = 'outdoor', category = '景点'): LocalPlace {
@@ -194,7 +195,7 @@ async function requestJson(url: string, init: RequestInit, timeoutMs: number, si
   try {
     return await Promise.race([
       (async () => {
-        const response = await fetch(url, { ...init, signal: controller.signal })
+        const response = await aiFetch(url, { ...init, signal: controller.signal })
         if (!response.ok) {
           const failure: unknown = response.headers.get('content-type')?.includes('application/json') ? await response.json() : undefined
           if (record(failure) && failure.error === 'provider_quality_failed') throw new UnusableResponse('quality')
@@ -392,6 +393,6 @@ export async function suggestDays(input: SuggestInput): Promise<SuggestionResult
   } catch (error) {
     checkCancelled(input.signal)
     if (error instanceof Error && error.name === 'AbortError') throw error
-    return { items: localSuggestions(input), source: 'local', error: error instanceof UnusableResponse ? error.reason : error instanceof RequestTimeout ? 'timeout' : error instanceof TypeError ? 'offline' : 'failed' }
+    return { items: localSuggestions(input), source: 'local', error: error instanceof UnusableResponse ? error.reason : error instanceof RequestTimeout ? 'timeout' : error instanceof TypeError ? 'offline' : 'failed', cloudMessage: error instanceof CloudAiError ? error.message : undefined }
   }
 }

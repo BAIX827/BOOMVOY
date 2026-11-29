@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { CloudAiError } from './cloudAi'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, MessageCircle, X } from 'lucide-react'
 import { useApp } from './store'
@@ -274,8 +275,8 @@ export default function GuideCat() {
         return
       }
       setMsgs((m) => [...m, { who: 'boomi', text: t('chat.unknown') }])
-    } catch {
-      if (version === replyVersion.current && !abort.signal.aborted) setMsgs((m) => [...m, { who: 'boomi', text: t('chat.unknown') }])
+    } catch (error) {
+      if (version === replyVersion.current && !abort.signal.aborted) setMsgs((m) => [...m, { who: 'boomi', text: error instanceof CloudAiError ? error.message : t('chat.unknown') }])
     } finally {
       if (version === replyVersion.current) { setBusy(false); sending.current = false }
     }

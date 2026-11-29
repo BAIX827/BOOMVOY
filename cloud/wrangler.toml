@@ -1,0 +1,26 @@
+# BoomVoy AI 中转：App 里不放 OpenAI 密钥。用户用 Apple（iCloud）登录，每人送一笔免费 AI 额度，
+# 每次调用按 OpenAI 实际用量记账；没登录或额度用完时，App 的其他功能照常可用。
+# Secrets (wrangler secret put …): OPENAI_API_KEY, SESSION_SECRET, ADMIN_TOKEN.
+name = "boomvoy-ai"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+APPLE_AUDIENCE = "com.baricy.boomvoy"
+OPENAI_BASE = "https://api.openai.com"
+# AI model tiers; which one is used is switched in /admin (省钱 = low, default; 正常 = normal).
+MODEL_LOW = "gpt-4o-mini"
+MODEL_NORMAL = "gpt-4.1-mini"
+# Defaults until changed in /admin (US$): free trial per account, and the total across everyone per month.
+DEFAULT_USER_LIMIT = "1"
+DEFAULT_MONTHLY_CAP = "50"
+
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ledger"]

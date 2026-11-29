@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-13 -10 270 180"><title>富士山的白色雪冠、云和湖岸</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 0) scale(1 1)">
+<g transform="translate(5 4)">
+  <g style="stroke:none;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="196" cy="38" r="14" style="fill:#ffd98a"/>
+    <path d="M36 46 q6 -12 18 -6 q6 -10 16 -2 q12 0 10 10 h-44 z" style="fill:#fffdf5"/>
+    <path d="M18 142 L100 44 Q120 26 140 44 L222 142 Z" style="fill:#b7d3f2"/>
+    <path d="M100 44 Q120 26 140 44 L160 68 L147 61 L134 72 L120 61 L106 72 L93 61 L80 68 Z" style="fill:#fffdf5"/>
+    <path d="M0 152 Q50 116 104 138 Q160 108 240 150 L240 160 L0 160 Z" style="fill:#bfe6c6"/>
+    <path d="M150 152 q10 -18 20 0 M168 150 q8 -14 16 0" style="fill:none"/>
+  </g>
+</g>
+  <g style="stroke:#3b2f2a;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="196" cy="38" r="14" style="fill:none"/>
+    <path d="M36 46 q6 -12 18 -6 q6 -10 16 -2 q12 0 10 10 h-44 z" style="fill:none"/>
+    <path d="M18 142 L100 44 Q120 26 140 44 L222 142 Z" style="fill:none"/>
+    <path d="M100 44 Q120 26 140 44 L160 68 L147 61 L134 72 L120 61 L106 72 L93 61 L80 68 Z" style="fill:none"/>
+    <path d="M0 152 Q50 116 104 138 Q160 108 240 150 L240 160 L0 160 Z" style="fill:none"/>
+    <path d="M150 152 q10 -18 20 0 M168 150 q8 -14 16 0" style="fill:none"/>
+  </g>
+</g>
+</g>
+</svg>

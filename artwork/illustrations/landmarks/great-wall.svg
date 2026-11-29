@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>长城的山脊、蜿蜒城墙和两座敌楼</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 132l41 -42 22 5 37 -47 38 24 28 -20 44 76z" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<path d="M10 132l41 -42 22 5 37 -47 38 24 28 -20 44 76z" fill="none"/>
+<path d="M20 137q55 -31 66 -51t37 -16q30 5 47 -21l8 8q-22 28 -50 25 -22 -4 -35 17t-56 38z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M20 137q55 -31 66 -51t37 -16q30 5 47 -21l8 8q-22 28 -50 25 -22 -4 -35 17t-56 38z" fill="none"/>
+<rect x="78" y="71" width="22" height="20" rx="1" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="78" y="71" width="22" height="20" rx="1" fill="none"/>
+<rect x="157" y="43" width="23" height="17" rx="1" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="157" y="43" width="23" height="17" rx="1" fill="none"/>
+<path d="M77 72v-7h6v4h7v-5h8v8m58 -29v-7h6v4h8v-5h8v8" fill="none"/>
+<path d="M85 88v-4.4q3.7 -7.2 7.4 0V88" fill="none"/>
+</g>
+</svg>

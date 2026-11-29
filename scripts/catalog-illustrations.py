@@ -16,9 +16,11 @@ parser.add_argument('--archive', action='store_true', help='Create and verify a 
 args = parser.parse_args()
 local_manifest = ROOT / 'output/illustration-masters/generation.json'
 public_manifest = ROOT / 'docs/illustration-generation.json'
-generation_file = local_manifest if local_manifest.exists() else public_manifest
-generation = json.loads(generation_file.read_text(encoding='utf-8'))
-if local_manifest.exists():
+generation_file = public_manifest
+generation = json.loads(public_manifest.read_text(encoding='utf-8'))
+if local_manifest.exists() and not any(a.get('vector') for a in generation['assets']):
+    generation_file = local_manifest
+    generation = json.loads(local_manifest.read_text(encoding='utf-8'))
     portable = {**generation, 'assets': [
         {key: value for key, value in entry.items() if key not in ('source', 'originalSource')}
         for entry in generation['assets']
@@ -53,6 +55,8 @@ for source in generation['assets']:
     prefix = f'boomvoy/illustrations/v{version}/{kind}/{asset_id}'
     assets.append({'id': asset_id, 'kind': kind, 'version': version, 'name': source['name'],
                    'country': source['country'], 'region': source['region'], 'master': master, 'web': web, 'web480': web480,
+                   **({'vector': source['vector'], 'vectorSha256': hashlib.sha256((ROOT / source['vector']).read_bytes()).hexdigest()}
+                      if source.get('vector') else {}),
                    'provenance': {'tool': generation['tool'], 'date': source.get('date', generation['date']),
                                   'prompt': source['prompt'],
                                   'styleReference': source.get('styleReference', generation['reference']),
@@ -81,17 +85,18 @@ for a in reversed(assets):
     title = html.escape(a['name']['zh'])
     english = html.escape(a['name']['en'])
     search = html.escape(' '.join([a['id'], a['name']['zh'], a['name']['en'], a['country'] or '', regions[a['region']]]), quote=True)
+    vector_link = f'<a href="../../{html.escape(a["vector"], quote=True)}" download>SVG 原稿</a>' if a.get('vector') else ''
     cards.append(f'''<article data-search="{search}" data-region="{a['region']}" data-kind="{a['kind']}">
 <div class="art"><img src="../../{a['web480']['path']}" srcset="../../{a['web480']['path']} 480w, ../../{a['web']['path']} 960w" sizes="auto, (max-width:560px) calc(100vw - 66px), (max-width:900px) 40vw, 360px" alt="{title}插画" loading="lazy" width="960" height="640"></div>
 <h2>{title} <small>v{a['version']}</small></h2><p>{english} · {regions[a['region']]}</p>
 <p class="size">小图 {a['web480']['bytes'] / 1024:.0f} KiB · 大图 {a['web']['bytes'] / 1024:.0f} KiB · 母版 {a['master']['bytes'] / 1_000_000:.2f} MB</p>
-<nav aria-label="{title}文件"><a href="../../{a['web480']['path']}" download>480px WebP</a><a href="../../{a['web']['path']}" download>960px WebP</a><a href="../../{a['master']['path']}" download>PNG 母版</a></nav>
-<details><summary>提示词与校验值</summary><p>{html.escape(a['provenance']['prompt'])}</p><p>{html.escape(a['provenance']['refinement'] or '')}</p><p class="hash">480px SHA-256: {a['web480']['sha256']}</p><p class="hash">960px SHA-256: {a['web']['sha256']}</p><p class="hash">PNG SHA-256: {a['master']['sha256']}</p></details></article>''')
+<nav aria-label="{title}文件"><a href="../../{a['web480']['path']}" download>480px WebP</a><a href="../../{a['web']['path']}" download>960px WebP</a><a href="../../{a['master']['path']}" download>PNG 母版</a>{vector_link}</nav>
+<details><summary>绘制内容与校验值</summary><p>{html.escape(a['provenance']['prompt'])}</p><p>{html.escape(a['provenance']['refinement'] or '')}</p><p class="hash">480px SHA-256: {a['web480']['sha256']}</p><p class="hash">960px SHA-256: {a['web']['sha256']}</p><p class="hash">PNG SHA-256: {a['master']['sha256']}</p></details></article>''')
 options = ''.join(f'<option value="{key}">{value}</option>' for key, value in regions.items())
 page = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BOOMVOY 素材目录</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f1e7;color:#263950;font:16px/1.6 system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:32px 24px}h1{font-size:30px;margin:0}header p{max-width:780px}.controls{display:flex;gap:12px;flex-wrap:wrap;padding:16px 0}label{display:flex;align-items:center;gap:8px}input,select{font:inherit;padding:10px;border:1px solid #a5aa9e;border-radius:6px;background:#fffdf7;min-height:44px}input{width:260px;max-width:100%}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}article{min-width:0;background:#fffdf7;border:1px solid #ddd8ca;padding:16px;border-radius:8px}article[hidden]{display:none}.art{background:linear-gradient(45deg,#e8e5db 25%,transparent 25%,transparent 75%,#e8e5db 75%),linear-gradient(45deg,#e8e5db 25%,#f8f6ef 25%,#f8f6ef 75%,#e8e5db 75%);background-size:20px 20px;background-position:0 0,10px 10px;border-radius:4px}img{display:block;width:100%;height:180px;object-fit:contain}h2{font-size:19px;margin:12px 0 0}small,.size{font-size:13px;color:#576459}article p{margin:4px 0}nav{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}a{color:#263950;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}details{border-top:1px solid #ddd8ca;padding-top:10px}summary{cursor:pointer;min-height:44px;display:list-item}details p{font-size:13px}.hash{overflow-wrap:anywhere}#empty{padding:30px 0}footer{font-size:13px;color:#576459;margin-top:32px}@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){main{padding:24px 16px}.grid{grid-template-columns:minmax(0,1fr)}label{width:100%;justify-content:space-between}input,select{flex:1;min-width:0}h1{font-size:26px}img{height:150px}}
-</style><main><header><h1>BOOMVOY 素材目录</h1><p>海军蓝细线与淡水彩 · 透明背景 · 城市地标为概念式组合</p><p>__TOTALS__</p><p>此目录供素材整理与检查；母版已保存到项目。本地 ZIP 是迁移包，尚未验证异地备份。</p></header>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e7;color:#263950;font:16px/1.6 system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:32px 24px}h1{font-size:30px;margin:0}header p{max-width:780px}.controls{display:flex;gap:12px;flex-wrap:wrap;padding:16px 0}label{display:flex;align-items:center;gap:8px}input,select{font:inherit;padding:10px;border:1px solid #a5aa9e;border-radius:6px;background:#fffdf7;min-height:44px}input{width:260px;max-width:100%}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}article{min-width:0;background:#fffdf7;border:1px solid #ddd8ca;padding:16px;border-radius:8px}article[hidden]{display:none}.art{background:#c9eedb}img{display:block;width:100%;height:180px;object-fit:contain}h2{font-size:19px;margin:12px 0 0}small,.size{font-size:13px;color:#576459}article p{margin:4px 0}nav{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}a{color:#263950;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}details{border-top:1px solid #ddd8ca;padding-top:10px}summary{cursor:pointer;min-height:44px;display:list-item}details p{font-size:13px}.hash{overflow-wrap:anywhere}#empty{padding:30px 0}footer{font-size:13px;color:#576459;margin-top:32px}@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){main{padding:24px 16px}.grid{grid-template-columns:minmax(0,1fr)}label{width:100%;justify-content:space-between}input,select{flex:1;min-width:0}h1{font-size:26px}img{height:150px}}
+</style><main><header><h1>BOOMVOY 素材目录</h1><p>__TOTALS__</p></header>
 <div class="controls"><label>搜索 <input id="search" type="search" placeholder="城市、景点、国家或文件名"></label><label>地区 <select id="region"><option value="">全部地区</option>__OPTIONS__</select></label><label>类别 <select id="kind"><option value="">全部类别</option><option value="cities">城市与地区</option><option value="landmarks">著名景点</option><option value="generic">通用风景</option></select></label></div>
 <p id="count" role="status" aria-live="polite"></p><div class="grid">__CARDS__</div><p id="empty" hidden>没有匹配的素材。</p><footer>由 scripts/catalog-illustrations.py 生成。修改源清单后重新运行；网页图片与母版有独立 SHA-256 记录。</footer></main>
 <script>
@@ -112,6 +117,8 @@ if args.archive:
              ROOT / 'scripts/verify-illustration-archive.py',
              ROOT / 'docs/ASSET_STORAGE.md'}
     paths.update((ROOT / 'docs/illustration-prompts').glob('*.md'))
+    paths.update(ROOT / a['vector'] for a in assets if a.get('vector'))
+    paths.add(ROOT / 'scripts/render-illustration-masters.cjs')
     for a in assets:
         paths.update([ROOT / a[kind]['path'] for kind in ['master', 'web', 'web480']])
     # Include metadata and scripts too: each changed snapshot gets a new name.
@@ -137,6 +144,7 @@ if args.archive:
     receipt = {'schemaVersion': 1, 'status': 'local-archive-verified; cloud-backup-deferred',
                'archivePath': archive.relative_to(ROOT).as_posix(), 'sha256': checksum,
                'bytes': archive.stat().st_size, 'assetCount': len(assets), 'imageFileCount': len(assets) * 3,
+               'vectorFileCount': sum(1 for a in assets if a.get('vector')),
                'inventorySha256': hashlib.sha256(manifest.read_bytes()).hexdigest()}
     (ROOT / 'docs/illustration-archive.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'Verified archive: {archive.relative_to(ROOT)} ({archive.stat().st_size} bytes)')

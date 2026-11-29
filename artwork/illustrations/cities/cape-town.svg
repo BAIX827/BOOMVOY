@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>桌山平顶下的开普敦港口与小船</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 -9) scale(1 1)">
+<path d="M10 132l33 -35 16 -37 18 -1 5 -7 75 0 9 19 18 7 17 35 25 19z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M10 132l33 -35 16 -37 18 -1 5 -7 75 0 9 19 18 7 17 35 25 19z" fill="none"/>
+<path d="M61 72l-5 20m28 -30 -5 29m19 -23 -2 13m54 -18 4 25" fill="none"/>
+<path d="M12 136q34 -25 65 -13 40 -30 88 -10l61 23z" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<path d="M12 136q34 -25 65 -13 40 -30 88 -10l61 23z" fill="none"/>
+</g>
+<rect x="64" y="110" width="32" height="23" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="64" y="110" width="32" height="23" rx="1" fill="none"/>
+<path d="M62 110l18.0 -12 18.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M62 110l18.0 -12 18.0 12z" fill="none"/>
+<path d="M69 117v5m22 -5v5" fill="none"/>
+<rect x="102" y="108" width="28" height="25" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="102" y="108" width="28" height="25" rx="1" fill="none"/>
+<path d="M100 108l16.0 -12 16.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M100 108l16.0 -12 16.0 12z" fill="none"/>
+<path d="M107 115v5m18 -5v5" fill="none"/>
+<rect x="135" y="113" width="32" height="20" rx="1" fill="#cfe3fa" stroke="none" transform="translate(5 4)"/>
+<rect x="135" y="113" width="32" height="20" rx="1" fill="none"/>
+<path d="M133 113l18.0 -12 18.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M133 113l18.0 -12 18.0 12z" fill="none"/>
+<path d="M140 120v5m22 -5v5" fill="none"/>
+<g transform="translate(29 110) scale(0.61 0.61)">
+<path d="M2 32h38l-8 7H10z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M2 32h38l-8 7H10z" fill="none"/>
+<path d="M22 2v27H4z" fill="#fffdf5" stroke="none" transform="translate(5 4)"/>
+<path d="M22 2v27H4z" fill="none"/>
+<path d="M26 10l10 19H26z" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<path d="M26 10l10 19H26z" fill="none"/>
+</g>
+<path d="M21 147h45m12 0h12m55 0h28m13 0h29" fill="none"/>
+</g>
+</svg>

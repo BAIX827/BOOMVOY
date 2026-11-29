@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>滨海湾的三塔船顶与擎天树</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(-5 12) scale(0.9 0.9)">
+<path d="M52 58h19q-2 37 4 74h-22q5 -36 -1 -74z" fill="#cfe3fa" stroke="none" transform="translate(5 4)"/>
+<path d="M52 58h19q-2 37 4 74h-22q5 -36 -1 -74z" fill="none"/>
+<path d="M63 69v47" fill="none"/>
+<path d="M99 58h19q-2 37 4 74h-22q5 -36 -1 -74z" fill="#cfe3fa" stroke="none" transform="translate(5 4)"/>
+<path d="M99 58h19q-2 37 4 74h-22q5 -36 -1 -74z" fill="none"/>
+<path d="M110 69v47" fill="none"/>
+<path d="M148 58h19q-2 37 4 74h-22q5 -36 -1 -74z" fill="#cfe3fa" stroke="none" transform="translate(5 4)"/>
+<path d="M148 58h19q-2 37 4 74h-22q5 -36 -1 -74z" fill="none"/>
+<path d="M159 69v47" fill="none"/>
+<path d="M32 53q61 -10 154 -11l10 -5q0 14 -16 21L50 64z" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<path d="M32 53q61 -10 154 -11l10 -5q0 14 -16 21L50 64z" fill="none"/>
+<path d="M21 147h45m12 0h12m55 0h28m13 0h29" fill="none"/>
+</g>
+<g transform="translate(166 82) scale(0.79 0.79)">
+<path d="M17 60q3 -28 -14 -45 -4 -12 25 -14 27 -1 27 10 -24 19 -22 49z" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<path d="M17 60q3 -28 -14 -45 -4 -12 25 -14 27 -1 27 10 -24 19 -22 49z" fill="none"/>
+<path d="M25 48l-3 -23 -13 -12m18 23 3 -13 17 -11" fill="none"/>
+</g>
+<g transform="translate(193 101) scale(0.53 0.53)">
+<path d="M17 60q3 -28 -14 -45 -4 -12 25 -14 27 -1 27 10 -24 19 -22 49z" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<path d="M17 60q3 -28 -14 -45 -4 -12 25 -14 27 -1 27 10 -24 19 -22 49z" fill="none"/>
+<path d="M25 48l-3 -23 -13 -12m18 23 3 -13 17 -11" fill="none"/>
+</g>
+<path d="M21 147h45m12 0h12m55 0h28m13 0h29" fill="none"/>
+</g>
+</svg>

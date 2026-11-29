@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>哈尔格林姆教堂的阶梯状立面与彩色矮屋</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M69 138V92h9v-9h8V72h8V57h8V44h8l6 -29 6 29h8v13h8v15h8v11h8v9h8v46z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M69 138V92h9v-9h8V72h8V57h8V44h8l6 -29 6 29h8v13h8v15h8v11h8v9h8v46z" fill="none"/>
+<circle cx="116" cy="56" r="6" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<circle cx="116" cy="56" r="6" fill="none"/>
+<path d="M116 52.52v3.4799999999999995l2.52 1.3800000000000001" fill="none"/>
+<path d="M105 137v-18.150000000000002q11.1 -29.7 22.2 0V137" fill="none"/>
+<path d="M78 98v27m11 -37v38m12 -56v40m30 -36v39m12 -24v38m11 -28v31" fill="none"/>
+<rect x="25" y="112" width="28" height="25" rx="1" fill="#cfe3fa" stroke="none" transform="translate(5 4)"/>
+<rect x="25" y="112" width="28" height="25" rx="1" fill="none"/>
+<path d="M23 112l16.0 -12 16.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M23 112l16.0 -12 16.0 12z" fill="none"/>
+<path d="M30 119v5m18 -5v5" fill="none"/>
+<rect x="176" y="108" width="32" height="28" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="176" y="108" width="32" height="28" rx="1" fill="none"/>
+<path d="M174 108l18.0 -12 18.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M174 108l18.0 -12 18.0 12z" fill="none"/>
+<path d="M181 115v5m22 -5v5" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>比萨斜塔倾斜的圆柱形拱廊</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(7 112 139)"><rect x="86" y="45" width="48" height="94" rx="4" fill="#fffdf5" stroke="none" transform="translate(5 4)"/>
+<rect x="86" y="45" width="48" height="94" rx="4" fill="none"/>
+<rect x="92" y="26" width="36" height="21" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="92" y="26" width="36" height="21" rx="1" fill="none"/>
+<path d="M92 26q0 -9.36 18.0 -13 18.0 3.6400000000000006 18.0 13z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M92 26q0 -9.36 18.0 -13 18.0 3.6400000000000006 18.0 13z" fill="none"/>
+<rect x="82" y="56" width="55" height="5" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="82" y="56" width="55" height="5" rx="1" fill="none"/>
+<path d="M90 54v-3.8500000000000005q3.7 -6.3 7.4 0V54" fill="none"/>
+<path d="M100 54v-3.8500000000000005q3.7 -6.3 7.4 0V54" fill="none"/>
+<path d="M110 54v-3.8500000000000005q3.7 -6.3 7.4 0V54" fill="none"/>
+<path d="M120 54v-3.8500000000000005q3.7 -6.3 7.4 0V54" fill="none"/>
+<rect x="82" y="73" width="55" height="5" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="82" y="73" width="55" height="5" rx="1" fill="none"/>
+<path d="M90 71v-3.8500000000000005q3.7 -6.3 7.4 0V71" fill="none"/>
+<path d="M100 71v-3.8500000000000005q3.7 -6.3 7.4 0V71" fill="none"/>
+<path d="M110 71v-3.8500000000000005q3.7 -6.3 7.4 0V71" fill="none"/>
+<path d="M120 71v-3.8500000000000005q3.7 -6.3 7.4 0V71" fill="none"/>
+<rect x="82" y="90" width="55" height="5" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="82" y="90" width="55" height="5" rx="1" fill="none"/>
+<path d="M90 88v-3.8500000000000005q3.7 -6.3 7.4 0V88" fill="none"/>
+<path d="M100 88v-3.8500000000000005q3.7 -6.3 7.4 0V88" fill="none"/>
+<path d="M110 88v-3.8500000000000005q3.7 -6.3 7.4 0V88" fill="none"/>
+<path d="M120 88v-3.8500000000000005q3.7 -6.3 7.4 0V88" fill="none"/>
+<rect x="82" y="107" width="55" height="5" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="82" y="107" width="55" height="5" rx="1" fill="none"/>
+<path d="M90 105v-3.8500000000000005q3.7 -6.3 7.4 0V105" fill="none"/>
+<path d="M100 105v-3.8500000000000005q3.7 -6.3 7.4 0V105" fill="none"/>
+<path d="M110 105v-3.8500000000000005q3.7 -6.3 7.4 0V105" fill="none"/>
+<path d="M120 105v-3.8500000000000005q3.7 -6.3 7.4 0V105" fill="none"/>
+<rect x="82" y="124" width="55" height="5" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="82" y="124" width="55" height="5" rx="1" fill="none"/>
+<path d="M90 122v-3.8500000000000005q3.7 -6.3 7.4 0V122" fill="none"/>
+<path d="M100 122v-3.8500000000000005q3.7 -6.3 7.4 0V122" fill="none"/>
+<path d="M110 122v-3.8500000000000005q3.7 -6.3 7.4 0V122" fill="none"/>
+<path d="M120 122v-3.8500000000000005q3.7 -6.3 7.4 0V122" fill="none"/>
+</g><path d="M170 138v-20" fill="none"/>
+<circle cx="170" cy="118" r="10" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<circle cx="170" cy="118" r="10" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

@@ -1,6 +1,10 @@
 # BOOMVOY 素材保存与分发
 
-2026-11-25 更新。App 和 GitHub Pages 使用全部 342 个 WebP 文件。公开生成清单位于 `docs/illustration-generation.json`，保留提示词、别名与项目相对路径。原机器上的生成缓存路径、171 张 PNG 母版和完整归档包继续留存在本地。下文记录 10 月整理素材时的状态。
+2026-11-29 更新。171 张无边框线条插画的可编辑 SVG 原稿在 `artwork/illustrations/`，地点、画面题材和源文件路径见 `docs/illustration-generation.json`。应用使用 342 张透明 WebP。预览目录在薄荷绿底上展示插画，提供 SVG、PNG 和两档 WebP 下载。
+
+重新导出时，先在装有 sharp 的 Node 环境运行 `node scripts/render-illustration-masters.cjs`，再用装有 Pillow 的 Python 依次运行 `python3 scripts/prepare-illustrations.py` 和 `python3 scripts/catalog-illustrations.py --archive`。完整归档路径与校验值见 `docs/illustration-archive.json`。
+
+## 旧版水彩素材存储记录
 
 更新：2026-10-16。适用：项目内置城市／风景插画。用户旅行照片、订单和个人数据不属于此公共素材流程。
 

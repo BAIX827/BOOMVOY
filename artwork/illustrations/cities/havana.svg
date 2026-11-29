@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>哈瓦那国会大厦圆顶、彩色拱廊与老爷车</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(27 22) scale(1.12 1.12)">
+<rect x="4" y="64" width="128" height="34" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="4" y="64" width="128" height="34" rx="1" fill="none"/>
+<rect x="46" y="45" width="44" height="41" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="46" y="45" width="44" height="41" rx="1" fill="none"/>
+<path d="M44 45q0 -25.2 24.0 -35 24.0 9.8 24.0 35z" fill="#9ed6cf" stroke="none" transform="translate(5 4)"/>
+<path d="M44 45q0 -25.2 24.0 -35 24.0 9.8 24.0 35z" fill="none"/>
+<rect x="64" y="7" width="8" height="9" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="64" y="7" width="8" height="9" rx="1" fill="none"/>
+<rect x="45" y="79" width="4" height="17" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="45" y="79" width="4" height="17" rx="0" fill="none"/>
+<rect x="55" y="79" width="4" height="17" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="55" y="79" width="4" height="17" rx="0" fill="none"/>
+<rect x="65" y="79" width="4" height="17" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="65" y="79" width="4" height="17" rx="0" fill="none"/>
+<rect x="75" y="79" width="4" height="17" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="75" y="79" width="4" height="17" rx="0" fill="none"/>
+<rect x="85" y="79" width="4" height="17" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="85" y="79" width="4" height="17" rx="0" fill="none"/>
+<path d="M38 79l30 -13 30 13z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M38 79l30 -13 30 13z" fill="none"/>
+<path d="M11 92v-7.15q4.81 -11.700000000000001 9.62 0V92" fill="none"/>
+<path d="M24 92v-7.15q4.81 -11.700000000000001 9.62 0V92" fill="none"/>
+<path d="M103 92v-7.15q4.4399999999999995 -11.700000000000001 8.879999999999999 0V92" fill="none"/>
+<path d="M115 92v-7.15q4.4399999999999995 -11.700000000000001 8.879999999999999 0V92" fill="none"/>
+</g>
+<rect x="172" y="102" width="40" height="30" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="172" y="102" width="40" height="30" rx="1" fill="none"/>
+<path d="M177 131v-11.55q4.4399999999999995 -18.900000000000002 8.879999999999999 0V131" fill="none"/>
+<path d="M189 131v-11.55q4.4399999999999995 -18.900000000000002 8.879999999999999 0V131" fill="none"/>
+<path d="M128 130l10 -3 8 -10h21l11 9 13 2v8h-64z" fill="#9ed6cf" stroke="none" transform="translate(5 4)"/>
+<path d="M128 130l10 -3 8 -10h21l11 9 13 2v8h-64z" fill="none"/>
+<circle cx="142" cy="136" r="4" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<circle cx="142" cy="136" r="4" fill="none"/>
+<circle cx="178" cy="136" r="4" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<circle cx="178" cy="136" r="4" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

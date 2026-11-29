@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>东山五重塔与两侧的树</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 0) scale(1 1)">
+<g transform="translate(5 4)">
+  <g style="stroke:none;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="48" cy="118" r="26" style="fill:#bfe6c6"/>
+    <circle cx="196" cy="116" r="28" style="fill:#bfe6c6"/>
+    <path d="M120 6 V30" style="fill:none"/>
+    <path d="M114 16h12M114 23h12" style="fill:none" stroke-width="3"/>
+    <rect x="106" y="34" width="28" height="14" style="fill:#ffe6bd"/>
+    <path d="M84 40 Q120 26 156 40 L148 46 Q120 36 92 46 Z" style="fill:#a9bde6"/>
+    <rect x="102" y="56" width="36" height="16" style="fill:#ffe6bd"/>
+    <path d="M78 62 Q120 46 162 62 L154 68 Q120 56 86 68 Z" style="fill:#a9bde6"/>
+    <rect x="98" y="78" width="44" height="18" style="fill:#ffe6bd"/>
+    <path d="M72 86 Q120 68 168 86 L160 92 Q120 80 80 92 Z" style="fill:#a9bde6"/>
+    <rect x="94" y="102" width="52" height="34" style="fill:#ffe6bd"/>
+    <path d="M66 110 Q120 90 174 110 L166 116 Q120 102 74 116 Z" style="fill:#a9bde6"/>
+    <rect x="112" y="118" width="16" height="18" rx="2" style="fill:#ff9a85"/>
+    <path d="M60 136 H180 L188 148 H52 Z" style="fill:#efe4d6"/>
+  </g>
+</g>
+  <g style="stroke:#3b2f2a;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="48" cy="118" r="26" style="fill:none"/>
+    <circle cx="196" cy="116" r="28" style="fill:none"/>
+    <path d="M120 6 V30" style="fill:none"/>
+    <path d="M114 16h12M114 23h12" style="fill:none" stroke-width="3"/>
+    <rect x="106" y="34" width="28" height="14" style="fill:none"/>
+    <path d="M84 40 Q120 26 156 40 L148 46 Q120 36 92 46 Z" style="fill:none"/>
+    <rect x="102" y="56" width="36" height="16" style="fill:none"/>
+    <path d="M78 62 Q120 46 162 62 L154 68 Q120 56 86 68 Z" style="fill:none"/>
+    <rect x="98" y="78" width="44" height="18" style="fill:none"/>
+    <path d="M72 86 Q120 68 168 86 L160 92 Q120 80 80 92 Z" style="fill:none"/>
+    <rect x="94" y="102" width="52" height="34" style="fill:none"/>
+    <path d="M66 110 Q120 90 174 110 L166 116 Q120 102 74 116 Z" style="fill:none"/>
+    <rect x="112" y="118" width="16" height="18" rx="2" style="fill:none"/>
+    <path d="M60 136 H180 L188 148 H52 Z" style="fill:none"/>
+  </g>
+</g>
+</g>
+</svg>

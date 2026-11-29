@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-13 -10 270 180"><title>大阪城的层叠屋顶、石垣与护城河</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 0) scale(1 1)">
+<g transform="translate(5 4)">
+  <g style="stroke:none;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M54 148 L70 104 H170 L186 148 Z" style="fill:#efe4d6"/>
+    <path d="M74 120h92M66 134h108" style="fill:none" stroke-width="3"/>
+    <rect x="84" y="80" width="72" height="24" style="fill:#ffe6bd"/>
+    <path d="M70 84 Q120 66 170 84 L162 90 Q120 76 78 90 Z" style="fill:#a9bde6"/>
+    <rect x="96" y="54" width="48" height="22" style="fill:#ffe6bd"/>
+    <path d="M84 58 Q120 42 156 58 L148 64 Q120 52 92 64 Z" style="fill:#a9bde6"/>
+    <rect x="106" y="32" width="28" height="18" style="fill:#ffe6bd"/>
+    <path d="M96 36 Q120 18 144 36 L138 42 Q120 30 102 42 Z" style="fill:#a9bde6"/>
+    <circle cx="104" cy="22" r="4" style="fill:#ffd98a"/><circle cx="136" cy="22" r="4" style="fill:#ffd98a"/>
+    <path d="M100 90v8M120 90v8M140 90v8M112 62v8M128 62v8" style="fill:none" stroke-width="3"/>
+    <path d="M0 152 Q60 140 120 150 Q180 140 240 152 L240 160 L0 160 Z" style="fill:#cfe3fa"/>
+  </g>
+</g>
+  <g style="stroke:#3b2f2a;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M54 148 L70 104 H170 L186 148 Z" style="fill:none"/>
+    <path d="M74 120h92M66 134h108" style="fill:none" stroke-width="3"/>
+    <rect x="84" y="80" width="72" height="24" style="fill:none"/>
+    <path d="M70 84 Q120 66 170 84 L162 90 Q120 76 78 90 Z" style="fill:none"/>
+    <rect x="96" y="54" width="48" height="22" style="fill:none"/>
+    <path d="M84 58 Q120 42 156 58 L148 64 Q120 52 92 64 Z" style="fill:none"/>
+    <rect x="106" y="32" width="28" height="18" style="fill:none"/>
+    <path d="M96 36 Q120 18 144 36 L138 42 Q120 30 102 42 Z" style="fill:none"/>
+    <circle cx="104" cy="22" r="4" style="fill:none"/><circle cx="136" cy="22" r="4" style="fill:none"/>
+    <path d="M100 90v8M120 90v8M140 90v8M112 62v8M128 62v8" style="fill:none" stroke-width="3"/>
+    <path d="M0 152 Q60 140 120 150 Q180 140 240 152 L240 160 L0 160 Z" style="fill:none"/>
+  </g>
+</g>
+</g>
+</svg>

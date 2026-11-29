@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>爱丁堡城堡的城墙与陡峭火山岩台</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 135l34 -28 18 -25 61 -8 33 14 24 26 34 15z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M12 135l34 -28 18 -25 61 -8 33 14 24 26 34 15z" fill="none"/>
+<rect x="59" y="68" width="30" height="27" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="59" y="68" width="30" height="27" rx="1" fill="none"/>
+<rect x="86" y="72" width="73" height="23" rx="1" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="86" y="72" width="73" height="23" rx="1" fill="none"/>
+<path d="M101 95v-40h38v40h-10.260000000000002v-13.600000000000001a8.74 10.4 0 0 0 -17.48 0v13.600000000000001z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M101 95v-40h38v40h-10.260000000000002v-13.600000000000001a8.74 10.4 0 0 0 -17.48 0v13.600000000000001z" fill="none"/>
+<path d="M101 55v-6h6v3h7v-4h7v4h7v-4h6" fill="none"/>
+<path d="M57 68v-6h6v4h8v-5h6v4h7v-3" fill="none"/>
+<rect x="154" y="112" width="25" height="23" rx="1" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<rect x="154" y="112" width="25" height="23" rx="1" fill="none"/>
+<path d="M152 112l14.5 -12 14.5 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M152 112l14.5 -12 14.5 12z" fill="none"/>
+<path d="M159 119v5m15 -5v5" fill="none"/>
+<rect x="183" y="117" width="26" height="19" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="183" y="117" width="26" height="19" rx="1" fill="none"/>
+<path d="M181 117l15.0 -12 15.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M181 117l15.0 -12 15.0 12z" fill="none"/>
+<path d="M188 124v5m16 -5v5" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

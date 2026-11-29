@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>通用乡村农舍、田垄和蜿蜒小路</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M11 116q43 -62 108 -23 45 -36 99 12v26H12z" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<path d="M11 116q43 -62 108 -23 45 -36 99 12v26H12z" fill="none"/>
+<rect x="64" y="86" width="39" height="31" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="64" y="86" width="39" height="31" rx="1" fill="none"/>
+<path d="M62 86l21.5 -12 21.5 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M62 86l21.5 -12 21.5 12z" fill="none"/>
+<path d="M69 93v5m29 -5v5" fill="none"/>
+<rect x="70" y="97" width="10" height="19" rx="1" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="70" y="97" width="10" height="19" rx="1" fill="none"/>
+<path d="M36 122v-28" fill="none"/>
+<circle cx="36" cy="94" r="14" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<circle cx="36" cy="94" r="14" fill="none"/>
+<path d="M86 142q42 -12 34 -21 -8 -9 18 -16 -13 9 -5 15 22 13 -16 23z" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<path d="M86 142q42 -12 34 -21 -8 -9 18 -16 -13 9 -5 15 22 13 -16 23z" fill="none"/>
+<path d="M150 132l43 -17m-30 24 42 -16" fill="none"/>
+<path d="M145 125l30 -12m-23 28 39 -16" fill="none"/>
+</g>
+</svg>

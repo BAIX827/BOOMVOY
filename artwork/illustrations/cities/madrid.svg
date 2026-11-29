@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>马德里皇宫和五门洞的阿尔卡拉门</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="24" y="76" width="125" height="50" rx="1" fill="#fffdf5" stroke="none" transform="translate(5 4)"/>
+<rect x="24" y="76" width="125" height="50" rx="1" fill="none"/>
+<path d="M20 76l11 -12h111l11 12z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M20 76l11 -12h111l11 12z" fill="none"/>
+<rect x="70" y="57" width="34" height="22" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="70" y="57" width="34" height="22" rx="1" fill="none"/>
+<path d="M76 57q0 -9.36 11.5 -13 11.5 3.6400000000000006 11.5 13z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M76 57q0 -9.36 11.5 -13 11.5 3.6400000000000006 11.5 13z" fill="none"/>
+<path d="M32 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M46 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M60 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M74 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M88 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M102 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M116 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<path d="M130 112v-8.8q5.18 -14.4 10.36 0V112" fill="none"/>
+<rect x="127" y="103" width="80" height="32" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="127" y="103" width="80" height="32" rx="1" fill="none"/>
+<path d="M132 134v-12.32q4.4399999999999995 -20.16 8.879999999999999 0V134" fill="none"/>
+<path d="M144 134v-12.32q4.4399999999999995 -20.16 8.879999999999999 0V134" fill="none"/>
+<path d="M156 134v-12.32q4.4399999999999995 -20.16 8.879999999999999 0V134" fill="none"/>
+<path d="M168 134v-12.32q4.4399999999999995 -20.16 8.879999999999999 0V134" fill="none"/>
+<path d="M180 134v-12.32q4.4399999999999995 -20.16 8.879999999999999 0V134" fill="none"/>
+<path d="M192 134v-12.32q4.4399999999999995 -20.16 8.879999999999999 0V134" fill="none"/>
+<rect x="148" y="94" width="37" height="9" rx="1" fill="#fff3c9" stroke="none" transform="translate(5 4)"/>
+<rect x="148" y="94" width="37" height="9" rx="1" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

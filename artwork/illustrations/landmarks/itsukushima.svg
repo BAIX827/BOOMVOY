@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>严岛水中大鸟居、斜撑与水面</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(48 28) scale(1.6 1.6)">
+<rect x="10" y="10" width="7" height="60" rx="1" fill="#ff9a85" stroke="none" transform="translate(5 4)"/>
+<rect x="10" y="10" width="7" height="60" rx="1" fill="none"/>
+<rect x="64" y="10" width="7" height="60" rx="1" fill="#ff9a85" stroke="none" transform="translate(5 4)"/>
+<rect x="64" y="10" width="7" height="60" rx="1" fill="none"/>
+<path d="M0 4q40 7 81 0l-2 7q-39 5 -77 0z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M0 4q40 7 81 0l-2 7q-39 5 -77 0z" fill="none"/>
+<rect x="6" y="24" width="70" height="5" rx="1" fill="#ff9a85" stroke="none" transform="translate(5 4)"/>
+<rect x="6" y="24" width="70" height="5" rx="1" fill="none"/>
+</g>
+<path d="M65 133l-6 6m18 -2 9 -10m70 6 -8 7m18 -6 9 6" fill="none"/>
+<path d="M21 147h45m12 0h12m55 0h28m13 0h29" fill="none"/>
+</g>
+</svg>

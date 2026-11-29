@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>北京祈年殿与城墙上的金瓦殿顶</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="16" y="111" width="61" height="23" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="16" y="111" width="61" height="23" rx="1" fill="none"/>
+<path d="M10 108q20.720000000000002 2 37.0 -13 16.28 13 37.0 13l-5 6h-64z" fill="#ffd98a" stroke="none" transform="translate(5 4)"/>
+<path d="M10 108q20.720000000000002 2 37.0 -13 16.28 13 37.0 13l-5 6h-64z" fill="none"/>
+<g transform="translate(55 10) scale(0.9 0.9)">
+<rect x="40" y="137" width="158" height="5" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="40" y="137" width="158" height="5" rx="0" fill="none"/>
+<rect x="44" y="132" width="150" height="5" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="44" y="132" width="150" height="5" rx="0" fill="none"/>
+<rect x="48" y="127" width="142" height="5" rx="0" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="48" y="127" width="142" height="5" rx="0" fill="none"/>
+<rect x="67" y="91" width="105" height="32" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="67" y="91" width="105" height="32" rx="1" fill="none"/>
+<path d="M45 91q41.440000000000005 2 74.0 -21 32.56 21 74.0 21l-5 6h-138z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M45 91q41.440000000000005 2 74.0 -21 32.56 21 74.0 21l-5 6h-138z" fill="none"/>
+<rect x="83" y="69" width="75" height="17" rx="1" fill="#ff9a85" stroke="none" transform="translate(5 4)"/>
+<rect x="83" y="69" width="75" height="17" rx="1" fill="none"/>
+<path d="M65 68q31.080000000000002 2 55.5 -18 24.42 18 55.5 18l-5 6h-101z" fill="#b7d3f2" stroke="none" transform="translate(5 4)"/>
+<path d="M65 68q31.080000000000002 2 55.5 -18 24.42 18 55.5 18l-5 6h-101z" fill="none"/>
+<rect x="99" y="49" width="44" height="14" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="99" y="49" width="44" height="14" rx="1" fill="none"/>
+<path d="M84 49q20.720000000000002 2 37.0 -22 16.28 22 37.0 22l-5 6h-64z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M84 49q20.720000000000002 2 37.0 -22 16.28 22 37.0 22l-5 6h-64z" fill="none"/>
+<circle cx="121" cy="25" r="3" fill="#ffd98a" stroke="none" transform="translate(5 4)"/>
+<circle cx="121" cy="25" r="3" fill="none"/>
+<path d="M84 101v15m24 -15v15m24 -15v15m23 -15v15" fill="none"/>
+</g>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

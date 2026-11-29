@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-13 -10 270 180"><title>朱红色鸟居与林间参道</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 0) scale(1 1)">
+<g transform="translate(5 4)">
+  <g style="stroke:none;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="28" cy="96" r="26" style="fill:#bfe6c6"/>
+    <circle cx="214" cy="92" r="28" style="fill:#bfe6c6"/>
+    <path d="M100 150 L110 112 H130 L140 150 Z" style="fill:#efe4d6"/>
+    <path d="M40 30 Q120 16 200 30 L194 42 Q120 30 46 42 Z" style="fill:#ff9a85"/>
+    <rect x="58" y="52" width="124" height="10" rx="2" style="fill:#ff9a85"/>
+    <rect x="70" y="40" width="14" height="110" rx="3" style="fill:#ff9a85"/>
+    <rect x="156" y="40" width="14" height="110" rx="3" style="fill:#ff9a85"/>
+    <rect x="112" y="40" width="16" height="12" style="fill:#fff3c9"/>
+    <path d="M66 150h22M152 150h22" style="fill:none" stroke-width="6"/>
+    <rect x="34" y="118" width="14" height="22" rx="3" style="fill:#efe4d6"/><path d="M30 118h22l-11 -10z" style="fill:#efe4d6"/>
+    <rect x="192" y="118" width="14" height="22" rx="3" style="fill:#efe4d6"/><path d="M188 118h22l-11 -10z" style="fill:#efe4d6"/>
+  </g>
+</g>
+  <g style="stroke:#3b2f2a;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="28" cy="96" r="26" style="fill:none"/>
+    <circle cx="214" cy="92" r="28" style="fill:none"/>
+    <path d="M100 150 L110 112 H130 L140 150 Z" style="fill:none"/>
+    <path d="M40 30 Q120 16 200 30 L194 42 Q120 30 46 42 Z" style="fill:none"/>
+    <rect x="58" y="52" width="124" height="10" rx="2" style="fill:none"/>
+    <rect x="70" y="40" width="14" height="110" rx="3" style="fill:none"/>
+    <rect x="156" y="40" width="14" height="110" rx="3" style="fill:none"/>
+    <rect x="112" y="40" width="16" height="12" style="fill:none"/>
+    <path d="M66 150h22M152 150h22" style="fill:none" stroke-width="6"/>
+    <rect x="34" y="118" width="14" height="22" rx="3" style="fill:none"/><path d="M30 118h22l-11 -10z" style="fill:none"/>
+    <rect x="192" y="118" width="14" height="22" rx="3" style="fill:none"/><path d="M188 118h22l-11 -10z" style="fill:none"/>
+  </g>
+</g>
+</g>
+</svg>

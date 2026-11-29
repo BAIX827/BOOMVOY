@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>布拉格城堡、圣维特教堂尖塔与查理大桥</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="34" y="92" width="134" height="21" rx="1" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="34" y="92" width="134" height="21" rx="1" fill="none"/>
+<rect x="93.4" y="60.56" width="40.2" height="41.44" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="93.4" y="60.56" width="40.2" height="41.44" rx="1" fill="none"/>
+<path d="M93.4 61.3l20.099999999999998 -16.28 20.099999999999998 16.28z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M93.4 61.3l20.099999999999998 -16.28 20.099999999999998 16.28z" fill="none"/>
+<rect x="80" y="45.76" width="13.4" height="56.24" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="80" y="45.76" width="13.4" height="56.24" rx="1" fill="none"/>
+<path d="M78.5 45.76l8.2 -18.5 8.2 18.5z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M78.5 45.76l8.2 -18.5 8.2 18.5z" fill="none"/>
+<path d="M82.68 64.25999999999999v-7.3260000000000005q3.86724 -11.988000000000001 7.73448 0V64.25999999999999" fill="none"/>
+<rect x="133.6" y="45.76" width="13.4" height="56.24" rx="1" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<rect x="133.6" y="45.76" width="13.4" height="56.24" rx="1" fill="none"/>
+<path d="M132.1 45.76l8.2 -18.5 8.2 18.5z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M132.1 45.76l8.2 -18.5 8.2 18.5z" fill="none"/>
+<path d="M136.28 64.25999999999999v-7.3260000000000005q3.86724 -11.988000000000001 7.73448 0V64.25999999999999" fill="none"/>
+<path d="M106.13 102v-12.21q7.436999999999999 -19.98 14.873999999999999 0V102" fill="none"/>
+<rect x="43" y="79" width="14" height="30" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="43" y="79" width="14" height="30" rx="1" fill="none"/>
+<path d="M40.0 79l10.0 -12.6 10.0 12.6z" fill="#a9bde6" stroke="none" transform="translate(5 4)"/>
+<path d="M40.0 79l10.0 -12.6 10.0 12.6z" fill="none"/>
+<path d="M46.92 97v-4.95q3.0562 -8.1 6.1124 0V97" fill="none"/>
+<path d="M20 115l194 -9v18h-11q-10 -20 -20 1h-18q-13 -21 -25 2h-18q-13 -20 -24 1H77q-12 -20 -25 2H21z" fill="#efe4d6" stroke="none" transform="translate(5 4)"/>
+<path d="M20 115l194 -9v18h-11q-10 -20 -20 1h-18q-13 -21 -25 2h-18q-13 -20 -24 1H77q-12 -20 -25 2H21z" fill="none"/>
+<path d="M21 147h45m12 0h12m55 0h28m13 0h29" fill="none"/>
+</g>
+</svg>

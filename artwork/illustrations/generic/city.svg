@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>通用城市街区的阶梯天际线、临街拱廊与行道树</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="29" y="87" width="32" height="55" rx="2" fill="#cfe3fa" stroke="none" transform="translate(5 4)"/>
+<rect x="29" y="87" width="32" height="55" rx="2" fill="none"/>
+<path d="M34 96h22m-22 10h22" fill="none"/>
+<rect x="65" y="62" width="25" height="80" rx="2" fill="#e7dcfb" stroke="none" transform="translate(5 4)"/>
+<rect x="65" y="62" width="25" height="80" rx="2" fill="none"/>
+<path d="M70 71h15m-15 10h15" fill="none"/>
+<rect x="95" y="97" width="28" height="45" rx="2" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="95" y="97" width="28" height="45" rx="2" fill="none"/>
+<path d="M100 106h18m-18 10h18" fill="none"/>
+<rect x="143" y="77" width="27" height="65" rx="2" fill="#b7d3f2" stroke="none" transform="translate(5 4)"/>
+<rect x="143" y="77" width="27" height="65" rx="2" fill="none"/>
+<path d="M148 86h17m-17 10h17" fill="none"/>
+<rect x="172" y="113" width="32" height="26" rx="1" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<rect x="172" y="113" width="32" height="26" rx="1" fill="none"/>
+<path d="M170 113l18.0 -12 18.0 12z" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<path d="M170 113l18.0 -12 18.0 12z" fill="none"/>
+<path d="M177 120v5m22 -5v5" fill="none"/>
+<path d="M123 141v-22" fill="none"/>
+<circle cx="123" cy="119" r="11" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<circle cx="123" cy="119" r="11" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

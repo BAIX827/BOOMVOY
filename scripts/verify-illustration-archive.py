@@ -20,6 +20,8 @@ with zipfile.ZipFile(args.archive) as bundle:
     inventory = json.loads(bundle.read('docs/illustration-assets.json'))
     checked = 0
     for asset in inventory['assets']:
+        if asset.get('vector'):
+            assert hashlib.sha256(bundle.read(asset['vector'])).hexdigest() == asset['vectorSha256'], asset['vector']
         for kind in ['master', 'web', 'web480']:
             record = asset[kind]
             content = bundle.read(record['path'])

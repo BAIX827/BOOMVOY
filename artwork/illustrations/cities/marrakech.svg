@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="-8 -6 258 172"><title>库图比亚方形宣礼塔、粉色城门与椰树</title><g fill="none" stroke="#3b2f2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="78" y="55" width="29" height="82" rx="1" fill="#edb899" stroke="none" transform="translate(5 4)"/>
+<rect x="78" y="55" width="29" height="82" rx="1" fill="none"/>
+<rect x="84" y="39" width="17" height="15" rx="1" fill="#ffe6bd" stroke="none" transform="translate(5 4)"/>
+<rect x="84" y="39" width="17" height="15" rx="1" fill="none"/>
+<path d="M85 39q0 -6.4799999999999995 7.5 -9 7.5 2.5200000000000005 7.5 9z" fill="#ffd98a" stroke="none" transform="translate(5 4)"/>
+<path d="M85 39q0 -6.4799999999999995 7.5 -9 7.5 2.5200000000000005 7.5 9z" fill="none"/>
+<path d="M92 29v-10m-10 48h21" fill="none"/>
+<path d="M85 93v-9.350000000000001q6.29 -15.3 12.58 0V93" fill="none"/>
+<path d="M116 135v-40h62v40h-16.740000000000002v-13.600000000000001a14.26 10.4 0 0 0 -28.52 0v13.600000000000001z" fill="#f4b4ad" stroke="none" transform="translate(5 4)"/>
+<path d="M116 135v-40h62v40h-16.740000000000002v-13.600000000000001a14.26 10.4 0 0 0 -28.52 0v13.600000000000001z" fill="none"/>
+<path d="M48 138q6 -20.0 3 -40" fill="none"/>
+<path d="M51 98q-12 -14 -21 -2 12 -4 19 5 -16 -2 -18 12 10 -9 21 -12 12 0 17 8 -2 -12 -16 -13 9 -8 17 -4 -6 -11 -19 -2z" fill="#bfe6c6" stroke="none" transform="translate(5 4)"/>
+<path d="M51 98q-12 -14 -21 -2 12 -4 19 5 -16 -2 -18 12 10 -9 21 -12 12 0 17 8 -2 -12 -16 -13 9 -8 17 -4 -6 -11 -19 -2z" fill="none"/>
+<path d="M11 143h216" fill="none"/>
+</g>
+</svg>

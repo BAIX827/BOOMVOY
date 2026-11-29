@@ -7,6 +7,7 @@ import { Label } from '../ui'
 import { transportLabel, useT } from '../i18n'
 import { eachDate, money, toISODate } from '../lib'
 import { ThemePreview } from '../ThemeDecor'
+import AiImport from '../AiImport'
 
 const modes: TransportMode[] = ['self-drive', 'public', 'walking', 'taxi', 'cycling', 'mixed']
 
@@ -28,7 +29,7 @@ export default function CreateTrip() {
   const profile = useApp((s) => s.profile)
   const nav = useNavigate()
   const { t } = useT()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [origin, setOrigin] = useState(profile.homeCity)
@@ -101,12 +102,33 @@ export default function CreateTrip() {
     if (!issue) setStep((s) => s + 1)
   }
 
+  const aiMode = params.get('mode') === 'ai'
+  const modePicker = (
+    <div className="k-create-modes" role="group" aria-label={t('create.title')}>
+      <button type="button" className={`k-card k-create-mode${aiMode ? '' : ' is-on'}`} aria-pressed={!aiMode} onClick={() => setParams((prev) => { const next = new URLSearchParams(prev); next.delete('mode'); return next }, { replace: true })}>
+        <span className="k-create-emoji" aria-hidden="true">🧳</span><strong>{t('k.import.mode.self')}</strong><small>{t('k.import.mode.selfHint')}</small>
+      </button>
+      <button type="button" className={`k-card k-create-mode${aiMode ? ' is-on' : ''}`} aria-pressed={aiMode} onClick={() => setParams((prev) => { const next = new URLSearchParams(prev); next.set('mode', 'ai'); return next }, { replace: true })}>
+        <span className="k-create-emoji" aria-hidden="true">🪄</span><strong>{t('k.import.mode.ai')}</strong><small>{t('k.import.mode.aiHint')}</small>
+      </button>
+    </div>
+  )
+
+  if (aiMode) return (
+    <div className="mx-auto max-w-2xl k-create">
+      <h1 className="k-title">{t('create.title')}</h1>
+      {modePicker}
+      <AiImport />
+    </div>
+  )
+
   return (
-    <div className="mx-auto max-w-2xl">
-      <p className="text-sm" style={{ color: 'var(--muted)' }}>
+    <div className="mx-auto max-w-2xl k-create">
+      <h1 className="k-title">{t('create.title')}</h1>
+      {modePicker}
+      <p className="k-sub">
         {t('create.progress', { n: step + 1 })}
       </p>
-      <h1 className="display mt-1 mb-6 text-4xl">{t('create.title')}</h1>
       <div className="paper p-6" data-guide="create-form">
         {step === 0 && (
           <div className="space-y-4">

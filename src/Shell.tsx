@@ -1,5 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Compass, MapPinned, Plus, UserRound } from 'lucide-react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { Compass, MapPinned, UserRound } from 'lucide-react'
 import { cls } from './lib'
 import { useT } from './i18n'
 import { useApp } from './store'
@@ -7,7 +7,6 @@ import { ThemeAtmosphere } from './ThemeDecor'
 import boomiIcon from './assets/boomi_icon.png'
 
 export default function Shell() {
-  const nav = useNavigate()
   const { t } = useT()
   const themePref = useApp((s) => s.profile.themePref)
   const theme = themePref === 'auto' ? 'cream' : themePref
@@ -44,14 +43,11 @@ export default function Shell() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <button className="btn app-header-create" aria-label={t('nav.create')} onClick={() => nav('/new')} data-guide="create-trip">
-              <Plus size={16} aria-hidden="true" /> <span className="app-create-label">{t('nav.create')}</span>
-            </button>
             <span className="global-boomi-slot" data-boomi-slot aria-hidden="true" />
           </div>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="app-main relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-8">
+      <main id="main-content" tabIndex={-1} className="app-main relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-2">
         <Outlet />
       </main>
       <nav

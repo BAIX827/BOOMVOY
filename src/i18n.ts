@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { notebookZh, notebookEn } from './notebookI18n'
+import { cuteZh, cuteEn } from './cuteI18n'
 import { decisionZh, decisionEn } from './decisionI18n'
 import { journeyZh, journeyEn } from './journeyI18n'
 import { upgradeZh, upgradeEn } from './upgradeI18n'
@@ -23,6 +24,7 @@ export type TFn = (key: string, vars?: Vars) => string
 
 const zh = {
   ...notebookZh,
+  ...cuteZh,
   ...experienceZh,
   ...journeyZh,
   ...upgradeZh,
@@ -324,6 +326,10 @@ const zh = {
   'plan.mapLink': '地图',
   'plan.buyTicket': '订门票',
   'plan.routeLink': '路线',
+  'plan.stopCount': '{n} 站',
+  'plan.dayKm': '约 {km} km',
+  'plan.hopShort': '{min} 分钟 · {km} km',
+  'plan.arriveShort': '{time} 到',
   'plan.hopMode': '去下一站的方式',
   'plan.bookingCheck': '预订',
   'plan.addTitle': '添加地点',
@@ -808,6 +814,7 @@ const zh = {
 
 const en: Record<keyof typeof zh, string> = {
   ...notebookEn,
+  ...cuteEn,
   ...experienceEn,
   ...journeyEn,
   ...upgradeEn,
@@ -1109,6 +1116,10 @@ const en: Record<keyof typeof zh, string> = {
   'plan.mapLink': 'Map',
   'plan.buyTicket': 'Tickets',
   'plan.routeLink': 'Directions',
+  'plan.stopCount': '{n} stops',
+  'plan.dayKm': '~{km} km',
+  'plan.hopShort': '{min} min · {km} km',
+  'plan.arriveShort': 'arrive {time}',
   'plan.hopMode': 'How to get to the next stop',
   'plan.bookingCheck': 'Booked',
   'plan.addTitle': 'Add a place',

@@ -12,15 +12,17 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Camera, GripVertical, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { BedDouble, Bike, Bookmark, Camera, Car, CarTaxiFront, Check, ChevronLeft, ChevronRight, Clock, ExternalLink, Footprints, GripVertical, Map as MapIcon, MapPin, Pencil, Plus, Route, Sparkles, Ticket, TrainFront, Trash2, X } from 'lucide-react'
 import { useApp, useTrip } from '../store'
 import type { PlaceSetting, PlaceStop, PlanVariant, Priority, TransportMode, SavedItem } from '../types'
-import { TRANSPORT, WEATHER } from '../catalog'
+import { WEATHER } from '../catalog'
 import { formatDayLong, money, toISODate, addMinutesToTime, compressPhoto, safeWebUrl } from '../lib'
-import { Label, Modal, Tone } from '../ui'
-import { activePlaces, dayDistance, outdoorRatio, suggestedSwap, weatherAdvice } from '../domain'
+import { Label, Modal } from '../ui'
+import { activePlaces, dayDistance, suggestedSwap, weatherAdvice } from '../domain'
 import DaySuggest from '../DaySuggest'
-import DestinationArt from '../DestinationArt'
+import { IllustrationImg } from '../DestinationArt'
+import { ArtTile, BoomiSay } from '../Cute'
+import { landmarkIllustration } from '../illustrationCatalog'
 import ScheduleSaved from '../ScheduleSaved'
 import { useTripContext } from '../useTripContext'
 import { planFingerprint, type RecommendationUndo } from '../recommendationApplication'
@@ -91,7 +93,7 @@ export default function Plan() {
     const current = list?.querySelector<HTMLElement>('[aria-pressed="true"]')
     if (!list || !current) return
     const center = () => {
-      if (list.scrollWidth > list.clientWidth) list.scrollLeft = current.offsetLeft - list.clientWidth / 2 + current.offsetWidth / 2
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: current.offsetLeft - list.clientWidth / 2 + current.offsetWidth / 2, behavior: 'instant' })
     }
     center()
     const observer = new ResizeObserver(center)
@@ -113,84 +115,75 @@ export default function Plan() {
     reorderPlaces(currentTrip.id, currentDay.id, plan, arrayMove(ids, oldIndex, newIndex))
   }
 
+  const dayNumber = trip.days.findIndex((d) => d.id === day.id) + 1
+  const prevDay = trip.days[dayNumber - 2]
+  const nextDay = trip.days[dayNumber]
+  const today = day.date === toISODate(new Date())
+  const nextUp = today ? places.find((place) => !place.checkedIn) : undefined
+
   return (
-    <div className="day-spread flex flex-col gap-5 lg:flex-row">
-      <div className="day-index lg:w-[170px] shrink-0">
-        <h1 className="display mb-3 text-3xl">{t('plan.title')}</h1>
-        <div ref={dayIndex} className="relative flex gap-2 overflow-auto pb-2 lg:flex-col">
+    <div className="day-page k-day">
+      <header className="k-day-head">
+        <ArtTile city={day.city} theme={trip.theme} tone="bg-mint" className="k-card-s k-day-art" eager sizes="140px" />
+        <div className="k-day-title">
+          <h1 className="k-title">{t('k.day.title', { n: dayNumber, city: day.city })}</h1>
+          <p className="k-sub">{t('k.day.meta', { date: formatDayLong(day.date, locale), stops: places.length })}{dist.km > 0 ? t('k.day.km', { km: dist.km.toFixed(1) }) : ''}</p>
+          {day.stay && <p className="k-sub"><BedDouble size={13} aria-hidden="true" /> {day.stay}</p>}
+        </div>
+        <Link className="chip k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{WEATHER[day.weather.condition].icon} {day.weather.tMin}–{day.weather.tMax}°</Link>
+      </header>
+
+      <div className="k-day-bar">
+        <TripButton className="k-icon-btn k-day-step" disabled={!prevDay} aria-label={prevDay ? t('ui.day', { n: dayNumber - 1 }) : t('ui.day', { n: dayNumber })} onClick={() => prevDay && selectDay(prevDay.id)}><ChevronLeft size={18} /></TripButton>
+        <div ref={dayIndex} className="k-days" role="group" aria-label={t('plan.title')}>
           {trip.days.map((d, i) => (
-            <TripButton data-browse
-              key={d.id}
-              onClick={() => { selectDay(d.id); setRecommendOpen(false) }}
-              aria-pressed={d.id === day.id}
-              className="paper min-w-[140px] p-3 text-left"
-              style={{ outline: d.id === day.id ? '2px solid var(--ink)' : undefined }}
-            >
-              <div className="text-xs" style={{ color: 'var(--muted)' }}>
-                {t('ui.day', { n: i + 1 })} · {WEATHER[d.weather.condition].icon}
-              </div>
-              <div className="font-medium">{d.city}</div>
-              <div className="text-xs" style={{ color: 'var(--muted)' }}>
-                {d.date.slice(5)} · {t('ui.plan', { p: d.activePlan })}
-              </div>
+            <TripButton data-browse key={d.id} className="k-day-chip" aria-pressed={d.id === day.id} aria-label={`${t('ui.day', { n: i + 1 })} · ${d.city}`} onClick={() => { selectDay(d.id); setRecommendOpen(false) }}>
+              <small>{WEATHER[d.weather.condition].icon}</small>{i + 1}
             </TripButton>
           ))}
         </div>
+        <TripButton className="k-icon-btn k-day-step" disabled={!nextDay} aria-label={nextDay ? t('ui.day', { n: dayNumber + 1 }) : t('ui.day', { n: dayNumber })} onClick={() => nextDay && selectDay(nextDay.id)}><ChevronRight size={18} /></TripButton>
+      </div>
+      <div className="k-day-tools">
+        <div className="k-seg k-variant" role="group" aria-label={t('ui.planA')}>
+          {(['A', 'B'] as PlanVariant[]).map((p) => (
+            <TripButton key={p} aria-pressed={plan === p} onClick={() => setActivePlan(trip.id, day.id, p)}>
+              {p === 'A' ? t('ui.planA') : t('ui.planB')}
+            </TripButton>
+          ))}
+        </div>
+        <TripButton className="btn k-day-add" onClick={() => { setRequestDraft(undefined); setOpen(true) }}><Plus size={18} />{t('k.day.add')}</TripButton>
       </div>
 
-      <div className="min-w-0 flex-1 space-y-4">
-        {request && <section className="paper space-y-3 p-4" data-guide="plan-request">
-          <h2 className="display text-xl">{t('plan.requestTitle')}</h2><p className="text-sm">{request.text}</p>
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>{t('plan.requestHint')}</p>
-          <div className="flex flex-wrap gap-2"><TripButton className="btn text-sm" onClick={() => { setRequestDraft({ name: request.place, time: request.time, notes: request.text }); setOpen(true) }}>{t('plan.requestAdd')}</TripButton>
-          <TripButton className="btn btn-ghost text-sm" onClick={() => { const next = new URLSearchParams(searchParams); next.delete('request'); setSearchParams(next, { replace: true }) }}>{t('plan.requestDismiss')}</TripButton></div>
-        </section>}
+      {request && <section className="paper day-callout space-y-3" data-guide="plan-request">
+        <h2 className="display text-xl">{t('plan.requestTitle')}</h2><p className="text-sm">{request.text}</p>
+        <p className="text-xs" style={{ color: 'var(--muted)' }}>{t('plan.requestHint')}</p>
+        <div className="flex flex-wrap gap-2"><TripButton className="btn text-sm" onClick={() => { setRequestDraft({ name: request.place, time: request.time, notes: request.text }); setOpen(true) }}>{t('plan.requestAdd')}</TripButton>
+        <TripButton className="btn btn-ghost text-sm" onClick={() => { const next = new URLSearchParams(searchParams); next.delete('request'); setSearchParams(next, { replace: true }) }}>{t('plan.requestDismiss')}</TripButton></div>
+      </section>}
 
-        <div className="day-chapter">
-          <div>
-            <div className="text-sm" style={{ color: 'var(--muted)' }}>
-              {formatDayLong(day.date, locale)}
-            </div>
-            <h2 className="display text-4xl">
-              {t('ui.day', { n: trip.days.findIndex((d) => d.id === day.id) + 1 })} — {day.city}
-            </h2>
-          </div>
-          <DestinationArt city={day.city} theme={trip.theme} eager sizes="(max-width: 639px) 38vw, 220px" />
-        </div>
-          <div className="flex flex-wrap gap-2">
-            {(['A', 'B'] as PlanVariant[]).map((p) => (
-              <TripButton key={p} className={plan === p ? 'btn' : 'btn btn-ghost'} onClick={() => setActivePlan(trip.id, day.id, p)}>
-                {p === 'A' ? t('ui.planA') : t('ui.planB')}
-              </TripButton>
-            ))}
-          </div>
+      {today && places.length > 0 && <section className="paper day-callout journey-next">
+        <p className="k-sub">{t('journey.nextStop')}</p>
+        {nextUp ? <div className="mt-1 flex flex-wrap items-center justify-between gap-3"><h3 className="display text-2xl">{nextUp.time} · {nextUp.name}</h3><a className="btn no-underline" href={mapsNavigateUrl(`${nextUp.name} ${day.city}`, nextUp.coords, day.transportMode)} target="_blank" rel="noreferrer">{t('journey.navigate')}</a></div>
+          : <div className="mt-1 flex flex-wrap items-center justify-between gap-3"><h3 className="display text-2xl">{t('journey.dayDone')}</h3><Link className="btn btn-ghost no-underline" to={href('journal')}>{t('trip.journal')} →</Link></div>}
+      </section>}
 
-        {day.date === toISODate(new Date()) && places.length > 0 && <section className="paper journey-next p-4">
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>{t('journey.nextStop')}</p>
-          {(() => { const next = places.find((place) => !place.checkedIn); return next ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><div><h3 className="display text-2xl">{next.time} · {next.name}</h3></div><a className="btn no-underline" href={mapsNavigateUrl(`${next.name} ${day.city}`, next.coords, day.transportMode)} target="_blank" rel="noreferrer">{t('journey.navigate')}</a></div> : <div className="mt-2"><h3 className="display text-2xl">{t('journey.dayDone')}</h3><Link className="btn btn-ghost mt-3 no-underline" to={href('journal')}>{t('trip.journal')} →</Link></div> })()}
-        </section>}
+      {advice && advice.level === 'warn' && (
+        <BoomiSay className="k-day-boomi">
+          {advice.suggestSwitch && plan !== 'B' ? t('k.day.rain', { hi: '', n: day.weather.rainProb }) : <><strong>{advice.title}</strong> {advice.text}</>}
+          {advice.suggestSwitch && plan !== 'B' && <><br /><TripButton className="btn btn-soft k-bubble-btn" onClick={() => setActivePlan(trip.id, day.id, 'B')}>{t('k.day.rainB')}</TripButton></>}
+        </BoomiSay>
+      )}
 
-        <div className="flex flex-wrap gap-2">
-          <TripButton className="btn" onClick={() => { setRequestDraft(undefined); setOpen(true) }}><Plus size={16} />{t('plan.addPlace')}</TripButton>
-          <TripButton className="btn btn-ghost" onClick={() => setSavedOpen(true)}>{t('journey.addSaved')}</TripButton>
-          <Link className="btn btn-ghost no-underline" to={href('map')}>{t('journey.map')}</Link>
-          {mapsDayRoute(places) && <a className="btn btn-ghost no-underline" href={mapsDayRoute(places)} target="_blank" rel="noreferrer">{t('plan.openRoute')}</a>}
-          <TripButton className="btn btn-ghost" data-guide="recommend" aria-expanded={recommendOpen} onClick={() => setRecommendOpen(!recommendOpen)}><Sparkles size={16} />{t('journey.recommend')}</TripButton>
-        </div>
-        {(notice || undo) && <div role="status" className="plan-toast paper"><span>{notice}</span>{undo && <TripButton className="btn btn-ghost text-sm" onClick={() => { const restored = undoRecommendation(trip.id, undo.dayId, undo.plan, undo.snapshot); setNotice(restored ? t('journey.restored') : t('journey.undoChanged')); setUndo(null) }}>{t('journey.undo')}</TripButton>}<TripButton className="plan-toast-close" aria-label={t('ui.close')} onClick={() => { setNotice(''); setUndo(null) }}><X size={16} /></TripButton></div>}
-
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={places.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-            <div className="space-y-2">
-              {places.length === 0 && (
-                <div className="paper p-8 text-center text-sm" style={{ color: 'var(--muted)' }}>
-                  {plan === 'B' ? t('plan.emptyB') : t('plan.emptyA')}
-                </div>
-              )}
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={places.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+          {places.length === 0 ? (
+            <div className="k-card day-empty">{plan === 'B' ? t('plan.emptyB') : t('k.day.empty')}</div>
+          ) : (
+            <ol className="day-timeline">
               {places.map((place, i) => (
-                <SortablePlace
+                <TimelineStop
                   key={place.id}
-                  number={i + 1}
                   selected={placeId === place.id}
                   bookingHref={href('bookings')}
                   place={place}
@@ -200,62 +193,45 @@ export default function Plan() {
                   onPatch={(patch) => updatePlace(trip.id, day.id, plan, place.id, patch)}
                 />
               ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-
-        <div className="flex flex-wrap gap-2 text-sm">
-          <span className="chip">
-            {weatherCompact(day.weather, t)}
-          </span>
-          <span className="chip">{TRANSPORT[day.transportMode].icon} {transportLabel(t, day.transportMode)}</span>
-          {day.stay && <span className="chip">🏨 {day.stay}</span>}
-          <span className="chip">{t('plan.outdoor', { n: Math.round(outdoorRatio(places) * 100) })}</span>
-          {dist.km > 0 && (
-            <span className="chip">
-              {t('plan.about', { km: dist.km.toFixed(1), min: dist.minutes })}
-            </span>
+            </ol>
           )}
-        </div>
+        </SortableContext>
+      </DndContext>
 
-        {advice && (
-          <div className="paper p-4">
-            <Tone tone={advice.level === 'warn' ? 'warn' : 'info'}>{advice.title}</Tone>
-            <p className="mt-2 text-sm leading-6">{advice.text}</p>
-            {advice.suggestSwitch && (
-              <TripButton className="btn mt-3 text-sm" onClick={() => setActivePlan(trip.id, day.id, 'B')}>
-                {t('plan.switchB')}
-              </TripButton>
-            )}
-          </div>
-        )}
+      <div className="day-more">
+        <Link className="no-underline" to={href('map')}><MapIcon size={15} />{t('journey.map')}</Link>
+        <TripButton onClick={() => setSavedOpen(true)}><Bookmark size={15} />{t('journey.addSaved')}</TripButton>
+        <TripButton data-guide="recommend" aria-expanded={recommendOpen} onClick={() => setRecommendOpen(!recommendOpen)}><Sparkles size={15} />{t('journey.recommend')}</TripButton>
+        {mapsDayRoute(places) && <a className="no-underline" href={mapsDayRoute(places)} target="_blank" rel="noreferrer"><ExternalLink size={15} />{t('plan.openRoute')}</a>}
+      </div>
+      {(notice || undo) && <div role="status" className="plan-toast paper"><span>{notice}</span>{undo && <TripButton className="btn btn-ghost text-sm" onClick={() => { const restored = undoRecommendation(trip.id, undo.dayId, undo.plan, undo.snapshot); setNotice(restored ? t('journey.restored') : t('journey.undoChanged')); setUndo(null) }}>{t('journey.undo')}</TripButton>}<TripButton className="plan-toast-close" aria-label={t('ui.close')} onClick={() => { setNotice(''); setUndo(null) }}><X size={16} /></TripButton></div>}
 
+      {recommendOpen && <div data-guide="recommend-panel"><DaySuggest
+        key={`${trip.id}-${day.id}-${plan}-${locale}`}
+        city={day.city}
+        date={day.date}
+        weather={day.weather}
+        existing={places}
+        plan={plan}
+        transportMode={day.transportMode}
+        planned={planned}
+        onApply={(next, mode, expected) => applyRecommendation(trip.id, day.id, plan, mode, next, expected)}
+        onUndo={(undo) => undoRecommendation(trip.id, day.id, plan, undo)}
+      /></div>}
 
-
-        <div>
-          <Label>{t('plan.dayNotes')}</Label>
-          <TripTextarea
-            className="field min-h-[80px]"
-            value={day.notes || ''}
-            onChange={(e) =>
-              updateTrip(trip.id, {
-                days: trip.days.map((d) => (d.id === day.id ? { ...d, notes: e.target.value } : d)),
-              })
-            }
-          />
-        </div>
-        {recommendOpen && <div data-guide="recommend-panel"><DaySuggest
-          key={`${trip.id}-${day.id}-${plan}-${locale}`}
-          city={day.city}
-          date={day.date}
-          weather={day.weather}
-          existing={places}
-          plan={plan}
-          transportMode={day.transportMode}
-          planned={planned}
-          onApply={(next, mode, expected) => applyRecommendation(trip.id, day.id, plan, mode, next, expected)}
-          onUndo={(undo) => undoRecommendation(trip.id, day.id, plan, undo)}
-        /></div>}
+      <section className="day-notes">
+        <Label>{t('plan.dayNotes')}</Label>
+        <TripTextarea
+          className="field min-h-[80px]"
+          value={day.notes || ''}
+          onChange={(e) =>
+            updateTrip(trip.id, {
+              days: trip.days.map((d) => (d.id === day.id ? { ...d, notes: e.target.value } : d)),
+            })
+          }
+        />
+      </section>
+      <div className="day-tools-wrap">
         <details className="paper p-4"><summary className="cursor-pointer text-sm font-medium">{t('journey.tools')}</summary><div className="mt-4 space-y-4">
           <TripButton className="btn btn-ghost" disabled={places.length < 3} onClick={() => setOrdering({ before: planFingerprint(places), places: nearbyOrder(places) })}>{t('plan.optimize')}</TripButton>
           {day.transportMode === 'self-drive' && (
@@ -320,15 +296,23 @@ export default function Plan() {
   )
 }
 
-function SortablePlace({
-  number, selected, bookingHref,
+const CATEGORY_EMOJI: Record<string, [string, string]> = { 景点: ['🏯', 'bg-butter'], 餐饮: ['🍜', 'bg-peach'], 住宿: ['🛏️', 'bg-lav'], 交通: ['🚃', 'bg-sky'], 购物: ['🛍️', 'bg-mint'], 活动: ['🎟️', 'bg-peach'] }
+
+function StopThumb({ place }: { place: PlaceStop }) {
+  const art = landmarkIllustration(place.name)
+  if (art) return <IllustrationImg artKey={art} className="k-stop-thumb bg-mint" sizes="120px" />
+  const [emoji, tone] = CATEGORY_EMOJI[place.category] || ['📍', 'bg-sky']
+  return <span className={`k-stop-thumb k-stop-emoji ${tone}`} aria-hidden="true">{emoji}</span>
+}
+
+function TimelineStop({
+  selected, bookingHref,
   place,
   city,
   next,
   onRemove,
   onPatch,
 }: {
-  number: number
   selected: boolean
   bookingHref: string
   place: PlaceStop
@@ -338,97 +322,67 @@ function SortablePlace({
   onPatch: (p: Partial<PlaceStop>) => void
 }) {
   const { t } = useT()
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: place.id })
-  const style = { transform: CSS.Transform.toString(transform), transition }
+  const [expanded, setExpanded] = useState(selected)
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: place.id })
+  const style = { transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 5 : undefined }
   const ticketUrl = safeWebUrl(place.ticketUrl)
+  const detailId = `stop-detail-${place.id}`
+  const sub = [placeCatLabel(t, place.category), place.notes || place.address].filter(Boolean).join(' · ')
   return (
-    <div ref={setNodeRef} id={`stop-${place.id}`} style={{ ...style, outline: selected ? '2px solid var(--accent)' : undefined, scrollMarginTop: 100 }} className="paper relative p-4">
-      {place.booked && (
-        <span className="stamp absolute right-10 top-3 z-10">booked</span>
-      )}
-      <div className="plan-stop-layout flex items-start gap-3">
-        <TripButton className="mt-1 opacity-50" {...attributes} {...listeners} aria-label={t('plan.drag')}>
-          <GripVertical size={16} />
+    <li ref={setNodeRef} id={`stop-${place.id}`} style={style} className={`k-stop-li${selected ? ' is-selected' : ''}${place.checkedIn ? ' is-done' : ''}${isDragging ? ' is-dragging' : ''}`}>
+      <div className={`k-card-s k-stop${expanded ? ' is-open' : ''}`}>
+        {place.checkedIn && <span className="k-sticker k-stop-sticker">{t('k.day.checked')}</span>}
+        <TripButton className="k-stop-grip" {...attributes} {...listeners} aria-label={`${t('plan.drag')} · ${place.name}`}><GripVertical size={16} /></TripButton>
+        <TripButton className="k-stop-main" aria-expanded={expanded} aria-controls={detailId} onClick={() => setExpanded(!expanded)}>
+          <StopThumb place={place} />
+          <span className="tl-text">
+            <span className="k-stop-time">{place.time || '—'}</span>
+            <span className="tl-name">{place.name}</span>
+            {sub && <span className="tl-sub">{sub}</span>}
+            {(place.booked || place.ticketNeeded || place.priority === 'must' || place.cost) && <span className="tl-badges">
+              {place.priority === 'must' && <span>{priorityLabel(t, place.priority)}</span>}
+              {place.booked && <span className="is-good">{t('plan.booked')}</span>}
+              {place.ticketNeeded && !place.booked && <span>{t('plan.ticket')}</span>}
+              {place.cost && <span>{money(place.cost.amount, place.cost.currency)}</span>}
+            </span>}
+          </span>
         </TripButton>
-        <span className="route-stop-number">{number}</span>
-        <TripInput
-          type="time" aria-label={t('plan.time')} className="stop-time w-[104px] min-w-[104px] rounded-lg border px-2 py-1 text-sm"
-          style={{ borderColor: 'var(--line)', background: 'transparent' }}
-          value={place.time || ''}
-          onChange={(e) => onPatch({ time: e.target.value })}
-          placeholder="09:00"
-        />
-        <div className="stop-details min-w-0 flex-1">
-          <div className="font-medium">{place.name}</div>
-          <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
-            <span className="chip">{placeCatLabel(t, place.category)}</span>
-            <span className="chip">{settingLabel(t, place.setting)}</span>
-            {place.priority && <span className="chip">{priorityLabel(t, place.priority)}</span>}
-            {place.ticketNeeded && <span className="chip">{t('plan.ticket')}</span>}
-            {place.booked && <Tone tone="good">{t('plan.booked')}</Tone>}
-            {place.cost && <span className="chip">{money(place.cost.amount, place.cost.currency)}</span>}
-          </div>
-          {place.address && (
-            <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
-              {place.address}
-            </p>
-          )}
-          <div className="mt-1 flex flex-wrap gap-2 text-xs">
-            {place.coords && (
-              <a className="underline" href={mapsPlaceUrl(place.name, place.coords)} target="_blank" rel="noreferrer">
-                {t('plan.mapLink')}
-              </a>
-            )}
-            {!place.coords && place.locationPending && (
-              <a className="underline" href={mapsPlaceUrl(`${place.name} ${city}`)} target="_blank" rel="noreferrer">
-                {t('suggest.confirmLocation')}
-              </a>
-            )}
-            {place.ticketNeeded && ticketUrl && (
-              <a className="underline" href={ticketUrl} target="_blank" rel="noreferrer">
-                {t('plan.buyTicket')}
-              </a>
-            )}
-          </div>
-          {place.socialBuzz && (
-            <p className="mt-1 text-xs" style={{ color: 'var(--accent)' }}>
-              {place.socialBuzz}
-            </p>
-          )}
-          {place.notes && (
-            <p className="mt-2 text-sm" style={{ color: 'var(--muted)' }}>
-              {place.notes}
-            </p>
-          )}
-          {place.checkedIn && (
-            <div className="mt-2 text-sm">
-              <span className="chip">✓ {t('plan.checkedIn')}</span>
-              {place.feeling && <p className="mt-1 leading-6">{place.feeling}</p>}
-              {place.photos && place.photos.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {place.photos.map((src, i) => (
-                    <img key={i} src={src} alt="" className="h-16 w-16 rounded-lg object-cover" />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {next && (
-            <PlaceHop from={place} to={next} onMode={(mode) => onPatch({ transportToNext: mode })} />
-          )}
-        </div>
-        <div className="stop-actions flex flex-col items-end gap-2">
-          <EditPlaceBtn place={place} onPatch={onPatch} />
-          <CheckInBtn place={place} onPatch={onPatch} />
-          {place.bookingId ? <Link className="text-xs underline" to={bookingHref} title={t('journey.orderLinked')}>{t('journey.order')}</Link> : <label className="text-xs" style={{ color: 'var(--muted)' }}>
-            <TripInput type="checkbox" checked={!!place.booked} onChange={(e) => onPatch({ booked: e.target.checked })} /> {t('plan.bookingCheck')}
-          </label>}
-          <TripButton className="opacity-50 hover:opacity-100" onClick={onRemove} aria-label={t('plan.delete')}>
-            <Trash2 size={16} />
-          </TripButton>
-        </div>
+        <TripButton className="k-check" data-guide="check-in" aria-pressed={!!place.checkedIn} aria-label={`${t(place.checkedIn ? 'k.day.uncheck' : 'k.day.check')} · ${place.name}`} onClick={() => onPatch(place.checkedIn ? { checkedIn: false } : { checkedIn: true, checkedInAt: new Date().toISOString() })}>{place.checkedIn && <Check size={16} strokeWidth={3} />}</TripButton>
       </div>
-    </div>
+      <div className="tl-body">
+        {expanded && (
+          <div id={detailId} className="tl-detail">
+            <div className="tl-detail-row">
+              <label className="tl-time-edit">
+                <Clock size={15} aria-hidden="true" />
+                <TripInput type="time" aria-label={t('plan.time')} value={place.time || ''} onChange={(e) => onPatch({ time: e.target.value })} />
+              </label>
+              {place.coords
+                ? <a className="tl-link" href={mapsPlaceUrl(place.name, place.coords)} target="_blank" rel="noreferrer"><MapPin size={15} />{t('plan.mapLink')}</a>
+                : place.locationPending && <a className="tl-link" href={mapsPlaceUrl(`${place.name} ${city}`)} target="_blank" rel="noreferrer"><MapPin size={15} />{t('suggest.confirmLocation')}</a>}
+              {place.ticketNeeded && ticketUrl && <a className="tl-link" href={ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15} />{t('plan.buyTicket')}</a>}
+            </div>
+            {place.address && place.notes && <p className="tl-note">{place.address}</p>}
+            {place.socialBuzz && <p className="tl-note" style={{ color: 'var(--action)' }}>{place.socialBuzz}</p>}
+            {place.checkedIn && (place.feeling || (place.photos && place.photos.length > 0)) && (
+              <div className="tl-memory">
+                {place.feeling && <p>{place.feeling}</p>}
+                {place.photos && place.photos.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{place.photos.map((src, i) => <img key={i} src={src} alt="" className="h-16 w-16 rounded-lg object-cover" />)}</div>}
+              </div>
+            )}
+            <div className="tl-actions">
+              <EditPlaceBtn place={place} onPatch={onPatch} />
+              <CheckInBtn place={place} onPatch={onPatch} />
+              {place.bookingId
+                ? <Link className="tl-link" to={bookingHref} title={t('journey.orderLinked')}>{t('journey.order')}</Link>
+                : <label className="tl-check"><TripInput type="checkbox" checked={!!place.booked} onChange={(e) => onPatch({ booked: e.target.checked })} />{t('plan.bookingCheck')}</label>}
+              <TripButton className="tl-delete" onClick={onRemove} aria-label={t('plan.delete')}><Trash2 size={16} /></TripButton>
+            </div>
+          </div>
+        )}
+        {next && <PlaceHop from={place} to={next} onMode={(mode) => onPatch({ transportToNext: mode })} />}
+      </div>
+    </li>
   )
 }
 
@@ -565,6 +519,11 @@ function EditPlaceBtn({ place, onPatch }: { place: PlaceStop; onPatch: (p: Parti
 }
 
 const HOP_MODES: TransportMode[] = ['walking', 'public', 'taxi', 'self-drive', 'cycling']
+const HOP_ICON: Partial<Record<TransportMode, typeof Footprints>> = { walking: Footprints, public: TrainFront, taxi: CarTaxiFront, 'self-drive': Car, cycling: Bike }
+function HopIcon({ mode }: { mode: TransportMode }) {
+  const Icon = HOP_ICON[mode] || Route
+  return <Icon size={15} aria-hidden="true" />
+}
 
 function PlaceHop({
   from,
@@ -597,15 +556,16 @@ function PlaceHop({
   const eta = addMinutesToTime(from.time, (from.durationMin || 45) + (hop?.minutes || 0))
   const url = from.coords && to.coords ? mapsDirUrl(from.coords, to.coords, mode) : ''
   return (
-    <div className="stop-hop mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" style={{ color: 'var(--muted)' }}>
+    <div className="tl-hop">
+      <HopIcon mode={mode} />
       <select className="stop-hop-mode" aria-label={t('plan.hopMode')} value={mode} onChange={(e) => onMode(e.target.value as TransportMode)}>
         {HOP_MODES.map((m) => (
-          <option key={m} value={m}>{TRANSPORT[m].icon} {transportLabel(t, m)}</option>
+          <option key={m} value={m}>{transportLabel(t, m)}</option>
         ))}
       </select>
-      <span>
-        {hop ? t('plan.hopEta', { km: hop.km.toFixed(1), min: hop.minutes }) : !from.coords || !to.coords ? t('route.locate') : t('plan.hopWait')}
-        {eta && hop && from.coords && to.coords ? ` · ${t('plan.arrive', { time: eta })}` : ''}
+      <span className="tl-hop-text">
+        {hop ? t('plan.hopShort', { km: hop.km.toFixed(1), min: hop.minutes }) : !from.coords || !to.coords ? t('route.locate') : t('plan.hopWait')}
+        {eta && hop && from.coords && to.coords ? ` · ${t('plan.arriveShort', { time: eta })}` : ''}
         {url && (
           <>
             {' · '}

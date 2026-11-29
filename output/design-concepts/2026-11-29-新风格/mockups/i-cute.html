@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>I 可爱治愈</title>
+<link rel="stylesheet" href="base.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+.i { --ink: #3b2f2a; --mute: #9a8b80; --cream: #fff8ea; --butter: #ffe58f; --mint: #c9eedb; --peach: #ffd4c2; --sky: #cfe6ff; --lav: #e5dcff; background: var(--cream); color: var(--ink); font-family: "Nunito", -apple-system, "PingFang SC", sans-serif; font-weight: 800; }
+.i .status { color: var(--ink); }
+.i .blob { border: 2.5px solid var(--ink); border-radius: 26px; box-shadow: 0 5px 0 var(--ink); }
+.i .top { position: absolute; top: 54px; left: 18px; right: 18px; display: flex; align-items: center; justify-content: space-between; }
+.i .rb { width: 42px; height: 42px; border-radius: 16px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; font-size: 18px; }
+.i .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; font-size: 12px; }
+.i .nav { position: absolute; left: 14px; right: 14px; bottom: 22px; height: 66px; border-radius: 24px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); display: flex; justify-content: space-around; align-items: center; font-size: 12px; color: var(--mute); }
+.i .nav span, .i .nav b { display: grid; justify-items: center; gap: 2px; }
+.i .nav em { font-style: normal; font-size: 20px; }
+.i .nav b { color: var(--ink); padding: 6px 14px; border-radius: 16px; background: var(--butter); }
+.i .bubble { position: relative; padding: 10px 14px; border-radius: 18px; background: #fff; border: 2.5px solid var(--ink); font-size: 14px; line-height: 1.45; }
+.i .bubble::after { content: ""; position: absolute; left: -9px; top: 18px; width: 14px; height: 14px; background: #fff; border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); }
+
+/* home */
+.i-home .hello { position: absolute; top: 108px; left: 14px; right: 18px; display: flex; align-items: center; gap: 4px; }
+.i-home .hello img { width: 96px; flex-shrink: 0; }
+.i-home h1 { position: absolute; top: 222px; left: 18px; margin: 0; font-size: 26px; }
+.i-home .big { position: absolute; top: 268px; left: 18px; right: 18px; height: 286px; overflow: hidden; background: linear-gradient(#ffe9d9, #ffd8c6); }
+.i-home .big img { position: absolute; left: 0; top: 18px; width: 350px; }
+.i-home .big .tx { position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 12px 14px; border-radius: 20px; background: #fff; border: 2.5px solid var(--ink); }
+.i-home .big h2 { margin: 0; font-size: 22px; }
+.i-home .big .row { display: flex; gap: 6px; margin-top: 8px; }
+.i-home .big .stk { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 14px; background: var(--butter); border: 2.5px solid var(--ink); font-size: 13px; transform: rotate(6deg); }
+.i-home .two { position: absolute; top: 574px; left: 18px; right: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.i-home .two > div { position: relative; height: 128px; overflow: hidden; padding: 12px; font-size: 16px; }
+.i-home .two img { position: absolute; right: -14px; bottom: 6px; width: 150px; }
+.i-home .two small { display: block; font-size: 12px; color: var(--mute); }
+
+/* route: game-map path */
+.i-route .hd { position: absolute; top: 104px; left: 18px; right: 18px; }
+.i-route h1 { margin: 0; font-size: 26px; }
+.i-route .bar { margin-top: 10px; height: 18px; border-radius: 10px; background: #fff; border: 2.5px solid var(--ink); overflow: hidden; }
+.i-route .bar i { display: block; height: 100%; width: 55%; background: repeating-linear-gradient(-45deg, var(--butter) 0 10px, #ffd65c 10px 20px); border-right: 2.5px solid var(--ink); }
+.i-route .bar + small { display: block; margin-top: 5px; font-size: 12px; color: var(--mute); }
+.i-route svg.path { position: absolute; top: 196px; left: 0; width: 390px; height: 560px; }
+.i-route .node { position: absolute; width: 150px; text-align: center; }
+.i-route .node .disc { width: 128px; height: 100px; margin: 0 auto; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.i-route .node .disc img { width: 170px; max-width: none; }
+.i-route .node b { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font-size: 15px; }
+.i-route .node small { display: block; margin-top: 3px; font-size: 12px; color: var(--mute); }
+.i-route .node.done .disc { background: var(--mint); }
+.i-route .node.now .disc { background: var(--butter); outline: 4px dashed #f4a63c; outline-offset: 4px; }
+.i-route .node.lock .disc { background: #eee6d8; filter: grayscale(.7); opacity: .7; }
+.i-route .cat { position: absolute; width: 58px; }
+
+/* day */
+.i-day .hd { position: absolute; top: 104px; left: 18px; right: 18px; display: flex; align-items: center; gap: 10px; }
+.i-day .hd .art { width: 92px; height: 70px; border-radius: 20px; overflow: hidden; display: grid; place-items: center; background: var(--mint); }
+.i-day .hd .art img { width: 150px; max-width: none; }
+.i-day h1 { margin: 0; font-size: 24px; }
+.i-day .hd p { margin: 3px 0 0; font-size: 13px; color: var(--mute); }
+.i-day .days { position: absolute; top: 196px; left: 18px; right: 0; display: flex; gap: 8px; }
+.i-day .days span { width: 52px; height: 52px; border-radius: 18px; border: 2.5px solid var(--ink); background: #fff; display: grid; place-items: center; font-size: 17px; line-height: 1; }
+.i-day .days span small { font-size: 10px; color: var(--mute); }
+.i-day .days .on { background: var(--butter); box-shadow: 0 4px 0 var(--ink); transform: translateY(-3px); }
+.i-day .list { position: absolute; top: 272px; left: 18px; right: 18px; display: grid; gap: 10px; }
+.i-day .st { position: relative; display: grid; grid-template-columns: 66px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px 10px 10px; background: #fff; }
+.i-day .st .pic { width: 66px; height: 58px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; font-size: 28px; }
+.i-day .st .pic img { width: 110px; max-width: none; }
+.i-day .st .tm { font-size: 12px; color: #e07a3f; }
+.i-day .st h4 { margin: 1px 0 0; font-size: 16px; }
+.i-day .st p { margin: 2px 0 0; font-size: 12px; color: var(--mute); }
+.i-day .st .ok { width: 34px; height: 34px; border-radius: 12px; border: 2.5px solid var(--ink); display: grid; place-items: center; font-size: 16px; }
+.i-day .st.done .ok { background: var(--mint); }
+.i-day .st.done::after { content: "打卡啦!"; position: absolute; right: 44px; top: -10px; padding: 2px 8px; border-radius: 10px; background: #ff8fa3; color: #fff; border: 2px solid var(--ink); font-size: 11px; transform: rotate(8deg); }
+.i-day .hop { text-align: center; font-size: 12px; color: var(--mute); }
+.i-day .boomi-say { position: absolute; left: 14px; right: 18px; bottom: 100px; display: flex; align-items: flex-end; gap: 2px; }
+.i-day .boomi-say img { width: 74px; }
+.i-day .boomi-say .bubble { font-size: 13px; margin-bottom: 14px; }
+.i-day .addb { position: absolute; right: 18px; top: 206px; padding: 8px 14px; border-radius: 16px; background: #ff9b7a; color: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14px; }
+</style></head><body>
+<div class="board">
+  <div class="slot"><div class="label">首页 · 我的旅行</div><div class="phone i i-home"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span style="font-size:22px;font-weight:900">boomvoy</span><span class="rb">＋</span></div>
+    <div class="hello"><img src="art/boomi-full.png" alt=""><div class="bubble">老大～离日本还有 <b style="color:#e07a3f">300 天</b>，行李清单已经收好 18 件啦喵！</div></div>
+    <h1>我的旅行本</h1>
+    <div class="big blob"><img class="art" src="art/kyoto.webp" alt=""><span class="stk">下一趟!</span><div class="tx"><h2>日本慢游 🍡</h2><div class="row"><span class="chip">📅 9.25–10.04</span><span class="chip">🐾 4 城</span><span class="chip">👫 2 人</span></div></div></div>
+    <div class="two"><div class="blob" style="background:var(--sky)">里斯本<small>回忆 · 4 天</small><img class="art" src="art/lisbon.webp" alt=""></div><div class="blob" style="background:var(--lav)">悉尼<small>想去～</small><img class="art" src="art/sydney.webp" alt=""></div></div>
+    <div class="nav"><b><em>🎒</em>旅行</b><span><em>🧭</em>发现</span><span><em>🐱</em>我</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">书内 · 旅行路线</div><div class="phone i i-route"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="rb">‹</span><span class="rb">🗺</span></div>
+    <div class="hd"><h1>日本慢游大冒险</h1><div class="bar"><i></i></div><small>走到第 6 天啦 · 已打卡 14 个地方</small></div>
+    <svg class="path" viewBox="0 0 390 560" fill="none"><path d="M110 70 C 300 90, 330 150, 280 200 S 80 260, 110 320 S 330 390, 280 450" stroke="#3b2f2a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/></svg>
+    <div class="node done" style="top:206px;left:28px"><div class="disc blob"><img class="art" src="art/tokyo.webp" alt=""></div><b>东京 ✓</b><small>第 1–3 天</small></div>
+    <div class="node done" style="top:304px;left:214px"><div class="disc blob"><img class="art" src="art/fuji.webp" alt=""></div><b>富士 ✓</b><small>第 4 天</small></div>
+    <div class="node now" style="top:420px;left:30px"><div class="disc blob"><img class="art" src="art/kyoto.webp" alt=""></div><b>京都 ⭐</b><small>在这里!</small></div>
+    <img class="cat" src="art/boomi-full.png" alt="" style="top:398px;left:150px">
+    <div class="node lock" style="top:540px;left:212px"><div class="disc blob"><img class="art" src="art/osaka.webp" alt=""></div><b>大阪 🔒</b><small>第 8–10 天</small></div>
+    <div class="nav"><b><em>🗺</em>路线</b><span><em>📋</em>行程</span><span><em>📒</em>旅行本</span><span><em>⋯</em>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">当天行程</div><div class="phone i i-day"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="rb">‹</span><span class="chip">☀️ 26° 晴</span></div>
+    <div class="hd"><div class="art blob"><img class="art" src="art/kyoto.webp" alt=""></div><div><h1>第 6 天 · 京都</h1><p>9月30日 周三 · 5 站 · 走 5.2 km</p></div></div>
+    <div class="days"><span><small>第</small>5</span><span class="on"><small>第</small>6</span><span><small>第</small>7</span><span><small>第</small>8</span></div>
+    <span class="addb">＋ 加一站</span>
+    <div class="list">
+      <div class="st blob done"><div class="pic" style="background:var(--peach)"><img class="art" src="art/fushimi-inari.webp" alt=""></div><div><span class="tm">09:00</span><h4>伏见稻荷大社</h4><p>千本鸟居 · 必去</p></div><span class="ok">✓</span></div>
+      <div class="hop">🚃 坐地铁 18 分钟</div>
+      <div class="st blob"><div class="pic" style="background:var(--butter)">🏯</div><div><span class="tm">12:30</span><h4>清水寺</h4><p>门票 ¥500</p></div><span class="ok"></span></div>
+      <div class="hop">🐾 走路 3 分钟</div>
+      <div class="st blob"><div class="pic" style="background:var(--mint)">🏮</div><div><span class="tm">14:30</span><h4>二年坂 · 三年坂</h4><p>买七味粉</p></div><span class="ok"></span></div>
+    </div>
+    <div class="boomi-say"><img src="art/boomi-full.png" alt=""><div class="bubble">下午可能下小雨，记得带伞喵 ☂️</div></div>
+    <div class="nav"><span><em>🗺</em>路线</span><b><em>📋</em>行程</b><span><em>📒</em>旅行本</span><span><em>⋯</em>更多</span></div>
+  </div></div></div>
+</div>
+</body></html>

@@ -98,3 +98,20 @@ export function destinationIllustration(city: string, landscape: Landscape = 'ci
 export function themeLandscape(theme: ThemeId): Landscape {
   return theme === 'ocean' ? 'coast' : theme === 'forest' ? 'mountain' : 'city'
 }
+
+/** Landmark art for a single stop, or undefined so the stop shows its category icon instead of a generic scene. */
+export function landmarkIllustration(place: string) {
+  const name = normalizeDestination(place)
+  if (name.length < 2) return undefined
+  const fits = (alias: string) => {
+    const a = normalizeDestination(alias)
+    if (a === name) return true
+    // "Fushimi Inari" ↔ "Fushimi Inari Taisha", "清水寺 · 傍晚" ↔ "清水寺": whole-word prefixes only, long enough to be specific.
+    const longer = a.length > name.length ? a : name
+    const shorter = a.length > name.length ? name : a
+    const specific = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(shorter) ? shorter.length >= 3 : shorter.length >= 8
+    return specific && longer.startsWith(shorter) && /^[\s\-–—·,(（]/.test(longer.slice(shorter.length))
+  }
+  const landmark = LANDMARK_ILLUSTRATIONS.find((entry) => entry.aliases.some(fits))
+  return landmark ? `landmarks/${landmark.id}-v1` : undefined
+}

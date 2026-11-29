@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>素材画风示例</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cute.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* three line treatments driven by CSS variables inherited into <use> */
+.ins { --sun:#ffd98a; --cloud:#fff; --mt:#b7d3f2; --snow:#fff; --hill:#bfe6c6; --b1:#cfe3fa; --b2:#e7dcfb; --acc:#ff9a85; --deck:#fff3c9; --tree:#bfe6c6; --wall:#ffe6bd; --roof:#a9bde6; --stone:#efe4d6; --water:#cfe6ff; }
+.ins .fillL { --ln: transparent; }
+.ins .lineL, .mono .lineL { --sun:none; --cloud:none; --mt:none; --snow:none; --hill:none; --b1:none; --b2:none; --acc:none; --deck:none; --tree:none; --wall:none; --roof:none; --stone:none; --water:none; --lw:2.4; --ln:#3b2f2a; }
+.bold { --lw: 4.5; }
+.mono { }
+.mono .acc-only { --sun:none; --cloud:none; --mt:none; --snow:none; --hill:none; --b1:none; --b2:none; --deck:none; --tree:none; --wall:none; --roof:none; --stone:none; --water:none; --ln: transparent; --acc:#ff9a85; }
+svg.ill { display: block; width: 100%; height: auto; overflow: visible; }
+
+.k .card-art { border-radius: 22px; padding: 6px 8px 0; }
+/* phone 1: sample sheet */
+.p1 .hd { top: 104px; }
+.p1 .grid { top: 160px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.p1 .grid .cell { padding: 6px 6px 8px; text-align: center; font-size: 13px; }
+.p1 .grid .cell.big { grid-column: 1 / -1; } .p1 .grid .cell.big svg { width: auto; height: 150px; margin: 0 auto; } .p1 .grid .cell svg { height: 92px; width: auto; margin: 0 auto; }
+.p1 .cmp { top: 664px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.p1 .cmp div { padding: 4px 4px 6px; text-align: center; font-size: 11px; }
+
+/* phone 2: route map with full illustrations */
+.p2 .hd { top: 104px; }
+.p2 .node { position: absolute; width: 176px; text-align: center; }
+.p2 .node .pic { padding: 4px 6px 0; border-radius: 24px; }
+.p2 .node.done .pic { background: var(--mint); }
+.p2 .node.now .pic { background: var(--butter); outline: 3px dashed #f4a63c; outline-offset: 4px; }
+.p2 .node.lock .pic { background: #efe8dc; }
+.p2 .node.lock svg { opacity: .45; filter: grayscale(1); }
+.p2 .node b { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font-size: 15px; }
+.p2 .node small { display: block; margin-top: 2px; font-size: 12px; color: var(--mute); }
+.p2 svg.path { position: absolute; top: 200px; left: 0; width: 390px; height: 560px; }
+
+/* phone 3: day */
+.p3 .st { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; position: relative; }
+.p3 .st .pic { width: 84px; height: 62px; border-radius: 16px; display: grid; place-items: center; padding: 2px 4px; }
+.p3 .st .tm { font-size: 12px; color: var(--orange); }
+.p3 .st h4 { margin: 1px 0 0; font-size: 16px; }
+.p3 .st p { margin: 2px 0 0; font-size: 12px; color: var(--mute); }
+.p3 .st.done::after { content: "打卡啦!"; position: absolute; right: 44px; top: -10px; padding: 2px 8px; border-radius: 10px; background: var(--pink); color: #fff; border: 2px solid var(--ink); font-size: 11px; transform: rotate(8deg); }
+.p3 .hop { text-align: center; font-size: 12px; color: var(--mute); margin: 6px 0; }
+
+/* phone 4: four treatments of Kyoto */
+.p4 .opt { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; padding: 10px; margin-bottom: 12px; }
+.p4 .opt .pic { height: 96px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; }
+.p4 .opt h4 { margin: 0; font-size: 16px; }
+.p4 .opt p { margin: 3px 0 0; font-size: 12px; color: var(--mute); font-weight: 700; line-height: 1.45; }
+.p4 .opt.pick { background: var(--butter); }
+.p4 .crop { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--ink); display: grid; place-items: center; background: var(--mint); }
+.p4 .crop img { width: 170px; max-width: none; }
+</style></head><body>
+<div id="defs"></div>
+<div class="board">
+
+  <div class="slot"><div class="label">① ins 彩色线条 · 素材样张</div><div class="phone k p1"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="logo">素材样张</span><span class="chip on">ins 彩色线条</span></div>
+    <div class="pad hd"><h1>日本慢游的插画</h1><div class="muted">细线条 + 错开一点的马卡龙色块</div></div>
+    <div class="pad grid">
+      <div class="cell b big ins"><svg class="ill" viewBox="0 0 240 160"><use href="#pagoda" class="fillL" transform="translate(5 4)"/><use href="#pagoda" class="lineL"/></svg>京都</div>
+      <div class="cell b ins"><svg class="ill" viewBox="0 0 240 160"><use href="#tower" class="fillL" transform="translate(5 4)"/><use href="#tower" class="lineL"/></svg>东京</div>
+      <div class="cell b ins"><svg class="ill" viewBox="0 0 240 160"><use href="#fuji" class="fillL" transform="translate(5 4)"/><use href="#fuji" class="lineL"/></svg>富士</div>
+      <div class="cell b ins"><svg class="ill" viewBox="0 0 240 160"><use href="#castle" class="fillL" transform="translate(5 4)"/><use href="#castle" class="lineL"/></svg>大阪</div>
+      <div class="cell b ins"><svg class="ill" viewBox="0 0 240 160"><use href="#torii" class="fillL" transform="translate(5 4)"/><use href="#torii" class="lineL"/></svg>伏见稻荷</div>
+    </div>
+    <div class="pad cmp">
+      <div class="b-s ins"><svg class="ill" viewBox="0 0 240 160"><use href="#torii" class="fillL" transform="translate(5 4)"/><use href="#torii" class="lineL"/></svg>ins 线条</div>
+      <div class="b-s bold"><svg class="ill" viewBox="0 0 240 160"><use href="#torii"/></svg>粗描边简笔</div>
+      <div class="b-s mono"><svg class="ill" viewBox="0 0 240 160"><use href="#torii" class="acc-only" transform="translate(5 4)"/><use href="#torii" class="lineL"/></svg>单线条</div>
+    </div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">② 路线页 · 插画完整展示</div><div class="phone k p2"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="rb">‹</span><span class="rb">🗺</span></div>
+    <div class="pad hd"><h1>日本慢游大冒险</h1><div class="bar" style="margin-top:10px"><i style="width:55%"></i></div><div class="muted" style="margin-top:5px">走到第 6 天啦 · 已打卡 14 个地方</div></div>
+    <svg class="path" viewBox="0 0 390 560" fill="none"><path d="M120 80 C 300 90, 330 150, 270 200 S 80 250, 120 330 S 330 380, 270 440" stroke="#3b2f2a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/></svg>
+    <div class="node done ins" style="top:206px;left:22px"><div class="pic b"><svg class="ill" viewBox="0 0 240 160"><use href="#tower" class="fillL" transform="translate(5 4)"/><use href="#tower" class="lineL"/></svg></div><b>东京 ✓</b><small>第 1–3 天</small></div>
+    <div class="node done ins" style="top:300px;left:194px"><div class="pic b"><svg class="ill" viewBox="0 0 240 160"><use href="#fuji" class="fillL" transform="translate(5 4)"/><use href="#fuji" class="lineL"/></svg></div><b>富士 ✓</b><small>第 4 天</small></div>
+    <div class="node now ins" style="top:420px;left:22px"><div class="pic b"><svg class="ill" viewBox="0 0 240 160"><use href="#pagoda" class="fillL" transform="translate(5 4)"/><use href="#pagoda" class="lineL"/></svg></div><b>京都 ⭐</b><small>在这里!</small></div>
+    <img src="art/boomi-full.png" alt="" style="position:absolute;top:402px;left:178px;width:58px">
+    <div class="node lock ins" style="top:520px;left:194px"><div class="pic b"><svg class="ill" viewBox="0 0 240 160"><use href="#castle" class="fillL" transform="translate(5 4)"/><use href="#castle" class="lineL"/></svg></div><b>大阪 🔒</b><small>第 8–10 天</small></div>
+    <div class="nav"><b><em>🗺</em>路线</b><span><em>📋</em>行程</span><span><em>📒</em>旅行本</span><span><em>⋯</em>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">③ 当天行程 · 线条缩略图</div><div class="phone k p3"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="rb">‹</span><span class="chip">☀️ 26° 晴</span></div>
+    <div class="pad" style="top:108px;display:flex;align-items:center;gap:12px"><div class="b ins" style="width:104px;padding:4px 6px 0;background:var(--mint)"><svg class="ill" viewBox="0 0 240 160"><use href="#pagoda" class="fillL" transform="translate(5 4)"/><use href="#pagoda" class="lineL"/></svg></div><div><h1 style="font-size:24px">第 6 天 · 京都</h1><div class="muted" style="font-size:13px;margin-top:3px">9月30日 周三 · 5 站 · 走 5.2 km</div></div></div>
+    <div class="pad" style="top:200px;display:flex;gap:8px;align-items:center"><span class="b-s" style="width:50px;height:50px;display:grid;place-items:center;font-size:17px">5</span><span class="b-s" style="width:50px;height:50px;display:grid;place-items:center;font-size:17px;background:var(--butter);transform:translateY(-3px)">6</span><span class="b-s" style="width:50px;height:50px;display:grid;place-items:center;font-size:17px">7</span><span class="btn" style="margin-left:auto;height:44px">＋ 加一站</span></div>
+    <div class="pad" style="top:276px">
+      <div class="st b done ins"><div class="pic" style="background:var(--peach)"><svg class="ill" viewBox="0 0 240 160"><use href="#torii" class="fillL" transform="translate(5 4)"/><use href="#torii" class="lineL"/></svg></div><div><span class="tm">09:00</span><h4>伏见稻荷大社</h4><p>千本鸟居 · 必去</p></div><span class="cb on">✓</span></div>
+      <div class="hop">🚃 坐地铁 18 分钟</div>
+      <div class="st b ins"><div class="pic" style="background:var(--butter)"><svg class="ill" viewBox="0 0 240 160"><use href="#pagoda" class="fillL" transform="translate(5 4)"/><use href="#pagoda" class="lineL"/></svg></div><div><span class="tm">12:30</span><h4>清水寺</h4><p>门票 ¥500</p></div><span class="cb"></span></div>
+      <div class="hop">🐾 走路 3 分钟</div>
+      <div class="st b ins"><div class="pic" style="background:var(--sky)"><svg class="ill" viewBox="0 0 240 160"><use href="#castle" class="fillL" transform="translate(5 4)"/><use href="#castle" class="lineL"/></svg></div><div><span class="tm">14:30</span><h4>二年坂 · 三年坂</h4><p>买七味粉</p></div><span class="cb"></span></div>
+    </div>
+    <div class="nav"><span><em>🗺</em>路线</span><b><em>📋</em>行程</b><span><em>📒</em>旅行本</span><span><em>⋯</em>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">④ 四种画法对比</div><div class="phone k p4"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="logo">选一个画风</span><img src="art/boomi.png" alt="" style="width:40px"></div>
+    <div class="pad" style="top:110px">
+      <div class="opt b"><div class="pic"><div class="crop"><img src="art/kyoto.webp" alt=""></div></div><div><h4>A 现在：水彩裁圆</h4><p>细节多，但被裁掉一大块</p></div></div>
+      <div class="opt b"><div class="pic" style="background:var(--mint)"><img class="stk" src="art/kyoto.webp" alt="" style="width:124px"></div><div><h4>B 水彩贴纸</h4><p>整张展示 + 白边描边<br>171 张现成，马上能用</p></div></div>
+      <div class="opt b bold"><div class="pic" style="background:var(--butter)"><svg class="ill" viewBox="0 0 240 160" style="width:124px"><use href="#pagoda"/></svg></div><div><h4>C 粗描边简笔</h4><p>和界面同一套粗线，最可爱</p></div></div>
+      <div class="opt b ins pick"><div class="pic" style="background:#fff"><svg class="ill" viewBox="0 0 240 160" style="width:124px"><use href="#pagoda" class="fillL" transform="translate(5 4)"/><use href="#pagoda" class="lineL"/></svg></div><div><h4>D ins 彩色线条</h4><p>细线 + 错位色块<br>清爽、有设计感</p></div></div>
+    </div>
+  </div></div></div>
+</div>
+<script>
+fetch('line-art.svg').then(r=>r.text()).then(t=>{document.getElementById('defs').innerHTML=t; document.body.dataset.ready='1'})
+</script>
+</body></html>

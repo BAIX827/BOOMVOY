@@ -5,6 +5,7 @@ import App from './App'
 import './index.css'
 import './field-journal.css'
 import './pocket-books.css'
+import './cute.css'
 
 window.addEventListener('error', (e) => {
   const root = document.getElementById('root')

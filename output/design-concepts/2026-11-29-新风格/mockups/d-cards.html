@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>D 收藏卡牌</title>
+<link rel="stylesheet" href="base.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+.d { --ink: #232033; --mute: #77728a; --felt: #efe9df; --gold: #c9a24a; background: radial-gradient(120% 80% at 50% 0%, #f8f4ec, var(--felt)); color: var(--ink); font-family: "DM Sans", -apple-system, "PingFang SC", sans-serif; }
+.d .status { color: var(--ink); }
+.d .serif { font-family: "Cinzel", serif; letter-spacing: .08em; }
+.d .top { position: absolute; top: 56px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: center; }
+.d .brand { font: 700 18px "Cinzel", serif; letter-spacing: .16em; }
+.d .boomi { width: 38px; height: 38px; object-fit: contain; }
+.d .card { position: absolute; border-radius: 18px; padding: 7px; background: conic-gradient(from 200deg, #e9cf86, #b98a2e, #f4e2a8, #c39634, #efd893, #e9cf86); box-shadow: 0 18px 34px -18px rgb(60 40 10 / .55); }
+.d .card .in { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background: #fffdf7; }
+.d .card .sky { position: absolute; inset: 0 0 auto 0; height: 62%; background: var(--sky, linear-gradient(#f6e9d9, #fffdf7)); }
+.d .card img { position: absolute; left: 50%; transform: translateX(-50%); }
+.d .card .no { position: absolute; top: 10px; left: 12px; font: 700 11px "Cinzel"; letter-spacing: .12em; color: var(--mute); }
+.d .card .stars { position: absolute; top: 9px; right: 12px; color: var(--gold); font-size: 12px; letter-spacing: 2px; }
+.d .card .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px 14px; background: #fffdf7; border-top: 1px solid #eadfc8; }
+.d .card .name h3 { margin: 0; font-size: 22px; font-weight: 700; }
+.d .card .name p { margin: 3px 0 0; font-size: 12px; color: var(--mute); font-weight: 600; }
+.d .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; display: flex; justify-content: space-around; padding-top: 14px; background: #fffdf7; border-top: 1px solid #e6dcc9; font-size: 12px; font-weight: 600; color: var(--mute); }
+.d .nav b { color: var(--ink); }
+.d .nav b::before { content: "◆"; display: block; text-align: center; color: var(--gold); font-size: 9px; margin-bottom: 2px; }
+.d .nav span::before { content: " "; display: block; font-size: 9px; margin-bottom: 2px; }
+.d .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid #dccfb3; font-size: 12px; font-weight: 700; background: #fffdf7; }
+
+/* home */
+.d-home h1 { position: absolute; top: 104px; left: 22px; margin: 0; font-size: 30px; font-weight: 700; }
+.d-home .sub { position: absolute; top: 146px; left: 22px; font-size: 13px; color: var(--mute); font-weight: 600; }
+.d-home .fan .card { width: 220px; height: 320px; top: 210px; }
+.d-home .fan .c1 { left: 6px; transform: rotate(-10deg); }
+.d-home .fan .c2 { left: 160px; transform: rotate(9deg); top: 222px; }
+.d-home .fan .c3 { left: 85px; z-index: 2; width: 226px; height: 334px; top: 196px; }
+.d-home .c3 img { width: 320px; top: 78px; }
+.d-home .c1 img, .d-home .c2 img { width: 260px; top: 80px; }
+.d-home .cta { position: absolute; top: 566px; left: 22px; right: 22px; text-align: center; }
+.d-home .cta h2 { margin: 0; font-size: 26px; }
+.d-home .cta p { margin: 6px 0 14px; color: var(--mute); font-size: 13px; font-weight: 600; }
+.d-home .cta .btn { display: inline-block; padding: 13px 30px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; box-shadow: inset 0 0 0 2px #c9a24a; }
+.d-home .dots { position: absolute; top: 700px; left: 0; right: 0; text-align: center; color: #cbbf9f; letter-spacing: 6px; }
+.d-home .dots b { color: var(--ink); }
+
+/* route */
+.d-route .head { position: absolute; top: 102px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: flex-end; }
+.d-route h1 { margin: 0; font-size: 28px; font-weight: 700; }
+.d-route .head p { margin: 4px 0 0; font-size: 13px; color: var(--mute); font-weight: 600; }
+.d-route .prog { text-align: right; font: 700 12px "Cinzel"; color: var(--mute); letter-spacing: .1em; }
+.d-route .prog b { display: block; font-size: 24px; color: var(--ink); }
+.d-route .grid .card { width: 166px; height: 238px; }
+.d-route .grid img { width: 200px; top: 56px; }
+.d-route .grid .card .name h3 { font-size: 19px; }
+.d-route .k { outline: 3px solid var(--ink); outline-offset: 3px; }
+.d-route .lock .in { filter: grayscale(1); opacity: .55; }
+
+/* day */
+.d-day .head { position: absolute; top: 100px; left: 22px; right: 22px; }
+.d-day .head .no { font: 700 12px "Cinzel"; letter-spacing: .14em; color: var(--mute); }
+.d-day h1 { margin: 4px 0 0; font-size: 34px; font-weight: 700; }
+.d-day .chips { position: absolute; top: 186px; left: 22px; right: 0; display: flex; gap: 8px; }
+.d-day .chips .on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.d-day .hero.card { top: 232px; left: 22px; width: 346px; height: 300px; }
+.d-day .hero img { width: 360px; top: 36px; }
+.d-day .hero .name { display: flex; justify-content: space-between; align-items: center; }
+.d-day .hero .time { font: 700 22px "Cinzel"; }
+.d-day .hand { position: absolute; top: 556px; left: 22px; right: 0; display: flex; gap: 10px; }
+.d-day .mini { position: relative; width: 104px; height: 140px; border-radius: 14px; padding: 5px; background: linear-gradient(135deg, #e9cf86, #b98a2e); flex-shrink: 0; }
+.d-day .mini .in { height: 100%; border-radius: 10px; background: #fffdf7; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+.d-day .mini .t { font: 700 15px "Cinzel"; }
+.d-day .mini h5 { margin: 4px 0 0; font-size: 14px; }
+.d-day .mini .ic { position: absolute; top: 14px; left: 14px; font-size: 26px; }
+.d-day .mini.new { background: none; border: 2px dashed #c8b98f; padding: 0; }
+.d-day .mini.new .in { background: transparent; align-items: center; justify-content: center; color: var(--mute); font-weight: 700; font-size: 13px; }
+.d-day .hop { position: absolute; top: 708px; left: 22px; font-size: 12px; color: var(--mute); font-weight: 600; }
+</style></head><body>
+<div class="board">
+  <div class="slot"><div class="label">首页 · 我的旅行</div><div class="phone d d-home"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="brand">BOOMVOY</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <h1>我的旅行</h1><div class="sub">3 套收藏 · 已集 12 张城市卡</div>
+    <div class="fan">
+      <div class="card c1" style="--sky:linear-gradient(#dfeaf5,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">No.02</span><img class="art" src="art/lisbon.webp" alt=""><div class="name"><h3>里斯本</h3><p>4 天 · 已回忆</p></div></div></div>
+      <div class="card c2" style="--sky:linear-gradient(#d9eef0,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">No.03</span><img class="art" src="art/sydney.webp" alt=""><div class="name"><h3>悉尼</h3><p>计划中</p></div></div></div>
+      <div class="card c3" style="--sky:linear-gradient(#f7e6d6,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">No.01</span><span class="stars">★★★</span><img class="art" src="art/kyoto.webp" alt=""><div class="name"><h3>日本慢游</h3><p>9.25 – 10.04 · 4 城 · 10 天</p></div></div></div>
+    </div>
+    <div class="cta"><h2>日本慢游</h2><p>已解锁 6 / 18 张景点卡</p><span class="btn">翻开这一套 →</span></div>
+    <div class="dots">•<b>•</b>•</div>
+    <div class="nav"><b>旅行</b><span>图鉴</span><span>我</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">书内 · 旅行路线</div><div class="phone d d-route"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="brand">←</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="head"><div><h1>日本慢游</h1><p>9.25 – 10.04 · 2 人</p></div><div class="prog">CARDS<b>6/18</b></div></div>
+    <div class="grid">
+      <div class="card" style="top:180px;left:22px;--sky:linear-gradient(#f8dfe6,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">I · Day 1–3</span><img class="art" src="art/tokyo.webp" alt=""><div class="name"><h3>东京</h3><p>6 张景点卡</p></div></div></div>
+      <div class="card" style="top:180px;left:202px;--sky:linear-gradient(#dde9f6,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">II · Day 4</span><img class="art" src="art/fuji.webp" alt=""><div class="name"><h3>富士</h3><p>4 张景点卡</p></div></div></div>
+      <div class="card k" style="top:440px;left:22px;--sky:linear-gradient(#e6f0dc,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">III · 今天</span><span class="stars">★★</span><img class="art" src="art/kyoto.webp" alt=""><div class="name"><h3>京都</h3><p>Day 5–7 · 5 张</p></div></div></div>
+      <div class="card lock" style="top:440px;left:202px"><div class="in"><div class="sky"></div><span class="no">IV · Day 8–10</span><img class="art" src="art/osaka.webp" alt=""><div class="name"><h3>大阪</h3><p>还没到</p></div></div></div>
+    </div>
+    <div class="nav"><b>路线</b><span>行程</span><span>旅行本</span><span>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">当天行程</div><div class="phone d d-day"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="brand">←</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="head"><div class="no">Day VI · 9.30 Wed</div><h1>京都 · 第 6 天</h1></div>
+    <div class="chips"><span class="chip">第 5 天</span><span class="chip on">第 6 天</span><span class="chip">第 7 天</span><span class="chip">第 8 天</span></div>
+    <div class="card hero" style="--sky:linear-gradient(#fde3d6,#fffdf7)"><div class="in"><div class="sky"></div><span class="no">K-01 · 下一站</span><span class="stars">★★★ 必去</span><img class="art" src="art/fushimi-inari.webp" alt=""><div class="name"><div><h3>伏见稻荷大社</h3><p>千本鸟居 · 约 2 小时</p></div><span class="time">09:00</span></div></div></div>
+    <div class="hand">
+      <div class="mini"><div class="in"><span class="ic">⛩</span><span class="t">12:30</span><h5>清水寺</h5></div></div>
+      <div class="mini"><div class="in"><span class="ic">🏮</span><span class="t">14:30</span><h5>二年坂</h5></div></div>
+      <div class="mini"><div class="in"><span class="ic">🍵</span><span class="t">16:30</span><h5>祇园</h5></div></div>
+      <div class="mini new"><div class="in">＋ 添加</div></div>
+    </div>
+    <div class="hop">下一站：地铁 18 分 → 清水寺</div>
+    <div class="nav"><span>路线</span><b>行程</b><span>旅行本</span><span>更多</span></div>
+  </div></div></div>
+</div>
+</body></html>

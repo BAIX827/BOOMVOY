@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>F 旅行模板</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.f { --ink: #2f2a25; --mute: #8f877d; --line: #ece6dd; --bg: #fbf8f3; background: var(--bg); color: var(--ink); font-family: -apple-system, "PingFang SC", sans-serif; }
+.f .status { color: var(--ink); }
+.f .top { position: absolute; top: 52px; left: 0; right: 0; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 13px; color: var(--mute); z-index: 3; }
+.f .crumb { display: flex; align-items: center; gap: 6px; }
+.f .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: 500; }
+.f .p-red { background: #fbe4e1; color: #9e3b2e; } .f .p-green { background: #e3f0de; color: #3d6b34; } .f .p-blue { background: #e1ecf6; color: #305e8a; } .f .p-yellow { background: #fbefcf; color: #8a6312; } .f .p-purple { background: #ece5f5; color: #5d4686; } .f .p-gray { background: #eeebe6; color: #6d665d; }
+.f .cover { position: absolute; top: 96px; left: 0; right: 0; height: 150px; overflow: hidden; display: grid; place-items: center; }
+.f .cover img { width: 460px; max-width: none; }
+.f .icon { position: absolute; left: 18px; width: 64px; height: 64px; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px -6px #0003; display: grid; place-items: center; z-index: 2; }
+.f .icon img { width: 52px; }
+.f h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.f .props { display: grid; grid-template-columns: 74px 1fr; row-gap: 7px; margin-top: 12px; font-size: 13px; }
+.f .props dt { color: var(--mute); display: flex; align-items: center; gap: 5px; }
+.f .props dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.f .callout { display: flex; gap: 10px; padding: 11px 12px; border-radius: 10px; background: #f5efe4; font-size: 13px; line-height: 1.55; }
+.f .callout b { font-weight: 600; }
+.f h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.f .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; display: flex; justify-content: space-around; padding-top: 12px; background: #fff; border-top: 1px solid var(--line); font-size: 11px; color: var(--mute); text-align: center; }
+.f .nav span::before, .f .nav b::before { display: block; font-size: 20px; margin-bottom: 2px; }
+.f .nav b { color: var(--ink); }
+
+/* home */
+.f-home .page { position: absolute; top: 108px; left: 18px; right: 18px; }
+.f-home h1 { font-size: 30px; }
+.f-home .sub { margin-top: 4px; font-size: 13px; color: var(--mute); }
+.f-home .views { display: flex; gap: 14px; margin-top: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--mute); }
+.f-home .views b { color: var(--ink); font-weight: 600; position: relative; }
+.f-home .views b::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; background: var(--ink); }
+.f-home .gal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.f-home .g { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.f-home .g .im { height: 104px; display: grid; place-items: center; overflow: hidden; }
+.f-home .g .im img { width: 210px; max-width: none; }
+.f-home .g .tx { padding: 9px 10px 10px; }
+.f-home .g h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.f-home .g .r { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.f-home .g small { display: block; margin-top: 6px; font-size: 11px; color: var(--mute); }
+.f-home .g.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 150px 1fr; }
+.f-home .g.wide .im { height: 132px; }
+.f-home .g.wide .im img { width: 250px; }
+.f-home .add { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--mute); font-size: 13px; }
+
+/* route */
+.f-route .icon { top: 212px; }
+.f-route .page { position: absolute; top: 284px; left: 18px; right: 18px; }
+.f-route .callout { margin-top: 14px; }
+.f-route .tbl { margin-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.f-route .tr { display: grid; grid-template-columns: 26px 1fr 92px 70px; align-items: center; height: 44px; border-bottom: 1px solid var(--line); }
+.f-route .tr.h { height: 32px; color: var(--mute); font-size: 12px; }
+.f-route .tr .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.f-route .tr .nm img { width: 40px; height: 26px; object-fit: cover; border-radius: 4px; }
+.f-route .tr.on { background: #fbf3e2; }
+
+/* day */
+.f-day .icon { top: 212px; width: 56px; height: 56px; }
+.f-day .icon img { width: 46px; }
+.f-day .page { position: absolute; top: 278px; left: 18px; right: 18px; }
+.f-day h1 { font-size: 23px; }
+.f-day .days { display: flex; gap: 6px; margin-top: 10px; }
+.f-day .callout { margin-top: 12px; padding: 9px 12px; }
+.f-day .todo { margin-top: 12px; }
+.f-day .it { display: grid; grid-template-columns: 22px 46px 1fr auto; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; border-bottom: 1px solid var(--line); }
+.f-day .cb { width: 17px; height: 17px; border: 1.5px solid #b9b1a5; border-radius: 4px; display: grid; place-items: center; font-size: 12px; color: #fff; }
+.f-day .cb.on { background: #3d6b34; border-color: #3d6b34; }
+.f-day .it .tm { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 13px; }
+.f-day .it.done .nm { text-decoration: line-through; color: var(--mute); }
+.f-day .it .sub { grid-column: 3 / -1; margin: -4px 0 8px; font-size: 12px; color: var(--mute); display: flex; gap: 6px; align-items: center; }
+.f-day .tog { margin-top: 12px; font-size: 14px; font-weight: 600; display: flex; gap: 6px; color: #5d564d; }
+</style></head><body>
+<div class="board">
+  <div class="slot"><div class="label">首页 · 我的旅行</div><div class="phone f f-home"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="crumb">🏠 BOOMVOY</span><span>🔍 &nbsp; ⋯</span></div>
+    <div class="page">
+      <h1>🧳 我的旅行</h1><div class="sub">3 趟旅行 · 1 趟计划中 · 已去过 6 座城市</div>
+      <div class="views"><b>▦ 画廊</b><span>☰ 列表</span><span>🗓 日历</span><span>🗺 地图</span></div>
+      <div class="gal">
+        <div class="g wide"><div class="im" style="background:#f8ece3"><img class="art" src="art/kyoto.webp" alt=""></div><div class="tx"><h3>🇯🇵 日本慢游</h3><div class="r"><span class="pill p-yellow">计划中</span><span class="pill p-gray">10 天</span></div><small>📅 9月25日 → 10月4日</small><small>👥 我、小鱼</small><small>✅ 准备 18/26</small></div></div>
+        <div class="g"><div class="im" style="background:#e8f0f7"><img class="art" src="art/lisbon.webp" alt=""></div><div class="tx"><h3>🇵🇹 里斯本长周末</h3><div class="r"><span class="pill p-green">回忆</span><span class="pill p-gray">4 天</span></div><small>📸 32 张照片</small></div></div>
+        <div class="g"><div class="im" style="background:#e6f3f2"><img class="art" src="art/sydney.webp" alt=""></div><div class="tx"><h3>🇦🇺 悉尼海岸</h3><div class="r"><span class="pill p-purple">想去</span></div><small>💡 还没定日期</small></div></div>
+      </div>
+      <div class="add">＋ 新建 &nbsp;·&nbsp; 📋 从模板粘贴</div>
+    </div>
+    <div class="nav"><b style="--i:''">🧳<br>旅行</b><span>🧭<br>发现</span><span>✅<br>清单</span><span>👤<br>我</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">书内 · 旅行路线</div><div class="phone f f-route"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="crumb">我的旅行 / 🇯🇵 日本慢游</span><span>分享 &nbsp; ⋯</span></div>
+    <div class="cover" style="background:linear-gradient(#f9e6ea,#fbf8f3)"><img class="art" src="art/tokyo.webp" alt=""></div>
+    <div class="icon"><img src="art/boomi.png" alt=""></div>
+    <div class="page">
+      <h1>日本慢游</h1>
+      <dl class="props"><dt>📅 日期</dt><dd>2026年9月25日 → 10月4日</dd><dt>👥 同行</dt><dd><span class="pill p-blue">我</span><span class="pill p-red">小鱼</span></dd><dt>🏷 状态</dt><dd><span class="pill p-yellow">计划中</span><span class="pill p-green">已订 5</span></dd><dt>💰 预算</dt><dd>¥18,000 · 已花 ¥6,240</dd></dl>
+      <div class="callout"><span>🐱</span><div><b>Boomi 提醒：</b>京都第 6 天有 40% 下雨，方案 B 已经准备好了。</div></div>
+      <div class="tbl">
+        <div class="tr h"><span>#</span><span>城市</span><span>日期</span><span>住宿</span></div>
+        <div class="tr"><span>1</span><span class="nm"><img src="art/tokyo.webp" alt="">东京</span><span>第 1–3 天</span><span class="pill p-green">✓ 已订</span></div>
+        <div class="tr"><span>2</span><span class="nm"><img src="art/fuji.webp" alt="">富士</span><span>第 4 天</span><span class="pill p-green">✓ 已订</span></div>
+        <div class="tr on"><span>3</span><span class="nm"><img src="art/kyoto.webp" alt="">京都</span><span>第 5–7 天</span><span class="pill p-green">✓ 已订</span></div>
+        <div class="tr"><span>4</span><span class="nm"><img src="art/osaka.webp" alt="">大阪</span><span>第 8–10 天</span><span class="pill p-red">待订</span></div>
+      </div>
+    </div>
+    <div class="nav"><b>🗺<br>路线</b><span>📋<br>行程</span><span>📒<br>旅行本</span><span>⋯<br>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">当天行程</div><div class="phone f f-day"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="crumb">日本慢游 / 京都 / 第 6 天</span><span>⋯</span></div>
+    <div class="cover" style="background:linear-gradient(#eaf2e1,#fbf8f3)"><img class="art" src="art/kyoto.webp" alt=""></div>
+    <div class="icon">⛩</div>
+    <div class="page">
+      <h1>第 6 天 · 京都</h1>
+      <div class="days"><span class="pill p-gray">周三 9/30</span><span class="pill p-yellow">☀️ 15–26°</span><span class="pill p-blue">🚇 5.2 km</span><span class="pill p-green">2/5 完成</span></div>
+      <div class="callout"><span>💡</span><div>伏见稻荷 9 点前人少，清水寺门票 ¥500 现场买。</div></div>
+      <div class="todo">
+        <div class="it done"><span class="cb on">✓</span><span class="tm">09:00</span><span class="nm">⛩ 伏见稻荷大社</span><span class="pill p-red">必去</span><span class="sub">🚇 地铁 18 分 → 清水五条</span></div>
+        <div class="it"><span class="cb"></span><span class="tm">12:30</span><span class="nm">🏯 清水寺</span><span class="pill p-yellow">门票</span><span class="sub">🚶 步行 3 分</span></div>
+        <div class="it"><span class="cb"></span><span class="tm">14:30</span><span class="nm">🏮 二年坂 · 三年坂</span><span></span><span class="sub">🚶 步行 4 分</span></div>
+        <div class="it"><span class="cb"></span><span class="tm">16:30</span><span class="nm">🍵 祇园</span><span></span></div>
+        <div class="it" style="color:var(--mute)"><span>＋</span><span></span><span>添加地点</span><span></span></div>
+      </div>
+      <div class="tog">▸ 🌧 方案 B（下雨时）</div>
+    </div>
+    <div class="nav"><span>🗺<br>路线</span><b>📋<br>行程</b><span>📒<br>旅行本</span><span>⋯<br>更多</span></div>
+  </div></div></div>
+</div>
+</body></html>

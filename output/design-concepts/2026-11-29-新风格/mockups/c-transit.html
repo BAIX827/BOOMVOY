@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>C 地铁线路</title>
+<link rel="stylesheet" href="base.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+.t { --ink: #16181d; --mute: #6f737c; --line: #dcdad3; --paper: #f5f4ef; --tk: #f39700; --fj: #00a7db; --ky: #009944; --os: #e60012; background: var(--paper); color: var(--ink); font-family: "Barlow", -apple-system, "PingFang SC", sans-serif; }
+.t .status { color: var(--ink); }
+.t .cn { font-family: -apple-system, "PingFang SC", sans-serif; font-weight: 700; }
+.t .cond { font-family: "Barlow Condensed", sans-serif; }
+.t .code { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 4px; border: 4px solid var(--c, var(--ink)); border-radius: 9px; background: #fff; font: 800 14px/1 "Barlow Condensed", sans-serif; }
+.t .code small { display: block; font-size: 10px; line-height: .8; }
+.t .top { position: absolute; top: 56px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+.t .brand { font: 800 22px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; }
+.t .boomi { width: 38px; height: 38px; object-fit: contain; }
+.t .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 86px; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 12px; background: var(--ink); color: #a7abb3; font: 600 11px -apple-system, "PingFang SC", sans-serif; text-align: center; }
+.t .nav.three { grid-template-columns: repeat(3, 1fr); }
+.t .nav b { color: #fff; }
+.t .nav b::before { content: ""; display: block; width: 26px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: var(--ky); }
+.t .nav span::before { content: ""; display: block; width: 26px; height: 4px; margin: 0 auto 8px; }
+
+/* home */
+.t-home h1 { position: absolute; top: 104px; left: 20px; margin: 0; font-size: 32px; }
+.t-home .board-sign { position: absolute; top: 160px; left: 20px; right: 20px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 var(--line); }
+.t-home .sign-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--ink); color: #fff; }
+.t-home .sign-head .code { --c: #fff; background: var(--ink); color: #fff; }
+.t-home .sign-head h2 { margin: 0; font-size: 22px; }
+.t-home .sign-head p { margin: 2px 0 0; font: 600 13px "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #c4c7ce; }
+.t-home .sign-art { position: relative; height: 170px; background: linear-gradient(#fff, #f3f6f0); }
+.t-home .sign-art img { position: absolute; width: 186px; }
+.t-home .line { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 18px 10px 16px; }
+.t-home .line::before { content: ""; position: absolute; left: 44px; right: 44px; top: 34px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--tk) 0 33%, var(--fj) 33% 45%, var(--ky) 45% 75%, var(--os) 75%); }
+.t-home .st { position: relative; text-align: center; }
+.t-home .st i { display: block; width: 22px; height: 22px; margin: 5px auto 8px; border: 5px solid var(--c); border-radius: 50%; background: #fff; }
+.t-home .st b { display: block; font: 700 14px -apple-system, "PingFang SC", sans-serif; }
+.t-home .st small { font: 600 12px "Barlow Condensed", sans-serif; color: var(--mute); letter-spacing: .06em; }
+.t-home .go { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); font: 700 14px -apple-system, "PingFang SC", sans-serif; }
+.t-home .go span:last-child { font: 800 18px "Barlow Condensed"; }
+.t-home .more { position: absolute; top: 600px; left: 20px; right: 20px; display: grid; gap: 10px; }
+.t-home .more div { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 14px; border-radius: 12px; background: #fff; font: 700 15px -apple-system, "PingFang SC", sans-serif; }
+.t-home .more div em { margin-left: auto; font: 600 13px "Barlow Condensed"; letter-spacing: .06em; color: var(--mute); font-style: normal; }
+
+/* route */
+.t-route .head { position: absolute; top: 102px; left: 20px; right: 20px; display: flex; gap: 12px; align-items: center; }
+.t-route .head h1 { margin: 0; font-size: 26px; }
+.t-route .head p { margin: 2px 0 0; font: 600 14px "Barlow Condensed"; letter-spacing: .08em; color: var(--mute); }
+.t-route ol { position: absolute; top: 176px; left: 20px; right: 20px; margin: 0; padding: 0; list-style: none; }
+.t-route li { position: relative; display: grid; grid-template-columns: 54px 1fr 150px; align-items: center; height: 134px; }
+.t-route li::before { content: ""; position: absolute; left: 21px; top: 67px; height: 134px; width: 12px; background: var(--next); }
+.t-route li:last-child::before { display: none; }
+.t-route li .code { position: relative; z-index: 1; --c: var(--me); width: 54px; height: 54px; border-width: 6px; border-radius: 14px; font-size: 22px; }
+.t-route .nm { padding-left: 14px; }
+.t-route .nm h3 { margin: 0; font-size: 22px; }
+.t-route .nm .en { font: 700 13px "Barlow Condensed"; letter-spacing: .14em; color: var(--mute); }
+.t-route .nm .days { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--me); color: #fff; font: 700 13px "Barlow Condensed"; letter-spacing: .06em; }
+.t-route li img { width: 150px; }
+.t-route li.now .nm h3::after { content: " 今天"; padding: 2px 6px; margin-left: 6px; border-radius: 5px; background: var(--ink); color: #fff; font-size: 11px; vertical-align: 4px; }
+
+/* day */
+.t-day .sign { position: absolute; top: 96px; left: 14px; right: 14px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ky); color: #fff; }
+.t-day .sign .code { --c: #fff; background: var(--ky); color: #fff; width: 48px; height: 48px; font-size: 18px; }
+.t-day .sign h1 { margin: 0; font-size: 26px; }
+.t-day .sign p { margin: 1px 0 0; font: 700 14px "Barlow Condensed"; letter-spacing: .1em; opacity: .85; }
+.t-day .sign .arr { margin-left: auto; font: 800 26px "Barlow Condensed"; }
+.t-day .dayline { position: absolute; top: 186px; left: 14px; right: 14px; display: flex; gap: 6px; }
+.t-day .dayline span { flex: 1; height: 38px; border-radius: 8px; display: grid; place-items: center; background: #fff; font: 800 15px "Barlow Condensed"; color: var(--mute); border-top: 5px solid var(--c); }
+.t-day .dayline .on { background: var(--ink); color: #fff; }
+.t-day .stations { position: absolute; top: 246px; left: 14px; right: 14px; }
+.t-day .stations::before { content: ""; position: absolute; left: 66px; top: 26px; bottom: 30px; width: 12px; border-radius: 6px; background: var(--ky); }
+.t-day .stn { position: relative; display: grid; grid-template-columns: 56px 34px 1fr; column-gap: 14px; align-items: start; padding: 6px 0; }
+.t-day .stn .tm { padding-top: 6px; text-align: right; font: 800 20px "Barlow Condensed"; }
+.t-day .stn .code { position: relative; z-index: 1; --c: var(--ky); }
+.t-day .stn h4 { margin: 3px 0 0; font-size: 18px; }
+.t-day .stn .en { font: 700 12px "Barlow Condensed"; letter-spacing: .12em; color: var(--mute); }
+.t-day .poster { position: relative; margin-top: 8px; height: 116px; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+.t-day .poster img { position: absolute; left: 50%; top: -12px; width: 220px; margin-left: -110px; }
+.t-day .poster b { position: absolute; left: 10px; bottom: 8px; padding: 2px 7px; border-radius: 5px; background: var(--ink); color: #fff; font: 700 11px -apple-system, "PingFang SC"; }
+.t-day .xfer { display: grid; grid-template-columns: 56px 34px 1fr; column-gap: 14px; height: 30px; align-items: center; }
+.t-day .xfer span:last-child { font: 700 12px -apple-system, "PingFang SC", sans-serif; color: var(--mute); }
+.t-day .xfer span:last-child b { font: 800 14px "Barlow Condensed"; color: var(--ink); margin-right: 4px; }
+.t-day .add { position: absolute; right: 14px; bottom: 102px; display: flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 12px; background: var(--ink); color: #fff; font: 700 15px -apple-system, "PingFang SC"; }
+.t-day .add i { width: 18px; height: 18px; border-radius: 50%; background: var(--ky); font-style: normal; display: grid; place-items: center; font-size: 14px; }
+</style></head><body>
+<div class="board">
+  <div class="slot"><div class="label">首页 · 我的旅行</div><div class="phone t t-home"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="brand">BOOMVOY</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <h1 class="cn">我的旅行</h1>
+    <div class="board-sign">
+      <div class="sign-head"><span class="code">JP<small>26</small></span><div><h2 class="cn">日本慢游</h2><p>SEP 25 — OCT 04 · 10 DAYS · 2 PAX</p></div></div>
+      <div class="sign-art"><img class="art" src="art/tokyo.webp" alt="" style="left:-10px;top:8px"><img class="art" src="art/kyoto.webp" alt="" style="right:-10px;top:30px"></div>
+      <div class="line"><div class="st" style="--c:var(--tk)"><i></i><b>东京</b><small>D1–3</small></div><div class="st" style="--c:var(--fj)"><i></i><b>富士</b><small>D4</small></div><div class="st" style="--c:var(--ky)"><i></i><b>京都</b><small>D5–7</small></div><div class="st" style="--c:var(--os)"><i></i><b>大阪</b><small>D8–10</small></div></div>
+      <div class="go"><span>上车 · 打开旅行</span><span>→</span></div>
+    </div>
+    <div class="more"><div><span class="code" style="--c:#7b5cd6">LX</span>里斯本长周末<em>4 DAYS · DONE</em></div><div><span class="code" style="--c:#00a39b">SY</span>悉尼海岸<em>PLANNING</em></div></div>
+    <div class="nav three"><b>旅行</b><span>发现</span><span>我</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">书内 · 旅行路线</div><div class="phone t t-route"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="brand">←</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="head"><span class="code" style="width:46px;height:46px;font-size:18px">JP<small>26</small></span><div><h1 class="cn">日本慢游</h1><p>SEP 25 — OCT 04 · 4 STOPS</p></div></div>
+    <ol>
+      <li style="--me:var(--tk);--next:linear-gradient(var(--tk),var(--fj))"><span class="code">T</span><div class="nm"><h3 class="cn">东京</h3><div class="en">TOKYO</div><span class="days">DAY 1–3</span></div><img class="art" src="art/tokyo.webp" alt=""></li>
+      <li style="--me:var(--fj);--next:linear-gradient(var(--fj),var(--ky))"><span class="code">F</span><div class="nm"><h3 class="cn">富士</h3><div class="en">FUJI</div><span class="days">DAY 4</span></div><img class="art" src="art/fuji.webp" alt=""></li>
+      <li class="now" style="--me:var(--ky);--next:linear-gradient(var(--ky),var(--os))"><span class="code">K</span><div class="nm"><h3 class="cn">京都</h3><div class="en">KYOTO</div><span class="days">DAY 5–7</span></div><img class="art" src="art/kyoto.webp" alt=""></li>
+      <li style="--me:var(--os)"><span class="code">O</span><div class="nm"><h3 class="cn">大阪</h3><div class="en">OSAKA</div><span class="days">DAY 8–10</span></div><img class="art" src="art/osaka.webp" alt=""></li>
+    </ol>
+    <div class="nav"><b>路线</b><span>行程</span><span>旅行本</span><span>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">当天行程</div><div class="phone t t-day"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top" style="top:52px"><span class="brand">←</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="sign"><span class="code">K<small>06</small></span><div><h1 class="cn">京都 · 第 6 天</h1><p>WED 30 SEP · 5 STATIONS</p></div><span class="arr">→</span></div>
+    <div class="dayline"><span style="--c:var(--fj)">D4</span><span style="--c:var(--ky)">D5</span><span class="on" style="--c:var(--ky)">D6</span><span style="--c:var(--ky)">D7</span><span style="--c:var(--os)">D8</span></div>
+    <div class="stations">
+      <div class="stn"><span class="tm">09:00</span><span class="code">K<small>01</small></span><div><h4 class="cn">伏见稻荷大社</h4><div class="en">FUSHIMI INARI · 必去</div><div class="poster"><img class="art" src="art/fushimi-inari.webp" alt=""><b>千本鸟居</b></div></div></div>
+      <div class="xfer"><span></span><span></span><span><b>18 MIN</b>地铁 → 清水五条</span></div>
+      <div class="stn"><span class="tm">12:30</span><span class="code">K<small>02</small></span><div><h4 class="cn">清水寺</h4><div class="en">KIYOMIZU-DERA · 门票</div></div></div>
+      <div class="xfer"><span></span><span></span><span><b>3 MIN</b>步行</span></div>
+      <div class="stn"><span class="tm">14:30</span><span class="code">K<small>03</small></span><div><h4 class="cn">二年坂 · 三年坂</h4><div class="en">NINENZAKA</div></div></div>
+      <div class="xfer"><span></span><span></span><span><b>4 MIN</b>步行</span></div>
+      <div class="stn"><span class="tm">16:30</span><span class="code">K<small>04</small></span><div><h4 class="cn">祇园</h4><div class="en">GION</div></div></div>
+    </div>
+    <div class="add"><i>+</i>添加一站</div>
+    <div class="nav"><span>路线</span><b>行程</b><span>旅行本</span><span>更多</span></div>
+  </div></div></div>
+</div>
+</body></html>

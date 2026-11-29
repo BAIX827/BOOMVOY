@@ -10,6 +10,8 @@ import { ThemePreview } from '../ThemeDecor'
 import { acceptDownloadedSnapshot, createSyncSnapshot, downloadSnapshot, restoreLocalPhotos, uploadSnapshot, type SyncConflict } from '../syncClient'
 import { isSyncSnapshot, mergeImportedProfile } from '../syncSchema'
 import { ProviderSettingsPanel } from '../ProviderSettingsPanel'
+import { activePlaces } from '../domain'
+import boomiImg from '../assets/boomi.png'
 
 const MAX_IMPORT_BYTES = 64 * 1024 * 1024
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -134,9 +136,21 @@ export default function Profile() {
     }
   }
 
+  const mine = trips.filter((trip) => !trip.template)
+  const visitedCities = new Set(mine.flatMap((trip) => trip.days.filter((day) => activePlaces(day).some((place) => place.checkedIn)).map((day) => day.city))).size
+  const checkins = mine.reduce((sum, trip) => sum + trip.days.reduce((n, day) => n + activePlaces(day).filter((place) => place.checkedIn).length, 0), 0)
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="display mb-6 text-4xl">{t('profile.title')}</h1><CollaborationJoin />
+      <header className="k-me">
+        <img className="k-me-avatar" src={boomiImg} alt="" width={84} height={84} />
+        <div><h1 className="k-title">{profile.name || t('profile.title')}</h1><p className="k-sub">{t('k.me.since', { n: mine.length })}</p></div>
+      </header>
+      <div className="k-me-stats">
+        <div className="k-card bg-butter"><b>{visitedCities}</b><small>{t('k.me.cities')}</small></div>
+        <div className="k-card bg-mint"><b>{checkins}</b><small>{t('k.me.checkins')}</small></div>
+        <div className="k-card bg-peach"><b>{mine.length}</b><small>{t('k.me.trips')}</small></div>
+      </div>
+      <CollaborationJoin />
       <div className="paper mb-6 space-y-4 p-6">
         <div>
           <Label>{t('profile.language')}</Label>

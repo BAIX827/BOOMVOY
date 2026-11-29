@@ -787,14 +787,6 @@ body { line-height: 1.5; }
 .map-stop-label.is-checked { border-style: double; border-width: 5px; }
 .map-route-arrow { display: block; width: 24px; height: 24px; text-align: center; font: 700 24px/24px system-ui; text-shadow: 0 1px 2px white; }
 @media (pointer: coarse) { button.route-stop-number { min-width: 44px; min-height: 44px; } }
-@media (max-width: 639px) {
-  .plan-stop-layout { display: grid; grid-template-columns: 20px 28px minmax(0, 1fr); gap: 10px; }
-  .plan-stop-layout > .stop-time { grid-column: 3; width: 120px; min-width: 120px; }
-  .plan-stop-layout > .stop-details { grid-column: 1 / -1; }
-  .plan-stop-layout > .stop-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
-  .plan-stop-layout > .stop-actions > button { min-height: 44px; }
-  .plan-stop-layout > .stop-actions > a { display: inline-flex; min-height: 44px; align-items: center; }
-}
 @media print {
   .share-controls, .guide-dock, .guide-cat, [data-guide="boomi"] { display: none !important; }
   body:has(.share-page) { background: white; }

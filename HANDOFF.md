@@ -378,8 +378,11 @@ Google 会话型评分、价格、地址和官网不得进入持久存储。
 
 ## 给 agent 的项目记忆（2026-11-29 整理，新的经验继续往这里加）
 
-- **想法待做：AI 模板导入行程。** 复制模板 → 交给任意 AI 排完整行程 → 粘贴回 App → 自动解析成一本旅行。完整说明和模板草稿见 [AI 模板导入](docs/AI_TEMPLATE_IMPORT.md)。老大说先把界面改好再做，开工前先确认模板格式。
-- **界面改版状态（11-29）。** 当天行程页改成「水彩页头 + 日卡 + 时间线」的版本在分支 `day-timeline-redesign`（5d4a277，未合 main、未推送）。之后又试了「手账拼贴 / 路线画布 / 票根」三种风格，老大都觉得不好看、很普通，暂停，等老大给参考（喜欢的 App 或截图）再继续。不要再在没有参考的情况下自己出一轮风格。
+- **AI 模板导入行程已做好（2026-11-29）。** 新建旅行页「粘贴 AI 行程」（`/new?mode=ai`）：复制给 AI 的话 → 粘贴回复 → 预览 → 生成。格式、解析规则、代码位置见 [AI 模板导入](docs/AI_TEMPLATE_IMPORT.md)。
+- **可爱治愈界面已实现（2026-11-29）。** 全站主题 `src/cute.css` + 首页、路线闯关地图、当天行程、更多、旅行本、发现、我、新建旅行都按 [设计方向](docs/DESIGN_DIRECTION.md) 改好，详见那份文档的「实施状态」。插画已全部换成 ins 彩色线条（SVG 原稿 `artwork/illustrations/`）。旧分支 `day-timeline-redesign` 的时间线逻辑已并入，分支本身作废。
+- **新设计方向已选定：可爱治愈（2026-11-29）。** 见 [设计方向](docs/DESIGN_DIRECTION.md)：奶油底、深棕粗描边 + 实色投影、奶黄/薄荷/蜜桃色块、Nunito + 粗黑体、Boomi 对话气泡、闯关地图式路线、带打卡勾选和「打卡啦!」贴纸的当天行程。样稿在 `output/design-concepts/2026-11-29-新风格/`（I1–I3）。之后改任何页面都按这份文档。插画画风同日改为 **ins 彩色线条**（细深棕线 + 错位马卡龙色块），171 张已按无边框东京样稿绘制。可编辑 SVG 原稿在 `artwork/illustrations/`，双尺寸 WebP 和素材目录已同步。
+- **旧设计全部作废，不要参考（老大 2026-11-29）。** 之前所有方案（10 月的 D 口袋书/E 路线画布、11-28 和 11-29 的各种概念图、手账/路线画布/票根、时间线改版）老大都不满意。11-28、11-29 的草稿文件已移到废纸篓。重新定风格时从零开始，不要拿旧图或 `docs/APPROVED_DESIGN_DIRECTION.md` 当依据，等老大选出新风格再写新的设计文档。
+- **iCloud 副本里还有别人未提交的改动（11-29）。** 本轮在 `/private/tmp` 的干净副本里完成并直接推到 GitHub，没有碰 iCloud 工作区；那边的 iOS 外壳、Home/Overview/Plan 的旧改动和本轮冲突，合并前先问老大。11-28 `Plan.tsx` 里的 `?action=add` 打开添加地点、添加窗口里选收藏地点，本轮没有搬进来，需要的话再加。
 - **工作区里有别人未提交的改动（11-29 看到）。** iCloud 副本里有 Capacitor iOS 外壳（`ios/`、`capacitor.config.ts`、`src/mobileAi.ts`、`cloud/`）、Home/Overview 改动，以及 11-28 对 `src/pages/Plan.tsx` 的改动（`?action=add` 打开添加地点、添加窗口里的收藏地点选择）。合并或推送前先问老大这些是谁在做，不要覆盖。
 - **在 iCloud 外面跑。** 不要在 iCloud 文件夹里 `npm install`（node_modules 会被同步）。做法：`git clone` 本地仓库到 `/private/tmp/...`，在那里 `npm ci`、`npx vite`、测试和构建，改完提交后在 iCloud 仓库 `git pull --ff-only <临时副本> main`。Pages 构建：`GITHUB_PAGES_BASE=/BOOMVOY/ npm run build`。
 - **测试数据。** 演示旅行是 `japan-2026`，数据在浏览器 localStorage `boomvoy-v1`；测试时加的地点要删掉。

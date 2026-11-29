@@ -21,3 +21,11 @@ export default function DestinationArt({ city = '', theme = 'cream', landscape, 
     }} />}
   </span>
 }
+
+/** One catalog illustration by key (e.g. landmarks/kiyomizu-dera-v1), with the same 480/960 srcset as DestinationArt. */
+export function IllustrationImg({ artKey, className = '', sizes = '96px' }: { artKey: string; className?: string; sizes?: string }) {
+  const src = assets[`./assets/illustrations/${artKey}.webp`]
+  const small = assets[`./assets/illustrations/${artKey}-480.webp`]
+  if (!src) return null
+  return <span className={`destination-art ${className}`} aria-hidden="true"><img src={small || src} srcSet={small ? `${small} 480w, ${src} 960w` : undefined} sizes={small ? sizes : undefined} alt="" width={960} height={640} loading="lazy" decoding="async" /></span>
+}

@@ -1,0 +1,43 @@
+/* BOOMVOY 可爱治愈 — shared mockup kit */
+.k { --ink: #3b2f2a; --mute: #9a8b80; --cream: #fff8ea; --butter: #ffe58f; --mint: #c9eedb; --peach: #ffd4c2; --sky: #cfe6ff; --lav: #e5dcff; --coral: #ff9b7a; --pink: #ff8fa3; --orange: #e07a3f;
+  background: var(--cream); color: var(--ink); font-family: "Nunito", -apple-system, "PingFang SC", sans-serif; font-weight: 800; }
+.k .status { color: var(--ink); }
+.k .b { border: 2.5px solid var(--ink); border-radius: 24px; box-shadow: 0 5px 0 var(--ink); background: #fff; }
+.k .b-s { border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); background: #fff; }
+.k .top { position: absolute; top: 54px; left: 18px; right: 18px; display: flex; align-items: center; justify-content: space-between; z-index: 5; }
+.k .rb { width: 42px; height: 42px; border-radius: 16px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; font-size: 18px; }
+.k .logo { font-size: 22px; font-weight: 900; }
+.k .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; font-size: 12px; white-space: nowrap; }
+.k .chip.on { background: var(--butter); }
+.k .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; padding: 0 18px; border-radius: 16px; border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: var(--coral); color: #fff; font-size: 15px; }
+.k .btn.y { background: var(--butter); color: var(--ink); }
+.k .btn.w { background: #fff; color: var(--ink); }
+.k h1 { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -.01em; }
+.k h2 { margin: 0; font-size: 18px; font-weight: 900; }
+.k .muted { color: var(--mute); font-size: 12px; }
+.k .pad { position: absolute; left: 18px; right: 18px; }
+.k .nav { position: absolute; left: 14px; right: 14px; bottom: 22px; height: 66px; border-radius: 24px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); display: flex; justify-content: space-around; align-items: center; font-size: 12px; color: var(--mute); z-index: 6; }
+.k .nav span, .k .nav b { display: grid; justify-items: center; gap: 2px; }
+.k .nav em { font-style: normal; font-size: 20px; }
+.k .nav b { color: var(--ink); padding: 6px 14px; border-radius: 16px; background: var(--butter); }
+.k .bubble { position: relative; padding: 10px 14px; border-radius: 18px; background: #fff; border: 2.5px solid var(--ink); font-size: 13px; line-height: 1.5; }
+.k .bubble::after { content: ""; position: absolute; left: -9px; top: 16px; width: 14px; height: 14px; background: #fff; border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); }
+.k .sticker-tag { position: absolute; padding: 3px 10px; border-radius: 12px; border: 2px solid var(--ink); font-size: 12px; transform: rotate(7deg); background: var(--butter); }
+.k .seg { display: flex; padding: 4px; gap: 4px; border-radius: 18px; border: 2.5px solid var(--ink); background: #fff; }
+.k .seg span { flex: 1; height: 36px; border-radius: 13px; display: grid; place-items: center; font-size: 14px; color: var(--mute); }
+.k .seg span.on { background: var(--butter); color: var(--ink); border: 2px solid var(--ink); }
+.k .bar { height: 16px; border-radius: 10px; background: #fff; border: 2.5px solid var(--ink); overflow: hidden; }
+.k .bar i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--butter) 0 10px, #ffd65c 10px 20px); border-right: 2.5px solid var(--ink); }
+.k .bar.m i { background: repeating-linear-gradient(-45deg, var(--mint) 0 10px, #a9e2c6 10px 20px); }
+.k .cb { width: 26px; height: 26px; border-radius: 9px; border: 2.5px solid var(--ink); display: grid; place-items: center; font-size: 14px; background: #fff; flex-shrink: 0; }
+.k .cb.on { background: var(--mint); }
+.k .row { display: flex; align-items: center; gap: 10px; }
+
+/* art treatments */
+.k .art-full { display: block; width: 100%; height: auto; }
+.k .stk { filter:
+  drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+  drop-shadow(1.6px 0 0 var(--ink)) drop-shadow(-1.6px 0 0 var(--ink)) drop-shadow(0 1.6px 0 var(--ink)) drop-shadow(0 -1.6px 0 var(--ink))
+  drop-shadow(0 4px 0 rgb(59 47 42 / .18)); }
+.k .tile { display: grid; place-items: center; overflow: visible; border-radius: 20px; }
+.k .emo { display: grid; place-items: center; font-size: 26px; border-radius: 16px; border: 2px solid var(--ink); }

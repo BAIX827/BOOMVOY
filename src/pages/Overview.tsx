@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, Check, Map, Plus, Settings2, Users } from 'lu
 import { useTrip } from '../store'
 import { Progress, Tone } from '../ui'
 import { KINDS, TRANSPORT, WEATHER } from '../catalog'
-import { formatDay, formatRange } from '../lib'
+import { formatDay, formatRange, toISODate } from '../lib'
 import { activePlaces, bookingProgress, cityRoute, itineraryProgress, weatherAdvice } from '../domain'
 import { flightLinks, lookupAir, tripFlightPlan } from '../bookingLinks'
 import type { Trip } from '../types'
@@ -12,6 +12,7 @@ import { nextJourneyAction, tripHref } from '../journey'
 import { stayCoverage } from '../stayCoverage'
 import { useTripContext } from '../useTripContext'
 import DestinationArt from '../DestinationArt'
+import boomiImg from '../assets/boomi.png'
 import Notebook from '../Notebook'
 
 export default function Overview() {
@@ -29,36 +30,48 @@ export default function Overview() {
   const stops = day ? activePlaces(day) : []
   const hasFlight = trip.transportModes.includes('flight') || !!lookupAir(trip.origin) && !!lookupAir(trip.destinations[0]) && lookupAir(trip.origin)?.iata !== lookupAir(trip.destinations[0])?.iata && trip.transportModes.some((mode) => mode === 'public' || mode === 'mixed')
 
-  return <div className="field-overview">
-    <header className="field-trip-heading">
-      <div><h1 className="display">{trip.name}</h1><div className="field-trip-meta"><span><CalendarDays size={16} />{formatRange(trip.startDate, trip.endDate, locale)}</span><span>{t('home.days', { n: trip.days.length })}</span><span><Users size={16} />{t('overview.travellers', { n: trip.travellers })}</span></div></div>
-      <Link className="btn btn-ghost no-underline" aria-label={t('journey.settings')} to={href('notes')}><Settings2 size={18} aria-hidden="true" /><span className="hidden sm:inline">{t('journey.settings')}</span></Link>
+  const today = toISODate(new Date())
+  const started = trip.startDate <= today
+  const ended = trip.endDate < today
+  const checked = trip.days.reduce((sum, entry) => sum + activePlaces(entry).filter((place) => place.checkedIn).length, 0)
+  const totalStops = trip.days.reduce((sum, entry) => sum + activePlaces(entry).length, 0)
+  const todayIndex = trip.days.findIndex((entry) => entry.date === today)
+  const progress = ended ? 100 : started && todayIndex >= 0 ? Math.round(((todayIndex + 1) / trip.days.length) * 100) : 0
+  const focusDate = started && !ended ? today : undefined
+  const status = ended ? t('k.route.after', { checked }) : started ? t('k.route.progress', { n: todayIndex + 1, checked }) : t('k.route.before', { n: Math.max(0, Math.round((Date.parse(trip.startDate) - Date.parse(today)) / 86_400_000)), stops: totalStops })
+
+  return <div className="field-overview k-overview">
+    <header className="k-route-head">
+      <div className="k-route-title-row">
+        <h1 className="k-title">{t('k.route.title', { trip: trip.name })}</h1>
+        <Link className="k-icon-btn no-underline" aria-label={t('journey.settings')} to={href('notes')}><Settings2 size={18} aria-hidden="true" /></Link>
+      </div>
+      <div className="k-route-meta k-sub"><span><CalendarDays size={14} aria-hidden="true" />{formatRange(trip.startDate, trip.endDate, locale)}</span><span><Users size={14} aria-hidden="true" />{t('overview.travellers', { n: trip.travellers })}</span></div>
+      <div className="k-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={status}><i style={{ width: `${Math.max(progress, 3)}%` }} /></div>
+      <p className="k-sub">{status}</p>
     </header>
     <div className="field-overview-grid">
       <div className="field-overview-main">
-        <section className="route-canvas" aria-labelledby="route-heading">
-          <div className="field-section-heading"><h2 id="route-heading" className="display"><span className="paper-highlight">{t('overview.route')}</span></h2><span className="notebook-caption">{t('notebook.routeSummary', { cities: route.length, days: trip.days.length })}</span></div>
-          {route.length > 4 && <select className="field route-jump" aria-label={t('route.jump')} value="" onChange={(event) => {
-            const target = document.getElementById(event.target.value)
-            target?.focus({ preventScroll: true })
-            target?.scrollIntoView({ block: 'center' })
-          }}><option value="">{t('route.jump')}</option>{route.map((node, index) => <option key={node.start} value={`route-stop-${index}`}>{index + 1} · {node.city} · {formatDay(node.start, locale)}</option>)}</select>}
-          {route.length === 0 ? <p className="p-5">{t('notebook.noRoute')}</p> : <ol className="canvas-stops" aria-label={t('overview.route')}>
+        <section className="k-quest" aria-labelledby="route-heading">
+          <h2 id="route-heading" className="sr-only">{t('overview.route')}</h2>
+          {route.length === 0 ? <p className="k-card p-5">{t('notebook.noRoute')}</p> : <ol className="k-quest-list">
             {route.map((node, index) => {
               const start = trip.days.findIndex((entry) => entry.date === node.start)
               const end = trip.days.findIndex((entry) => entry.date === node.end)
-              const selected = !!day && day.date >= node.start && day.date <= node.end
-              return <li key={`${node.city}-${node.start}`}><Link id={`route-stop-${index}`} className="canvas-stop" aria-current={selected ? 'step' : undefined} to={tripHref(trip.id, 'plan', selected ? day?.id : trip.days[start]?.id)}>
-                <DestinationArt city={node.city} theme={trip.theme} sizes="(max-width: 639px) 49vw, 340px" eager={index < 2} />
-                <span className="canvas-caption">
-                  <span className="canvas-marker">{index + 1}</span>
-                  <span className="canvas-label"><strong className="display">{node.city}</strong><small>{start === end ? t('notebook.day', { n: start + 1 }) : t('notebook.dayRange', { start: start + 1, end: end + 1 })} · {start === end ? formatDay(node.start, locale) : formatRange(node.start, node.end, locale)}</small></span>
-                  <ArrowRight size={15} />
-                </span>
-              </Link></li>
+              const here = !!focusDate && focusDate >= node.start && focusDate <= node.end
+              const state = here ? 'now' : (started && node.end < today) ? 'done' : (started && !ended && node.start > today) ? 'lock' : 'plan'
+              return <li key={`${node.city}-${node.start}`} className={`k-quest-node is-${state} ${index % 2 ? 'is-right' : 'is-left'}`}>
+                {index > 0 && <svg className="k-quest-path" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d={index % 2 ? 'M40 0 C 40 40, 160 20, 160 60' : 'M160 0 C 160 40, 40 20, 40 60'} /></svg>}
+                <Link id={`route-stop-${index}`} className="k-quest-link" aria-current={here ? 'step' : undefined} to={tripHref(trip.id, 'plan', day && day.date >= node.start && day.date <= node.end ? day.id : trip.days[start]?.id)}>
+                  <span className="k-card k-quest-art"><DestinationArt city={node.city} theme={trip.theme} sizes="(max-width: 639px) 60vw, 300px" eager={index < 2} /></span>
+                  <span className="k-quest-label">{node.city}{state === 'done' ? ' ✓' : state === 'now' ? ' ⭐' : state === 'lock' ? ' 🔒' : ''}</span>
+                  <small className="k-sub">{here && started && !ended ? t('k.route.here') : start === end ? t('k.route.day', { n: start + 1 }) : t('k.route.days', { from: start + 1, to: end + 1 })}</small>
+                </Link>
+                {here && <img className="k-quest-boomi" src={boomiImg} alt="" width={58} height={72} />}
+              </li>
             })}
           </ol>}
-          <div className="route-footer"><span className="notebook-caption">{t('overview.depart')} · {trip.origin}</span><Link className="btn btn-ghost no-underline" to={href('map')}><Map size={17} />{t('notebook.viewRoute')}<ArrowRight size={15} /></Link></div>
+          <div className="route-footer"><span className="k-sub">{t('overview.depart')} · {trip.origin}</span><Link className="btn btn-ghost no-underline" to={href('map')}><Map size={17} />{t('k.route.map')}</Link></div>
         </section>
         <section className="field-next" aria-labelledby="next-action-title"><div><span className="notebook-caption">{t('journey.next')}</span><h2 id="next-action-title">{t(`journey.${next.kind}`, { n: next.count || 0 })}</h2></div><Link className="btn btn-ghost no-underline" to={tripHref(trip.id, next.section, next.day?.id)}>{t('journey.open')}<ArrowRight size={17} /></Link></section>
         <section className="paper field-day" aria-labelledby="day-heading">

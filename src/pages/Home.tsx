@@ -1,101 +1,91 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Compass, Plus, Search, Users, X } from 'lucide-react'
-import DestinationArt from '../DestinationArt'
+import { CalendarDays, Plus, Search, Users, X } from 'lucide-react'
 import { useApp } from '../store'
 import { formatRange, toISODate } from '../lib'
-import { resolveTripDay, tripHref } from '../journey'
 import { useT } from '../i18n'
+import { ArtTile, BoomiSay, TONES } from '../Cute'
 import type { Trip } from '../types'
 
 type TripFilter = 'all' | 'upcoming' | 'past'
 
-function TravelBook({ trip, today, first }: { trip: Trip; today: string; first: boolean }) {
-  const { t, locale } = useT()
-  const cities = [...new Set(trip.destinations)]
-  const status = trip.endDate < today ? 'past' : trip.startDate <= today ? 'active' : 'upcoming'
-  return <Link className={`pocket-book cover-${trip.theme}`} to={`/trip/${trip.id}`}>
-    <div className="book-heading">
-      <div className="book-status"><BookOpen size={15} />{t(`home.status.${status}`)}</div>
-      <h2 className="display">{trip.name}</h2>
-      <p>{cities.join(' · ') || trip.origin}</p>
-    </div>
-    <div className={`book-art ${cities.length > 1 ? 'book-art-pair' : ''}`}>
-      <DestinationArt city={cities[0]} theme={trip.theme} eager={first} sizes="(max-width: 639px) 75vw, 430px" />
-      {cities.length > 1 && <DestinationArt city={cities[1]} theme={trip.theme} eager={first} sizes="(max-width: 639px) 65vw, 340px" />}
-    </div>
-    <div className="book-foot">
-      <div className="book-facts"><span><CalendarDays size={15} />{formatRange(trip.startDate, trip.endDate, locale)}</span><span><Users size={15} />{t('home.people', { n: trip.travellers })} · {t('home.days', { n: trip.days.length })}</span></div>
-      <span className="book-open">{t('home.open')}<ArrowRight size={16} /></span>
-    </div>
-  </Link>
+function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+}
+
+function tripStatus(trip: Trip, today: string) {
+  return trip.endDate < today ? 'past' : trip.startDate <= today ? 'active' : 'upcoming'
 }
 
 export default function Home() {
   const trips = useApp((s) => s.trips).filter((trip) => !trip.template)
-  const { t } = useT()
+  const name = useApp((s) => s.profile.name)
+  const { t, locale } = useT()
   const [query, setQuery] = useState('')
+  const [searching, setSearching] = useState(false)
   const [filter, setFilter] = useState<TripFilter>('all')
-  const [position, setPosition] = useState(0)
-  const shelf = useRef<HTMLDivElement>(null)
   const today = toISODate(new Date())
   const search = query.trim().toLocaleLowerCase()
   const visible = trips.filter((trip) => {
     const matchesStatus = filter === 'all' || (filter === 'upcoming' ? trip.endDate >= today : trip.endDate < today)
     return matchesStatus && (!search || [trip.name, trip.origin, ...trip.destinations].some((value) => value.toLocaleLowerCase().includes(search)))
   })
-  const extras = !search && filter === 'all'
-  const count = visible.length + (extras ? 2 : 0)
-  const resume = trips.find((trip) => trip.startDate <= today && trip.endDate >= today) ||
-    trips.filter((trip) => trip.startDate > today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
-  let remembered: string | null = null
-  try { if (resume) remembered = localStorage.getItem(`boomvoy-day:${resume.id}`) } catch { /* Use the trip date when storage is unavailable. */ }
-  const day = resume && resolveTripDay(resume, resume.days.find((entry) => entry.date === today)?.id, remembered, today)
+  const active = trips.find((trip) => tripStatus(trip, today) === 'active')
+  const next = active || trips.filter((trip) => trip.startDate > today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+  const featured = visible.find((trip) => trip.id === next?.id) || visible[0]
+  const rest = visible.filter((trip) => trip !== featured)
+  const hi = name ? t('k.hi', { name }) : ''
 
-  useEffect(() => {
-    if (shelf.current) shelf.current.scrollLeft = 0
-    setPosition(0)
-  }, [search, filter, count])
-
-  function turnBook(index: number) {
-    const container = shelf.current
-    const book = container?.children[index] as HTMLElement | undefined
-    if (container && book) container.scrollTo({ left: book.offsetLeft - (container.firstElementChild as HTMLElement).offsetLeft })
+  let line = t('k.home.empty')
+  if (active) {
+    const dayIndex = Math.max(0, active.days.findIndex((day) => day.date === today))
+    line = t('k.home.during', { hi, trip: active.name, n: dayIndex + 1, city: active.days[dayIndex]?.city || active.destinations[0] || '' })
+  } else if (next) {
+    const packed = next.packing?.items.filter((item) => item.packedOut).length || 0
+    line = t(packed ? 'k.home.countdown' : 'k.home.countdownNoPack', { hi, trip: next.name, n: daysBetween(today, next.startDate), packed })
+  } else if (trips.length) {
+    line = t('k.home.memories', { hi })
   }
 
-  function trackBook() {
-    const container = shelf.current
-    if (!container || !container.children.length) return
-    const start = (container.firstElementChild as HTMLElement).offsetLeft
-    const offsets = Array.from(container.children, (book) => Math.abs((book as HTMLElement).offsetLeft - start - container.scrollLeft))
-    setPosition(offsets.indexOf(Math.min(...offsets)))
-  }
+  return <div className="k-home">
+    <BoomiSay className="k-home-hello">{line}</BoomiSay>
 
-  return <div className="pocket-library">
-    <header className="library-heading">
-      <h1 className="display shelf-title" data-guide="my-trips">{t('home.title')}</h1>
-      {trips.length > 0 && <label className="journal-search"><Search size={17} /><span className="sr-only">{t('home.search')}</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('home.search')} /></label>}
-    </header>
-    {trips.length > 0 && <div className="library-toolbar">
-      <div className="journal-filters" role="group" aria-label={t('home.filter')}>{(['all', 'upcoming', 'past'] as const).map((value) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(`home.filter.${value}`)}</button>)}</div>
-      <span className="notebook-caption" aria-live="polite">{t('home.showing', { n: visible.length })}</span>
-    </div>}
-    {count > 0 ? <>
-      <div className="book-shelf" ref={shelf} onScroll={trackBook}>
-        {visible.map((trip, i) => <TravelBook key={trip.id} trip={trip} today={today} first={i === 0} />)}
-        {extras && <Link to="/explore" className="pocket-book atlas-book">
-          <div className="book-heading"><Compass aria-hidden="true" size={22} /><h2 className="display">{t('shelf.atlas')}</h2></div>
-          <DestinationArt city="Sydney" className="atlas-cover-art" sizes="(max-width: 639px) 75vw, 320px" />
-          <span className="book-open">{t('nav.explore')}<ArrowRight size={16} /></span>
-        </Link>}
-        {extras && <Link to="/new" className="pocket-book blank-book">
-          <div className="book-heading"><Plus aria-hidden="true" size={22} /><h2 className="display">{t('home.newPage')}</h2></div>
-          <DestinationArt landscape="countryside" className="atlas-cover-art" sizes="(max-width: 639px) 75vw, 280px" />
-          <span className="book-open">{t('shelf.start')}<ArrowRight size={16} /></span>
-        </Link>}
-      </div>
-      {count > 1 && <div className="shelf-pager"><button type="button" disabled={position === 0} aria-label={t('shelf.prev')} onClick={() => turnBook(position - 1)}><ChevronLeft size={18} /></button><span aria-live="polite">{position + 1} / {count}</span><button type="button" disabled={position >= count - 1} aria-label={t('shelf.next')} onClick={() => turnBook(position + 1)}><ChevronRight size={18} /></button></div>}
-    </> : <div className="paper journal-empty"><h2 className="display text-2xl">{t('home.noMatches')}</h2><button className="btn btn-ghost mt-4" onClick={() => { setQuery(''); setFilter('all') }}><X size={16} />{t('home.clearFilters')}</button></div>}
-    {resume && <aside className="shelf-resume"><CalendarDays size={21} /><div><strong>{t(resume.startDate <= today ? 'journey.today' : 'journey.continue')} · {resume.name}</strong><p>{day?.city} · {day?.date}</p></div><Link to={tripHref(resume.id, 'plan', day?.id)}>{t('journey.open')}<ArrowRight size={16} /></Link></aside>}
+    <div className="k-home-head">
+      <h1 className="k-title" data-guide="my-trips">{t('home.title')}</h1>
+      {trips.length > 0 && <button type="button" className="k-icon-btn" aria-label={t('k.home.search')} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQuery('') }}>{searching ? <X size={18} /> : <Search size={18} />}</button>}
+    </div>
+    {searching && <label className="k-search"><Search size={17} aria-hidden="true" /><span className="sr-only">{t('home.search')}</span><input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('home.search')} /></label>}
+    {trips.length > 1 && <div className="k-seg k-home-filter" role="group" aria-label={t('home.filter')}>{(['all', 'upcoming', 'past'] as const).map((value) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(`home.filter.${value}`)}</button>)}</div>}
+
+    {featured && <Link to={`/trip/${featured.id}`} className={`k-card k-feature cover-${featured.theme}`}>
+      {(featured.id === next?.id) && <span className="k-sticker k-feature-sticker">{t(active ? 'k.home.now' : 'k.home.next')}</span>}
+      <ArtTile city={featured.destinations[0] || featured.origin} theme={featured.theme} tone="" className="k-feature-art" eager sizes="(max-width: 639px) 90vw, 560px" />
+      <span className="k-card-s k-feature-info">
+        <span className="k-feature-name">{featured.name}</span>
+        <span className="k-chip-row">
+          <span className="chip"><CalendarDays size={13} aria-hidden="true" />{formatRange(featured.startDate, featured.endDate, locale)}</span>
+          <span className="chip">🐾 {t('k.home.cities', { n: new Set(featured.destinations).size || 1 })}</span>
+          <span className="chip"><Users size={13} aria-hidden="true" />{t('k.home.people', { n: featured.travellers })}</span>
+        </span>
+      </span>
+    </Link>}
+
+    <div className="k-home-grid">
+      {rest.map((trip, i) => {
+        const status = tripStatus(trip, today)
+        return <Link key={trip.id} to={`/trip/${trip.id}`} className={`k-card k-mini ${TONES[(i + 1) % TONES.length]}`}>
+          <span className="k-mini-name">{trip.name}</span>
+          <span className="k-sub">{t(status === 'past' ? 'k.home.past' : 'k.home.upcoming', { n: trip.days.length })}</span>
+          <ArtTile city={trip.destinations[0] || trip.origin} theme={trip.theme} tone="" className="k-mini-art" sizes="200px" />
+        </Link>
+      })}
+      {!search && <Link to="/new" className="k-card k-mini k-mini-new" data-guide="create-trip">
+        <span className="k-mini-plus"><Plus size={22} aria-hidden="true" /></span>
+        <span className="k-mini-name">{t('k.home.newTitle')}</span>
+        <span className="k-sub">{t('k.home.newHint')}</span>
+      </Link>}
+    </div>
+
+    {visible.length === 0 && trips.length > 0 && <div className="k-card k-empty"><p className="k-sub">{t('home.noMatches')}</p><button className="btn btn-ghost" onClick={() => { setQuery(''); setFilter('all') }}><X size={16} />{t('home.clearFilters')}</button></div>}
   </div>
 }

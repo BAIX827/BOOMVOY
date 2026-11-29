@@ -1,8 +1,17 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, CloudSun, Compass, NotebookPen, PiggyBank, Settings2, Share2, Users, Wallet } from 'lucide-react'
 import { useTrip } from '../store'
 import { useT } from '../i18n'
 import { useTripContext } from '../useTripContext'
+
+const TILES = [
+  { to: 'saved', label: 'trip.saved', hint: 'k.more.saved', emoji: '💗', tone: 'bg-peach' },
+  { to: 'compare', label: 'trip.compare', hint: 'k.more.compare', emoji: '⚖️', tone: 'bg-butter' },
+  { to: 'weather', label: 'trip.weather', hint: 'k.more.weather', emoji: '🌦️', tone: 'bg-sky' },
+  { to: 'budget', label: 'trip.budget', hint: 'k.more.budget', emoji: '💰', tone: 'bg-mint' },
+  { to: 'expenses', label: 'trip.expenses', hint: 'k.more.expenses', emoji: '🧾', tone: 'bg-lav' },
+  { to: 'group', label: 'trip.group', hint: 'k.more.group', emoji: '👫', tone: 'bg-paper' },
+  { to: 'notes', label: 'journey.settings', hint: 'k.more.settings', emoji: '⚙️', tone: 'bg-paper' },
+] as const
 
 export default function More() {
   const { id } = useParams()
@@ -10,14 +19,14 @@ export default function More() {
   const { t } = useT()
   const { href } = useTripContext(trip)
   if (!trip) return null
-  const items = [
-    { to: 'saved', label: 'trip.saved', icon: Compass },
-    { to: 'compare', label: 'trip.compare', icon: NotebookPen },
-    { to: 'weather', label: 'trip.weather', icon: CloudSun },
-    { to: 'budget', label: 'trip.budget', icon: PiggyBank },
-    { to: 'expenses', label: 'trip.expenses', icon: Wallet },
-    { to: 'group', label: 'trip.group', icon: Users },
-    { to: 'notes', label: 'journey.settings', icon: Settings2 },
-  ]
-  return <div className="more-page"><h1 className="display text-4xl">{t('trip.more')}</h1><div className="more-links paper mt-6">{items.map(({ to, label, icon: Icon }) => <Link key={to} to={href(to)}><Icon size={22} /><span>{t(label)}</span><ArrowRight size={17} /></Link>)}<Link to={`/share/${trip.id}`}><Share2 size={22} /><span>{t('trip.share')}</span><ArrowRight size={17} /></Link></div></div>
+  return <div className="k-more">
+    <h1 className="k-title">{t('k.more.title')}</h1>
+    <div className="k-more-grid">
+      {TILES.map(({ to, label, hint, emoji, tone }) => <Link key={to} to={href(to)} className={`k-card k-more-tile ${tone}`}>
+        <span className="k-more-emoji" aria-hidden="true">{emoji}</span>
+        <span><strong>{t(label)}</strong><small>{t(hint)}</small></span>
+      </Link>)}
+      <Link to={`/share/${trip.id}`} className="k-card k-more-tile bg-butter"><span className="k-more-emoji" aria-hidden="true">📮</span><span><strong>{t('trip.share')}</strong><small>{t('k.more.share')}</small></span></Link>
+    </div>
+  </div>
 }

@@ -86,10 +86,6 @@ button.atlas-tile:hover { background: var(--paper); }
 .canvas-stops li:nth-child(4n+3):not(:last-child) .canvas-caption::before { left: auto; right: 50%; }
 .canvas-stops li:not(:last-child):nth-child(even)::after { content: ""; position: absolute; top: calc(clamp(110px, 12vw, 174px) + 19px); height: calc(100% + 16px); right: 1px; width: 50%; border: 1px dashed #978c77; border-left: 0; border-radius: 0 12px 12px 0; pointer-events: none; }
 .canvas-stops li:nth-child(4n):not(:last-child)::after { left: 1px; right: auto; border: 1px dashed #978c77; border-right: 0; border-radius: 12px 0 0 12px; }
-.day-chapter { display: grid; grid-template-columns: minmax(0,1fr) minmax(90px,34%); align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-.day-chapter h2 { margin-top: 5px; font-size: clamp(26px,3.1vw,42px); overflow-wrap: anywhere; }
-.day-chapter .destination-art { max-height: 130px; }
-.day-index button[aria-pressed="true"] { background: #fbefc6; }
 @media (min-width: 1024px) {
   .trip-main { padding-inline: clamp(24px, 3vw, 52px); }
 }
@@ -124,6 +120,4 @@ button.atlas-tile:hover { background: var(--paper); }
   .canvas-stops li:nth-child(even) .destination-art { grid-column: 2; grid-row: 1; padding: 0 0 0 9px; }
   .canvas-stops li:nth-child(even) .canvas-caption { grid-column: 1; grid-row: 1; padding: 4px 19px 4px 0; text-align: right; }
   .canvas-label small { margin-top: 3px; }
-  .day-index .display { font-size: 26px; }
-  .day-chapter .destination-art { height: 88px; }
 }

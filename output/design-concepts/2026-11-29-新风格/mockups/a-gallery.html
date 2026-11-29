@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>A 留白画廊</title>
+<link rel="stylesheet" href="base.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+.g { --ink: #1f1d1a; --mute: #8b857b; --line: #e7e2d8; --paper: #fbf9f4; --accent: #a8472f; background: var(--paper); color: var(--ink); font-family: "Noto Serif SC", serif; }
+.g .status { color: var(--ink); }
+.g .cap { font: 600 11px/1 -apple-system, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
+.g .num { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; }
+.g .top { position: absolute; top: 58px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: center; }
+.g .brand { font: 700 13px/1 -apple-system, sans-serif; letter-spacing: .34em; }
+.g .boomi { width: 34px; height: 34px; object-fit: contain; }
+.g .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 84px; display: flex; justify-content: space-around; padding-top: 16px; border-top: 1px solid var(--line); background: var(--paper); font: 500 12px -apple-system, sans-serif; color: var(--mute); letter-spacing: .1em; }
+.g .nav b { position: relative; color: var(--ink); font-weight: 600; }
+.g .nav b::after { content: ""; position: absolute; left: 50%; top: 22px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+.g .halo { position: absolute; border-radius: 50%; filter: blur(2px); }
+
+/* home */
+.g-home .hello { position: absolute; top: 112px; left: 28px; }
+.g-home h1 { margin: 10px 0 0; font-size: 34px; font-weight: 600; letter-spacing: .02em; }
+.g-home .feature { position: absolute; top: 172px; left: 0; right: 0; height: 330px; }
+.g-home .feature .halo { left: 50%; top: 30px; width: 300px; height: 300px; margin-left: -150px; background: radial-gradient(closest-side, #f1e2d4, #f6ece2 55%, transparent); }
+.g-home .feature img { position: absolute; left: 8px; right: 8px; top: 40px; width: 374px; }
+.g-home .ftext { position: absolute; top: 478px; left: 28px; right: 28px; }
+.g-home .ftext h2 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: .04em; }
+.g-home .ftext .meta { display: flex; gap: 14px; align-items: baseline; margin-top: 8px; color: var(--mute); font-size: 14px; }
+.g-home .ftext .meta .num { font-size: 22px; color: var(--ink); }
+.g-home .ftext .open { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding-bottom: 4px; border-bottom: 1px solid var(--ink); font: 600 14px -apple-system, sans-serif; letter-spacing: .12em; }
+.g-home .others { position: absolute; left: 28px; right: 28px; top: 650px; border-top: 1px solid var(--line); }
+.g-home .row { display: flex; align-items: center; justify-content: space-between; height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.g-home .row span:last-child { color: var(--mute); font: 500 12px -apple-system, sans-serif; letter-spacing: .1em; }
+
+/* route */
+.g-route .head { position: absolute; top: 108px; left: 28px; right: 28px; }
+.g-route h1 { margin: 8px 0 0; font-size: 36px; font-weight: 700; letter-spacing: .04em; }
+.g-route .sub { margin-top: 6px; color: var(--mute); font-size: 14px; }
+.g-route ol { position: absolute; top: 222px; left: 28px; right: 0; margin: 0; padding: 0; list-style: none; }
+.g-route li { position: relative; display: grid; grid-template-columns: 52px 1fr; height: 134px; }
+.g-route li::before { content: ""; position: absolute; left: 15px; top: 46px; bottom: -6px; width: 1px; background: var(--line); }
+.g-route li:last-child::before { display: none; }
+.g-route .n { font-size: 34px; line-height: 1; color: var(--accent); }
+.g-route .c h3 { margin: 2px 0 0; font-size: 24px; font-weight: 600; letter-spacing: .06em; }
+.g-route .c p { margin: 6px 0 0; color: var(--mute); font: 500 12px -apple-system, sans-serif; letter-spacing: .12em; }
+.g-route .c img { position: absolute; right: -10px; top: 0; width: 196px; }
+.g-route li.on .c h3 { color: var(--accent); }
+
+/* day */
+.g-day .head { position: absolute; top: 108px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: flex-end; }
+.g-day h1 { margin: 8px 0 0; font-size: 52px; font-weight: 700; letter-spacing: .08em; line-height: 1; }
+.g-day .days { display: flex; gap: 14px; font: 500 13px -apple-system, sans-serif; color: var(--mute); }
+.g-day .days b { color: var(--ink); border-bottom: 1px solid var(--accent); padding-bottom: 3px; }
+.g-day .hero { position: absolute; top: 196px; left: 0; right: 0; height: 190px; }
+.g-day .hero .halo { left: 50%; top: 4px; width: 250px; height: 200px; margin-left: -125px; background: radial-gradient(closest-side, #e9efe0, transparent); }
+.g-day .hero img { position: absolute; left: 34px; width: 322px; top: 0; }
+.g-day .tl { position: absolute; top: 410px; left: 28px; right: 28px; }
+.g-day .stop { display: grid; grid-template-columns: 70px 1fr; padding: 14px 0 12px; border-top: 1px solid var(--line); }
+.g-day .stop .num { font-size: 25px; line-height: 1; }
+.g-day .stop h4 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: .04em; }
+.g-day .stop p { margin: 5px 0 0; color: var(--mute); font: 500 12px -apple-system, sans-serif; letter-spacing: .08em; }
+.g-day .stop.feat { grid-template-columns: 70px 1fr 112px; align-items: center; }
+.g-day .stop.feat img { width: 112px; }
+.g-day .stop.feat h4 { color: var(--accent); }
+.g-day .add { position: absolute; bottom: 102px; right: 28px; width: 54px; height: 54px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 300 30px/1 -apple-system, sans-serif; box-shadow: 0 10px 24px -10px #0008; }
+</style></head><body>
+<div class="board">
+  <div class="slot"><div class="label">首页 · 我的旅行</div><div class="phone g g-home"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="brand">BOOMVOY</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="hello"><div class="cap">My Journeys · 3</div><h1>我的旅行</h1></div>
+    <div class="feature"><div class="halo"></div><img class="art" src="art/kyoto.webp" alt=""></div>
+    <div class="ftext"><div class="cap">Next · 还有 300 天</div><h2>日本慢游</h2>
+      <div class="meta"><span class="num">9.25 — 10.04</span><span>东京 · 富士 · 京都 · 大阪</span></div>
+      <div class="open">打开 →</div></div>
+    <div class="others"><div class="row"><span>里斯本长周末</span><span>4 天 · 已回忆</span></div><div class="row"><span>悉尼海岸</span><span>计划中</span></div></div>
+    <div class="nav"><b>旅行</b><span>发现</span><span>我</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">书内 · 旅行路线</div><div class="phone g g-route"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="cap">← 旅行</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="head"><div class="cap">Japan · 2026</div><h1>日本慢游</h1><div class="sub">9 月 25 日 — 10 月 4 日 · 10 天 · 2 人</div></div>
+    <ol>
+      <li><span class="n num">01</span><div class="c"><h3>东京</h3><p>DAY 1—3</p><img class="art" src="art/tokyo.webp" alt=""></div></li>
+      <li><span class="n num">02</span><div class="c"><h3>富士</h3><p>DAY 4</p><img class="art" src="art/fuji.webp" alt=""></div></li>
+      <li class="on"><span class="n num">03</span><div class="c"><h3>京都</h3><p>DAY 5—7 · 今天</p><img class="art" src="art/kyoto.webp" alt=""></div></li>
+      <li><span class="n num">04</span><div class="c"><h3>大阪</h3><p>DAY 8—10</p><img class="art" src="art/osaka.webp" alt=""></div></li>
+    </ol>
+    <div class="nav"><b>路线</b><span>行程</span><span>旅行本</span><span>更多</span></div>
+  </div></div></div>
+
+  <div class="slot"><div class="label">当天行程</div><div class="phone g g-day"><div class="island"></div><div class="status">9:41</div><div class="screen">
+    <div class="top"><span class="cap">← 日本慢游</span><img class="boomi" src="art/boomi.png" alt=""></div>
+    <div class="head"><div><div class="cap">Day 06 · 9.30 Wed</div><h1>京都</h1></div><div class="days"><span>05</span><b>06</b><span>07</span></div></div>
+    <div class="hero"><div class="halo"></div><img class="art" src="art/kyoto.webp" alt=""></div>
+    <div class="tl">
+      <div class="stop feat"><span class="num">09:00</span><div><h4>伏见稻荷大社</h4><p>必去 · 千本鸟居</p></div><img class="art" src="art/fushimi-inari.webp" alt=""></div>
+      <div class="stop"><span class="num">12:30</span><div><h4>清水寺</h4><p>地铁 18 分 · 门票</p></div></div>
+      <div class="stop"><span class="num">14:30</span><div><h4>二年坂 · 三年坂</h4><p>步行 3 分</p></div></div>
+      <div class="stop"><span class="num">16:30</span><div><h4>祇园</h4><p>步行 4 分</p></div></div>
+    </div>
+    <div class="add">+</div>
+    <div class="nav"><span>路线</span><b>行程</b><span>旅行本</span><span>更多</span></div>
+  </div></div></div>
+</div>
+</body></html>

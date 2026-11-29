@@ -329,3 +329,5 @@ label { font-weight: 800; }
 .k-me-stats > div { padding: 10px 6px; text-align: center; }
 .k-me-stats b { display: block; font-size: 24px; font-weight: 900; }
 .k-me-stats small { font-size: 12px; font-weight: 800; color: var(--ink); opacity: .7; }
+.saved-place-picker { padding: 8px 12px; border: 2px dashed #d9c9b4; border-radius: 16px; background: #fffdf6; }
+.saved-place-picker summary { display: flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; font-weight: 900; }

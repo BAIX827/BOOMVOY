@@ -1,6 +1,6 @@
 import { itineraryRequest } from '../boomiChat'
 import { TripButton, TripInput, TripSelect, TripTextarea } from '../TripControls'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   DndContext,
@@ -40,12 +40,20 @@ export default function Plan() {
   const { t, locale } = useT()
   const { day, placeId, selectDay, href } = useTripContext(trip)
   const [recommendOpen, setRecommendOpen] = useState(false)
-  const [savedOpen, setSavedOpen] = useState(false)
   const [savedItem, setSavedItem] = useState<SavedItem | null>(null)
   const [ordering, setOrdering] = useState<{ before: string; places: PlaceStop[] } | null>(null)
   const [undo, setUndo] = useState<{ dayId: string; plan: PlanVariant; snapshot: RecommendationUndo } | null>(null)
   const [notice, setNotice] = useState('')
-  const [open, setOpen] = useState(false)
+  // ?action=add opens the add dialog (deep links from the overview and Boomi).
+  const open = searchParams.get('action') === 'add'
+  function setOpen(show: boolean) {
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params)
+      if (show) next.set('action', 'add')
+      else next.delete('action')
+      return next
+    }, { replace: true, preventScrollReset: true })
+  }
   const dayIndex = useRef<HTMLDivElement>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
@@ -115,6 +123,7 @@ export default function Plan() {
     reorderPlaces(currentTrip.id, currentDay.id, plan, arrayMove(ids, oldIndex, newIndex))
   }
 
+  const savedPlaces = trip.saved.filter((item) => ['restaurant', 'place', 'activity', 'souvenir'].includes(item.kind) && item.status !== 'rejected')
   const dayNumber = trip.days.findIndex((d) => d.id === day.id) + 1
   const prevDay = trip.days[dayNumber - 2]
   const nextDay = trip.days[dayNumber]
@@ -200,7 +209,6 @@ export default function Plan() {
 
       <div className="day-more">
         <Link className="no-underline" to={href('map')}><MapIcon size={15} />{t('journey.map')}</Link>
-        <TripButton onClick={() => setSavedOpen(true)}><Bookmark size={15} />{t('journey.addSaved')}</TripButton>
         <TripButton data-guide="recommend" aria-expanded={recommendOpen} onClick={() => setRecommendOpen(!recommendOpen)}><Sparkles size={15} />{t('journey.recommend')}</TripButton>
         {mapsDayRoute(places) && <a className="no-underline" href={mapsDayRoute(places)} target="_blank" rel="noreferrer"><ExternalLink size={15} />{t('plan.openRoute')}</a>}
       </div>
@@ -269,16 +277,19 @@ export default function Plan() {
           {ordering && scheduleConflicts(ordering.places).length > 0 && <p className="mt-3 text-sm" style={{ color: 'var(--warn)' }}>{t('journey.conflicts', { names: scheduleConflicts(ordering.places).map((place) => place.name).join(' · ') })}</p>}
           <TripButton className="btn mt-4" onClick={() => { if (!ordering) return; if (ordering.before !== planFingerprint(places)) { setNotice(t('journey.orderChanged')); setOrdering(null); return }; replacePlaces(trip.id, day.id, plan, ordering.places); setUndo({ dayId: day.id, plan, snapshot: { before: [...places], after: planFingerprint(ordering.places) } }); setNotice(t('journey.ordered')); setOrdering(null) }}>{t('journey.applyOrder')}</TripButton>
         </Modal>
-        <Modal open={savedOpen} title={t('journey.addSaved')} onClose={() => setSavedOpen(false)}>
-          <div className="space-y-2">{trip.saved.filter((item) => ['restaurant', 'place', 'activity', 'souvenir'].includes(item.kind) && item.status !== 'rejected').map((item) => <TripButton key={item.id} className="paper flex min-h-12 w-full items-center justify-between gap-3 p-3 text-left" onClick={() => { setSavedOpen(false); setSavedItem(item) }}>{item.name}<Plus size={16} /></TripButton>)}</div>
-          {!trip.saved.some((item) => ['restaurant', 'place', 'activity', 'souvenir'].includes(item.kind) && item.status !== 'rejected') && <p className="text-sm">{t('journey.noSaved')}</p>}
-          <Link className="btn btn-ghost mt-4 no-underline" to={href('saved')}>{t('trip.saved')} →</Link>
-        </Modal>
         {savedItem && <ScheduleSaved key={savedItem.id} trip={trip} item={savedItem} onClose={() => setSavedItem(null)} />}
         <AddPlaceModal
+          savedPicker={<details className="saved-place-picker">
+            <summary><Bookmark size={15} aria-hidden="true" />{t('journey.addSaved')} · {savedPlaces.length}</summary>
+            <div className="mt-2 space-y-2">
+              {savedPlaces.map((item) => <TripButton key={item.id} className="k-card-s flex min-h-12 w-full items-center justify-between gap-3 p-3 text-left" onClick={() => { setOpen(false); setSavedItem(item) }}>{item.name}<Plus size={16} /></TripButton>)}
+              {savedPlaces.length === 0 && <p className="k-sub">{t('journey.noSaved')}</p>}
+              <Link className="btn btn-ghost no-underline" to={href('saved')}>{t('trip.saved')} →</Link>
+            </div>
+          </details>}
           initial={requestDraft}
           defaultTime={nextStopTime(places)}
-          open={open}
+          open={open && !savedItem}
           city={day.city}
           onClose={() => setOpen(false)}
           onAdd={(place) => {
@@ -628,6 +639,7 @@ function CheckInBtn({ place, onPatch }: { place: PlaceStop; onPatch: (p: Partial
 }
 
 function AddPlaceModal({
+  savedPicker,
   initial,
   defaultTime = '10:00',
   open,
@@ -635,6 +647,7 @@ function AddPlaceModal({
   onClose,
   onAdd,
 }: {
+  savedPicker: ReactNode
   initial?: { name?: string; time?: string; notes?: string }
   defaultTime?: string
   open: boolean
@@ -731,9 +744,8 @@ function AddPlaceModal({
   return (
     <Modal open={open} title={t('plan.addTitle')} onClose={onClose}>
       <div className="space-y-3">
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          {t('plan.addHint', { city })}
-        </p>
+        {savedPicker}
+        <p className="k-sub">{t('plan.addHint', { city })}</p>
         <TripInput className="field" placeholder={t('plan.addName')} value={name} onChange={(e) => setName(e.target.value)} />
         <div className="flex gap-2">
           <TripInput className="field" placeholder={t('plan.searchMap')} value={q} onChange={(e) => changeSearchQuery(e.target.value)} />

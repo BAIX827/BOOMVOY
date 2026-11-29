@@ -375,3 +375,12 @@ Google 会话型评分、价格、地址和官网不得进入持久存储。
 - 新建行程：默认 5 天、成员名不预填、交通方式不预选（未选时仍按“混合”），预算下方显示合计。
 - 其它：收藏页空状态引导；支出表单每次新开都重置；行李清单未打包完时按钮显示“开始回程清单（x/y）”，无自驾 / 租车的行程不再生成“车钥匙”；同伴姓名输入加宽并加占位；分享页增加“返回行程”。
 - 语言切换只保留在「我」→「界面语言」（`LangSwitch` 仅 Profile 使用）；顶栏与旅行侧栏的切换已移除，Boomi `chat.lang` 已指向「我」。
+
+## 给 agent 的项目记忆（2026-11-29 整理，新的经验继续往这里加）
+
+- **想法待做：AI 模板导入行程。** 复制模板 → 交给任意 AI 排完整行程 → 粘贴回 App → 自动解析成一本旅行。完整说明和模板草稿见 [AI 模板导入](docs/AI_TEMPLATE_IMPORT.md)。老大说先把界面改好再做，开工前先确认模板格式。
+- **界面改版状态（11-29）。** 当天行程页改成「水彩页头 + 日卡 + 时间线」的版本在分支 `day-timeline-redesign`（5d4a277，未合 main、未推送）。之后又试了「手账拼贴 / 路线画布 / 票根」三种风格，老大都觉得不好看、很普通，暂停，等老大给参考（喜欢的 App 或截图）再继续。不要再在没有参考的情况下自己出一轮风格。
+- **工作区里有别人未提交的改动（11-29 看到）。** iCloud 副本里有 Capacitor iOS 外壳（`ios/`、`capacitor.config.ts`、`src/mobileAi.ts`、`cloud/`）、Home/Overview 改动，以及 11-28 对 `src/pages/Plan.tsx` 的改动（`?action=add` 打开添加地点、添加窗口里的收藏地点选择）。合并或推送前先问老大这些是谁在做，不要覆盖。
+- **在 iCloud 外面跑。** 不要在 iCloud 文件夹里 `npm install`（node_modules 会被同步）。做法：`git clone` 本地仓库到 `/private/tmp/...`，在那里 `npm ci`、`npx vite`、测试和构建，改完提交后在 iCloud 仓库 `git pull --ff-only <临时副本> main`。Pages 构建：`GITHUB_PAGES_BASE=/BOOMVOY/ npm run build`。
+- **测试数据。** 演示旅行是 `japan-2026`，数据在浏览器 localStorage `boomvoy-v1`；测试时加的地点要删掉。
+- **GitHub：** BAIX827/BOOMVOY，`main`。页面改好、测完、构建通过后提交并推送（见设计文档「页面改好后同步到 GitHub」），推送后用 `git ls-remote` 核对提交号。

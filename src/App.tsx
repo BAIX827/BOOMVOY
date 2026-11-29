@@ -25,6 +25,7 @@ const Journal = lazy(() => import('./pages/Journal'))
 const Pack = lazy(() => import('./pages/Pack'))
 const NotebookPage = lazy(() => import('./pages/NotebookPage'))
 const More = lazy(() => import('./pages/More'))
+const CalendarPage = lazy(() => import('./pages/CalendarPage'))
 const Share = lazy(() => import('./pages/Share'))
 
 function LocaleDoc() {
@@ -84,6 +85,7 @@ export default function App() {
             <Route path="pack" element={<Pack />} />
             <Route path="notebook" element={<NotebookPage />} />
             <Route path="more" element={<More />} />
+            <Route path="calendar" element={<CalendarPage />} />
           </Route>
           <Route path="/share/:id" element={<Share />} />
           <Route path="*" element={<Navigate to="/" replace />} />

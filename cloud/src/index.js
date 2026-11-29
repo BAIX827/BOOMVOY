@@ -1,4 +1,4 @@
-// BoomVoy AI 中转 (Cloudflare Worker). The App calls this instead of OpenAI, with a session token from Apple
+// BoomVoy AI 中转 (Cloudflare Worker). The App calls this instead of OpenAI / Google Places, with a session token from Apple
 // (iCloud) sign-in. Each AI call is checked against the account's free allowance and the monthly cap, sent to
 // OpenAI with the one key kept here, and its cost written to the Ledger. Nothing else in the App needs this:
 // without signing in, or once the allowance is used, every non-AI feature keeps working. /admin shows the books.
@@ -6,7 +6,8 @@ import { Ledger } from './ledger.js';
 import { issue, check, same, verifyApple, SESSION_SECONDS } from './auth.js';
 import { chatCost, modelAllowed } from './pricing.js';
 import { ADMIN_PAGE } from './admin.js';
-import { validateChatRequest, validateRecommendationRequest, chatProviderBody, recommendationProviderBody, normalizeRecommendations } from '../../server/decision-server.mjs';
+import { validateChatRequest, validateRecommendationRequest, chatProviderBody, recommendationProviderBody, normalizeRecommendations,
+  validateDecisionRequest, googleFieldMask, googleSearchBody, googleSearchResult, GOOGLE_SEARCH_URL } from '../../server/decision-server.mjs';
 
 export { Ledger };
 
@@ -74,6 +75,38 @@ async function aiCall(request, env, ctx, id, kind, tier) {
   } catch { return fail(request, 502, 'provider_response', null, 'AI answer could not be read'); }
 }
 
+/** Live hotel / restaurant search (Google Places Text Search), same request and mapping as the local server.
+ * Each search costs a fixed PLACES_COST (US$) from the account's credit. Without GOOGLE_PLACES_API_KEY: 503. */
+async function placesSearch(request, env, id) {
+  if (!env.GOOGLE_PLACES_API_KEY) return fail(request, 503, 'provider_not_configured');
+  let input;
+  try {
+    input = validateDecisionRequest(await request.json());
+  } catch {
+    return fail(request, 400, 'bad_request');
+  }
+  const books = ledger(env);
+  const hold = await books.reserveSearch(id);
+  if (!hold.token) return fail(request, 402, 'boomvoy_quota', hold.reason);
+
+  const p = input.preferences;
+  let result;
+  try {
+    const res = await fetch(GOOGLE_SEARCH_URL, {
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
+      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY, 'X-Goog-FieldMask': googleFieldMask(p) },
+      body: JSON.stringify(googleSearchBody(p, input.locale)),
+    });
+    if (!res.ok) throw new Error('places');
+    result = googleSearchResult(await res.json(), p, new Date().toISOString());
+  } catch {
+    await books.finishSearch(hold.token, false);
+    return fail(request, 502, 'provider_unavailable');
+  }
+  await books.finishSearch(hold.token, true);
+  return json(result);
+}
+
 // ---------- 后台 ----------
 async function admin(request, env, path) {
   if (path === '/admin') return new Response(ADMIN_PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -123,10 +156,11 @@ export default {
       return json({ ...status, message: status.ok ? '' : REASONS[status.reason]?.[lang(request)] || '' });
     }
 
-    const kind = path === '/api/ai/chat' ? 'chat' : path === '/api/recommendations/day' ? 'recommendation' : null;
+    const kind = path === '/api/ai/chat' ? 'chat' : path === '/api/recommendations/day' ? 'recommendation' : path === '/api/decisions/search' ? 'places' : null;
     if (request.method !== 'POST' || !kind) return fail(request, 404, 'not_found', null, 'not found');
     const who = await payer(request, env);
     if (who.error) return who.error;
+    if (kind === 'places') return placesSearch(request, env, who.id);
     return aiCall(request, env, ctx, who.id, kind, who.tier);
   },
 };

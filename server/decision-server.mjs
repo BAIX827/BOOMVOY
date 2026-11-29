@@ -9,7 +9,7 @@ import { createCollaborationStore, CollaborationError } from './collaboration-st
 import { createSnapshotStore, MAX_SNAPSHOT_BYTES, SnapshotStoreError, SnapshotValidationError } from './snapshot-store.mjs'
 import { createProviderSettingsStore, MAX_SETTINGS_BYTES, ProviderSettingsError, validateProviderSettingsPatch } from './provider-settings.mjs'
 
-const GOOGLE_SEARCH_URL = 'https://places.googleapis.com/v1/places:searchText'
+export const GOOGLE_SEARCH_URL = 'https://places.googleapis.com/v1/places:searchText'
 const OPENAI_URL = 'https://api.openai.com/v1/chat/completions'
 const BASE_FIELDS = ['id', 'displayName', 'formattedAddress', 'addressComponents', 'googleMapsUri', 'websiteUri', 'rating', 'userRatingCount', 'businessStatus', 'types', 'attributions']
 const CUISINES = ['any', 'mexican', 'japanese', 'italian', 'thai', 'chinese', 'indian', 'korean', 'vietnamese', 'local']
@@ -105,6 +105,22 @@ const multilineText = (value, max) => typeof value === 'string' && value.trim() 
 const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
 const validTime = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+
+export function googleSearchBody(p, locale) {
+  const category = p.kind === 'hotel' ? `${p.seaView ? 'sea view ' : ''}hotels` : `${!['any', 'local'].includes(p.cuisine) ? `${p.cuisine} ` : ''}restaurants`
+  return { textQuery: `${category} in ${p.city}${p.parking || p.freeParking ? ' with parking' : ''}`, pageSize: 12,
+    languageCode: locale === 'zh' ? 'zh-CN' : 'en', ...(p.kind === 'restaurant' ? { includedType: 'restaurant', strictTypeFiltering: true } : {}) }
+}
+
+export function googleSearchResult(data, p, fetchedAt) {
+  if (!object(data) || data.places !== undefined && !Array.isArray(data.places)) throw new RequestError(502, 'provider_invalid_response')
+  const seen = new Set()
+  const candidates = (data.places || []).slice(0, 12).map(place => mapGooglePlace(place, p, fetchedAt)).filter(candidate => {
+    if (!candidate || seen.has(candidate.id)) return false
+    seen.add(candidate.id); return true
+  })
+  return { candidates, source: 'google', fetchedAt }
+}
 
 export function googleFieldMask(preferences) {
   const fields = [...BASE_FIELDS]
@@ -504,20 +520,12 @@ export function createBoomvoyServer({ apiKey = process.env.GOOGLE_PLACES_API_KEY
     const { preferences: p, locale } = validateDecisionRequest(raw)
     const credential = await credentials('google')
     if (!credential.key.trim()) throw new RequestError(503, 'provider_not_configured')
-    const category = p.kind === 'hotel' ? `${p.seaView ? 'sea view ' : ''}hotels` : `${!['any', 'local'].includes(p.cuisine) ? `${p.cuisine} ` : ''}restaurants`
-    const body = { textQuery: `${category} in ${p.city}${p.parking || p.freeParking ? ' with parking' : ''}`, pageSize: 12,
-      languageCode: locale === 'zh' ? 'zh-CN' : 'en', ...(p.kind === 'restaurant' ? { includedType: 'restaurant', strictTypeFiltering: true } : {}) }
+    const body = googleSearchBody(p, locale)
     const fieldMask = googleFieldMask(p)
     const data = await controlled('google.places.searchText', { url: GOOGLE_SEARCH_URL, method: 'POST', fieldMask, body, credentialGeneration: credential.generation },
       () => providerJson({ url: GOOGLE_SEARCH_URL, timeout: timeoutMs,
         headers: { 'X-Goog-Api-Key': credential.key, 'X-Goog-FieldMask': fieldMask }, body }))
-    if (!object(data) || data.places !== undefined && !Array.isArray(data.places)) throw new RequestError(502, 'provider_invalid_response')
-    const fetchedAt = new Date(now()).toISOString(), seen = new Set()
-    const candidates = (data.places || []).slice(0, 12).map(place => mapGooglePlace(place, p, fetchedAt)).filter(candidate => {
-      if (!candidate || seen.has(candidate.id)) return false
-      seen.add(candidate.id); return true
-    })
-    return { candidates, source: 'google', fetchedAt }
+    return googleSearchResult(data, p, new Date(now()).toISOString())
   }
 
   async function chat(raw) {

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { useApp } from './store'
 import { belongsToRecommendationCity, enrichSuggestedPlaces, suggestionContextKey, suggestDays, type DaySuggestion } from './suggestions'
-import { backendEndpoint, resolveBackend } from './llm'
+import { backendEndpoint, resolveAiBackend } from './llm'
 import { mapsDayRoute, mapsPlaceUrl } from './geo'
 import type { PlaceStop, PlanVariant, TransportMode, WeatherSnap } from './types'
 import { placeCatLabel, settingLabel, transportLabel, useT } from './i18n'
@@ -30,7 +30,7 @@ export default function DaySuggest({ city, date, weather, existing, planned = []
   onUndo: (undo: RecommendationUndo) => boolean
 }) {
   const profile = useApp((s) => s.profile)
-  const backend = resolveBackend(profile)
+  const backend = resolveAiBackend(profile)
   const { t, locale } = useT()
   const [preferences, setPreferences] = useState<RecommendationPreferences>(() => ({
     ...DEFAULT_RECOMMENDATION_PREFERENCES,

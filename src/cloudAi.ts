@@ -1,11 +1,12 @@
 /**
- * BoomVoy AI 中转 (cloud/): outside local development the App's AI calls (Boomi chat, day recommendations) go to
+ * BoomVoy AI 中转 (cloud/): outside local development the App's AI calls (Boomi chat, day recommendations, live
+ * hotel/restaurant search) go to
  * the Cloudflare Worker with an Apple (iCloud) sign-in session. Each account gets a free AI credit; when it is not
  * signed in or the credit is used up, only the AI answers say so: every other feature works without an account.
  */
 export const CLOUD_AI_URL = (import.meta.env?.VITE_BOOMVOY_CLOUD_URL as string | undefined) || 'https://boomvoy-ai.pawnote-app.workers.dev'
 const SESSION_KEY = 'boomvoy-ai-session'
-const AI_PATHS = ['/api/ai/chat', '/api/recommendations/day']
+const AI_PATHS = ['/api/ai/chat', '/api/recommendations/day', '/api/decisions/search']
 
 export type CloudStatus = {
   ok: boolean

@@ -1,4 +1,4 @@
-import { aiFetch } from './cloudAi'
+import { aiFetch, usesCloud } from './cloudAi'
 import { RequestCache } from './requestCache'
 import { providerConfigurationRevision } from './providerGeneration'
 
@@ -32,6 +32,11 @@ export function resolveBackend(profile: BackendProfile): BackendConfig {
   const configured = profile.backendUrl || envUrl
   const baseUrl = normalizeBackendUrl(configured)
   return { baseUrl, ready: Boolean(baseUrl), fromEnv: !profile.backendUrl }
+}
+
+export function resolveAiBackend(profile: BackendProfile): BackendConfig {
+  if (usesCloud('/api/ai/chat')) return { baseUrl: '/api', ready: true, fromEnv: true }
+  return resolveBackend(profile)
 }
 
 export function backendEndpoint(baseUrl: string, path: string): string {

@@ -15,6 +15,7 @@ export class Ledger extends DurableObject {
       plan TEXT NOT NULL DEFAULT 'free')`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS usage (month TEXT, day TEXT, user TEXT, kind TEXT, model TEXT,
       cost INTEGER, count INTEGER, PRIMARY KEY (day, user, kind, model))`);
+    this.sql.exec('CREATE TABLE IF NOT EXISTS search_holds (token TEXT PRIMARY KEY, user TEXT, cost INTEGER, expires INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT)');
   }
 
@@ -64,6 +65,29 @@ export class Ledger extends DurableObject {
       ON CONFLICT (day, user, kind, model) DO UPDATE SET cost = cost + excluded.cost, count = count + 1`,
     month(), day, id, kind, String(model || ''), cost);
     return this.status(id);
+  }
+
+  // Both methods run synchronously inside the ledger. Concurrent searches share the same available credit.
+  reserveSearch(id) {
+    const now = Date.now();
+    this.sql.exec('DELETE FROM search_holds WHERE expires <= ?', now);
+    const status = this.status(id);
+    if (!status.ok) return { reason: status.reason };
+    const cost = Math.round(Number(this.env.PLACES_COST || '0.035') * MICRO);
+    if (!Number.isSafeInteger(cost) || cost <= 0) throw new Error('Invalid PLACES_COST');
+    const [held] = this.sql.exec('SELECT COALESCE(SUM(cost),0) AS total, COALESCE(SUM(CASE WHEN user = ? THEN cost END),0) AS personal FROM search_holds', id).toArray();
+    if (status.remaining !== null && cost + held.personal > Math.round(status.remaining * MICRO)) return { reason: 'used-up' };
+    if (cost + held.total > Math.round((this.limits().monthlyCap - this.monthSpent()) * MICRO)) return { reason: 'paused' };
+    const token = crypto.randomUUID();
+    this.sql.exec('INSERT INTO search_holds VALUES (?, ?, ?, ?)', token, id, cost, now + 120000);
+    return { token };
+  }
+
+  finishSearch(token, success) {
+    const [hold] = this.sql.exec('SELECT user, cost FROM search_holds WHERE token = ?', token).toArray();
+    if (!hold) return;
+    if (success) this.charge(hold.user, 'places', 'google-places', hold.cost / MICRO);
+    this.sql.exec('DELETE FROM search_holds WHERE token = ?', token);
   }
 
   // ---------- 后台 ----------

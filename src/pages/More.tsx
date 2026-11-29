@@ -9,6 +9,7 @@ const TILES = [
   { to: 'weather', label: 'trip.weather', hint: 'k.more.weather', emoji: '🌦️', tone: 'bg-sky' },
   { to: 'budget', label: 'trip.budget', hint: 'k.more.budget', emoji: '💰', tone: 'bg-mint' },
   { to: 'expenses', label: 'trip.expenses', hint: 'k.more.expenses', emoji: '🧾', tone: 'bg-lav' },
+  { to: 'calendar', label: 'cal.title', hint: 'k.more.calendar', emoji: '📅', tone: 'bg-sky' },
   { to: 'group', label: 'trip.group', hint: 'k.more.group', emoji: '👫', tone: 'bg-paper' },
   { to: 'notes', label: 'journey.settings', hint: 'k.more.settings', emoji: '⚙️', tone: 'bg-paper' },
 ] as const

@@ -378,6 +378,9 @@ Google 会话型评分、价格、地址和官网不得进入持久存储。
 
 ## 给 agent 的项目记忆（2026-11-29 整理，新的经验继续往这里加）
 
+- **2026-11-30**　酒店和餐厅搜索已部署到 `boomvoy-ai`。生产接口需要 Apple 会话；Google Places 密钥通过 Worker Secret 配置。见 [云端接口](docs/CLOUD_AI.md)。日历入口在「更多」，见 [日历和提醒](docs/CALENDAR.md)。iOS 源码经老大确认纳入仓库，构建产物、个人配置和密钥留在本机。Boomi 沿用现有形象。
+
+
 - **云端 AI + Apple 登录 + 免费额度已上线（2026-11-29）。** Worker `boomvoy-ai`（`cloud/`），和 GGSDDUP 同一套：Apple 登录，新账号送 US$1 试用额度；后台 `/admin` 可以改每月上限，也可以切模型档位（省钱 gpt-4o-mini / 正常 gpt-4.1-mini）。不登录时只有 AI 聊天和 AI 推荐用不了，其他都照常。额度卡片**只显示进度条和百分比，不显示金额**。详见 [云端 AI](docs/CLOUD_AI.md)。OpenAI 密钥由老大自己用 `wrangler secret put OPENAI_API_KEY` 放（11-29 已换新密钥，自检通过）。后台密码在本机 `~/.config/boomvoy/admin-token`。
 
 - **AI 模板导入行程已做好（2026-11-29）。** 新建旅行页「粘贴 AI 行程」（`/new?mode=ai`）：复制给 AI 的话 → 粘贴回复 → 预览 → 生成。格式、解析规则、代码位置见 [AI 模板导入](docs/AI_TEMPLATE_IMPORT.md)。

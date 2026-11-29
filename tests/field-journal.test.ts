@@ -41,7 +41,7 @@ for (const asset of inventory.assets) {
 }
 
 // Consolidating primary navigation must leave every old route reachable once.
-const legacy = ['plan', 'map', 'saved', 'compare', 'bookings', 'budget', 'expenses', 'weather', 'group', 'notes', 'journal', 'pack']
+const legacy = ['plan', 'map', 'saved', 'compare', 'bookings', 'budget', 'expenses', 'weather', 'group', 'notes', 'journal', 'pack', 'calendar']
 const mapped = TRIP_NAVIGATION.flatMap((group) => [...group.items])
 assert.deepEqual([...mapped].sort(), [...legacy].sort())
 assert.equal(new Set(mapped).size, mapped.length)
@@ -50,6 +50,7 @@ assert.equal(tripNavigationGroup('pack').key, 'notebook')
 assert.equal(tripNavigationGroup('bookings').key, 'notebook')
 assert.equal(tripNavigationGroup('notes').key, 'more')
 assert.equal(tripNavigationGroup('expenses').key, 'more')
+assert.equal(tripNavigationGroup('calendar').key, 'more')
 assert.equal(tripNavigationGroup('map').key, 'plan')
 for (const locale of ['zh', 'en'] as const) {
   for (const key of ['title', 'checklist', 'tickets', 'notes', 'noTickets', 'noNotes', 'noStops', 'viewRoute']) assert.notEqual(t(locale, `notebook.${key}`), `notebook.${key}`)

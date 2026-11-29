@@ -1,6 +1,6 @@
 # BoomVoy AI 中转：App 里不放 OpenAI 密钥。用户用 Apple（iCloud）登录，每人送一笔免费 AI 额度，
 # 每次调用按 OpenAI 实际用量记账；没登录或额度用完时，App 的其他功能照常可用。
-# Secrets (wrangler secret put …): OPENAI_API_KEY, SESSION_SECRET, ADMIN_TOKEN.
+# Secrets (wrangler secret put …): OPENAI_API_KEY, SESSION_SECRET, ADMIN_TOKEN; optional GOOGLE_PLACES_API_KEY (live hotel/restaurant search).
 name = "boomvoy-ai"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
@@ -16,6 +16,8 @@ MODEL_NORMAL = "gpt-4.1-mini"
 # Defaults until changed in /admin (US$): free trial per account, and the total across everyone per month.
 DEFAULT_USER_LIMIT = "1"
 DEFAULT_MONTHLY_CAP = "50"
+# What one live hotel/restaurant search costs the account (US$), the app's fixed credit charge.
+PLACES_COST = "0.035"
 
 [[durable_objects.bindings]]
 name = "LEDGER"

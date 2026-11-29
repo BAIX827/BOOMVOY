@@ -2,13 +2,13 @@
 
 本文件只说明 Google Places 决策数据。统一后端的完整启动、AI、同步、限流和部署说明见 [BACKEND_SETUP.md](BACKEND_SETUP.md)。
 
-决策页面支持本地精选来源；实时评分、评论数量、停车信息通过可选 Google Places API (New) 服务查询。Google key 由 Node 服务端读取；本机用户可以在「我」页粘贴后保存到后端，也可以通过环境变量配置。业务请求只接收规范化的候选数据，默认接口为 `/api/decisions/search`。
+决策页面支持本地精选来源；实时评分、评论数量、停车信息通过可选 Google Places API (New) 服务查询。发布版从 Cloudflare Worker Secret 读取密钥，配置步骤见 [云端 AI 和账号额度](docs/CLOUD_AI.md)。业务请求只接收规范化的候选数据，默认接口为 `/api/decisions/search`。
 
 ## 本地启用
 
 1. 在 Google Cloud 项目启用 **Places API (New)** 和相应账单账户，创建服务器 API key，并限制其 API 范围及适用的服务器来源。当前字段包含评分、价格区间及停车设施，会触发付费 SKU；先设置预算提醒、配额限制并核对 [Text Search 字段与计费档位](https://developers.google.com/maps/documentation/places/web-service/text-search#fieldmask)。
 2. 使用支持 [`--env-file-if-exists`](https://nodejs.org/api/cli.html#--env-file-if-existsfile) 的 Node.js（22.9+），在项目目录运行 `npm run server`，另一个终端运行 `npm run dev`。默认后端监听 `http://127.0.0.1:8787`，Vite 会代理 `/api`。`npm run decision:server` 保留为兼容别名。
-3. 在本机前端「我」→「连接你的 API」的 Google Places API Key 输入框粘贴并保存，立即用于后续查询。密钥保存在 Git 忽略的 `server/data/provider-keys.json`，不回显，不写入浏览器持久状态。也可在 `.env.server` 配置 `GOOGLE_PLACES_API_KEY`，或通过部署 secret 注入；页面保存值优先，移除后回退环境变量。请勿添加 `VITE_` 前缀或提交密钥到 Git。
+3. 本机开发在未跟踪的 `.env.server` 中设置 `GOOGLE_PLACES_API_KEY`，重启 Node 服务。已有本机配置文件沿用原来的密钥优先级。
 4. 打开决策页面，输入城市、预算、住宿/餐饮要求后主动查询。成功时卡片显示 Google Maps、评分、评论数量、来源和本次查询时间。服务未启动、未配置 key、达到配额或超时时，界面会提示并保留本地来源入口。
 
 可选环境变量：
@@ -17,7 +17,7 @@
 - `BOOMVOY_ALLOWED_ORIGINS`：额外允许的完整 Origin，以逗号分隔，例如 `https://travel.example.com`。默认只接受 `localhost`、`127.0.0.1`、`[::1]` 的开发端口 `5173/5174/5175/4173/8787`。
 - `BOOMVOY_ALLOWED_HOSTS`：额外允许的请求 Host 主机名，以逗号分隔，不含协议或端口。仅当受控反向代理保留公开域名 Host 时需要。
 
-若前端使用独立服务，在「我」里填写可信的后端基地址，例如 `https://api.example.com/api`；不要填写 `/decisions/search` 这一条具体路由。本地开发默认使用 `/api`。
+实时搜索使用内置地址。个人资料里的后端地址用于同步和协作。
 
 ## 数据如何解释
 
@@ -28,9 +28,9 @@
 - 城市与地区通过地址组件核验，支持常用双语别名及行政层级，例如 Tokyo/东京、Canggu/Bali。明确输入的国家也必须吻合；输入多个地点层级请以逗号或 `/` 分隔。缺少归属证据的候选会被剔除，可用更准确的本地地名重试。
 - 只展示营业状态为 `OPERATIONAL` 的候选；这表示商家仍经营，具体到店时段需核对营业时间。详情依据 [Places REST 字段参考](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places)。
 
-## 部署前必须补齐
+## 自行公开部署 Node 网关
 
-该服务默认绑定 loopback，适合本机或同机反向代理使用。Vite 开发代理只在开发服务器工作；生产部署需把 `/api` 反向代理到 Node 服务，或部署等效服务器函数。纯静态托管需另行部署后端并配置允许来源。
+本节适用于独立部署的 Node 网关。BOOMVOY 发布版使用有账号鉴权和额度管理的 Cloudflare Worker。Node 服务默认绑定 loopback，适合本机或同机反向代理使用。Vite 开发代理只在开发服务器工作；生产部署需把 `/api` 反向代理到 Node 服务，或部署等效服务器函数。纯静态托管需另行部署后端并配置允许来源。
 
 **CORS 是浏览器来源控制，公开接口仍需要认证和计费保护。当前 AI / Google 付费路由没有终端用户登录鉴权，不得直接暴露到公网。** 发布前应把服务放到完成登录认证和用户级消费配额的同源反向代理 / BFF 后面，并补齐服务端总消费上限、TLS、secret 管理与运行监控。当前每个直连 IP 每分钟最多 30 次请求；默认整个进程最多 4 个并发、每分钟 60 次供应商调用，且等价并发查询会合并为一次。代理模式下通常共享代理 IP，这些限制仍只是基础保护。服务有 16 KB 决策请求上限、固定上游地址、10 秒 Google 超时，并仅返回通用错误码，不返回上游详细错误或 key。
 

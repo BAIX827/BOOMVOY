@@ -5,18 +5,24 @@
 ## 用户看到什么
 
 - 「我」页面的「账号和 AI 额度」卡片：没登录时显示「通过 Apple 登录」；登录后**只显示进度条和剩余百分比，不显示金额**（老大 11-29 定），下面是「退出登录」。
-- 只有 AI 功能需要账号：和 Boomi 聊天（`/api/ai/chat`），以及当天 AI 推荐（`/api/recommendations/day`）。没登录或额度用完时，聊天里 Boomi 直接说原因，推荐面板显示原因并照样给本地推荐。行程、地图、清单、记账、AI 模板导入都不需要账号。
+- 共用账号额度的功能有 Boomi 聊天（`/api/ai/chat`）、当天 AI 推荐（`/api/recommendations/day`）和酒店／餐厅实时搜索（`/api/decisions/search`）。没登录或额度用完时，聊天里 Boomi 直接说原因，推荐面板显示原因并照样给本地推荐。行程、地图、清单、记账、AI 模板导入都不需要账号。
 - Apple 登录要用 iPhone App 的原生桥（`webkit.messageHandlers.account`，由 `ios/App/App/AppDelegate.swift` 的 `AppleSignIn` 提供，回调 `window.xbCloud.apple`）。网页版没有这个桥，卡片会说明「要在 iPhone App 里用」。
 - 本地开发（localhost）AI 仍然走本地 `npm run server`，不走云端。
 
 ## Worker：`cloud/`
 
 - 名字 `boomvoy-ai`，地址 `https://boomvoy-ai.pawnote-app.workers.dev`，Cloudflare 账号 baricy827（和 GGSDDUP 同一个）。
-- `src/index.js` 负责路由：`POST /auth/apple`（验证 Apple identity token，audience `com.baricy.boomvoy`）、`GET /me`、两个 AI 接口、`/admin`。请求校验和发给 OpenAI 的内容直接复用 `server/decision-server.mjs`，和本地服务器完全一致。
+- `src/index.js` 负责路由：`POST /auth/apple`（验证 Apple identity token，audience `com.baricy.boomvoy`）、`GET /me`、三个付费接口、`/admin`。请求校验和发给 OpenAI 的内容直接复用 `server/decision-server.mjs`，和本地服务器完全一致。
 - `src/ledger.js` 是 Durable Object（SQLite）账本，用微美元整数记账。它记三样东西：每个用户的额度和已用额度，本月总花费，以及设置（`userLimit`、`monthlyCap`、`tier`）。用户表有 `plan` 列，以后开会员把它设成 `member`，这样就不受个人额度限制，但仍受每月总上限约束。
 - `src/pricing.js`：每个模型的单价，不在表里的模型不让调用。按 OpenAI 返回的 `usage` 算实际花费。
 - 失败码：401 = 没登录（`signed-out`）；402 = `used-up`（个人额度用完）、`paused`（本月总上限到了）、`disabled`（后台停用）。消息分中英文，看 `Accept-Language`。
 - 模型档位（老大 11-29：「本身也不需要太高的模型」）：后台切「省钱」（`MODEL_LOW`，gpt-4o-mini，默认）或「正常」（`MODEL_NORMAL`，gpt-4.1-mini）。
+
+## 实时地点搜索
+
+iPhone 和发布的网页使用内置的 Worker 地址。本机开发通过 Vite 代理访问 Node 服务。同步地址单独保存在个人设置中。
+
+管理员在 `cloud/` 下运行 `npx wrangler secret put GOOGLE_PLACES_API_KEY`，在交互提示中输入已启用 Places API (New) 的服务器密钥。成功搜索一次按 BOOMVOY 的固定额度 US$0.035 记账（含零条匹配）。账本先预留额度，并发请求共用个人余额和月度限额。Google 请求失败释放预留，缺密钥返回 503，App 仍可使用收藏和本地目录。账本金额是应用设定的费用，Google 账单按实际字段计价。
 
 ## 后台
 
@@ -56,4 +62,3 @@ cd cloud && npx wrangler deploy
 
 - 付费会员：App Store 内购验证后把 `plan` 设成 `member`。
 - 网页版用 Apple 登录：需要先在 Apple 开发者后台配置 Services ID 和网站域名。
-- Google Places（`/api/decisions/search`）还没走云端。

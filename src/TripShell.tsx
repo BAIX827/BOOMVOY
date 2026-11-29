@@ -1,7 +1,7 @@
 import { SharedStatus } from './CollaborationPanel'
 import { useSharedTrip } from './useSharedTrip'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { BookOpen, Briefcase, Camera, CloudSun, Compass, LayoutGrid, Map, MoreHorizontal, NotebookPen, Receipt, Settings2, Share2, Users, Wallet, PiggyBank } from 'lucide-react'
+import { BookOpen, Briefcase, Camera, CloudSun, Compass, LayoutGrid, Map, MoreHorizontal, NotebookPen, Receipt, Settings2, Share2, Users, Wallet, PiggyBank, CalendarDays } from 'lucide-react'
 import { useApp, useTrip } from './store'
 import { cls, formatRange } from './lib'
 import { Mark } from './Shell'
@@ -17,7 +17,7 @@ const SECTION_ITEMS: Record<string, { label: string; icon: typeof Map }> = {
   plan: { label: 'journey.timeline', icon: BookOpen }, map: { label: 'trip.map', icon: Map },
   pack: { label: 'trip.pack', icon: Briefcase }, bookings: { label: 'trip.bookings', icon: Receipt }, journal: { label: 'trip.journal', icon: Camera },
   saved: { label: 'trip.saved', icon: Compass }, compare: { label: 'trip.compare', icon: NotebookPen }, weather: { label: 'trip.weather', icon: CloudSun },
-  expenses: { label: 'trip.expenses', icon: Wallet }, budget: { label: 'trip.budget', icon: PiggyBank }, group: { label: 'trip.group', icon: Users }, notes: { label: 'journey.settings', icon: Settings2 },
+  expenses: { label: 'trip.expenses', icon: Wallet }, budget: { label: 'trip.budget', icon: PiggyBank }, calendar: { label: 'cal.title', icon: CalendarDays }, group: { label: 'trip.group', icon: Users }, notes: { label: 'journey.settings', icon: Settings2 },
 }
 
 export default function TripShell() {

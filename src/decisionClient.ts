@@ -1,4 +1,5 @@
 import type { Cuisine, DecisionCandidate, DecisionPreferences } from './decisionTypes'
+import { aiFetch, CloudAiError } from './cloudAi'
 
 export type DecisionSearchErrorCode = 'unavailable' | 'rate_limited' | 'timeout' | 'failed' | 'invalid'
 export class DecisionSearchError extends Error {
@@ -74,7 +75,7 @@ export async function fetchDecisionCandidates(preferences: DecisionPreferences, 
   signal?.addEventListener('abort', abort, { once: true })
   const timer = setTimeout(() => { timedOut = true; controller.abort() }, 12000)
   try {
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const response = await aiFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ preferences, locale }), signal: controller.signal, cache: 'no-store', redirect: 'error', credentials: 'same-origin' })
     if (!response.ok) throw new DecisionSearchError(response.status === 503 || response.status === 404 ? 'unavailable' : response.status === 429 ? 'rate_limited' : response.status === 504 ? 'timeout' : 'failed')
     if (!response.headers.get('content-type')?.includes('application/json')) throw new DecisionSearchError('unavailable')
@@ -96,7 +97,7 @@ export async function fetchDecisionCandidates(preferences: DecisionPreferences, 
   } catch (error) {
     if (signal?.aborted) throw new DOMException('Search cancelled', 'AbortError')
     if (timedOut) throw new DecisionSearchError('timeout')
-    if (error instanceof DecisionSearchError) throw error
+    if (error instanceof DecisionSearchError || error instanceof CloudAiError) throw error
     throw new DecisionSearchError('failed')
   } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
 }

@@ -9,7 +9,6 @@ import { useT } from '../i18n'
 import { ThemePreview } from '../ThemeDecor'
 import { acceptDownloadedSnapshot, createSyncSnapshot, downloadSnapshot, restoreLocalPhotos, uploadSnapshot, type SyncConflict } from '../syncClient'
 import { isSyncSnapshot, mergeImportedProfile } from '../syncSchema'
-import { ProviderSettingsPanel } from '../ProviderSettingsPanel'
 import { AccountCard } from '../AccountCard'
 import { activePlaces } from '../domain'
 import boomiImg from '../assets/boomi.png'
@@ -193,22 +192,6 @@ export default function Profile() {
           </div>
         </div>
       </div>
-      <div className="paper mt-6 space-y-4 p-6">
-        <ProviderSettingsPanel key={backend.baseUrl} backend={backend} />
-        <details className="border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-          <summary className="cursor-pointer text-sm font-medium">{t('providers.advanced')}</summary>
-          <p className="mb-3 mt-3 text-sm leading-6" style={{ color: 'var(--muted)' }}>
-            {backend.fromEnv ? t('profile.apiEnv') : t('profile.apiHint')}
-          </p>
-          <Label>{t('profile.apiUrl')}</Label>
-          <input
-            className="field"
-            placeholder="/api"
-            value={profile.backendUrl || ''}
-            onChange={(e) => { changeSyncScope(); setProfile({ backendUrl: e.target.value }) }}
-          />
-        </details>
-      </div>
       <div className="paper mt-6 space-y-3 p-6">
         <h2 className="display text-2xl">{t('profile.data')}</h2>
         <p className="text-sm" style={{ color: 'var(--muted)' }}>{t('profile.dataHint')}</p>
@@ -231,6 +214,11 @@ export default function Profile() {
       </div>
       <div className="paper mt-6 space-y-3 p-6">
         <h2 className="display text-2xl">{t('sync.title')}</h2>
+        <details>
+          <summary className="cursor-pointer text-sm">{t('profile.apiUrl')}</summary>
+          <input className="field mt-2" aria-label={t('profile.apiUrl')} placeholder="/api" value={profile.backendUrl || ''}
+            onChange={(e) => { changeSyncScope(); setProfile({ backendUrl: e.target.value }) }} />
+        </details>
         <p className="text-sm" style={{ color: 'var(--muted)' }}>{t('sync.hint')}</p>
         <label className="block space-y-2 text-sm">
           <span>{t('sync.token')}</span>

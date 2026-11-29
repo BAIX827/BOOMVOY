@@ -7,7 +7,7 @@ import boomi from './assets/boomi.png'
 import { boomiPlanAction, matchBoomi, type BoomiHit } from './boomiChat'
 import { boomiSay } from './boomiVoice.mjs'
 import { guideChips, guideSteps, guideTripId } from './boomiGuide'
-import { askBoomi, resolveBackend } from './llm'
+import { askBoomi, resolveAiBackend } from './llm'
 import { useT, type TFn } from './i18n'
 
 type ChatMsg = { who: 'user' | 'boomi'; text: string; action?: BoomiHit }
@@ -267,7 +267,7 @@ export default function GuideCat() {
         setMsgs((m) => [...m, { who: 'boomi', text: t(hit.sayKey, hit.vars), action: hit.route ? hit : undefined }])
         return
       }
-      const backend = resolveBackend(profile)
+      const backend = resolveAiBackend(profile)
       if (backend.ready) {
         const reply = await askBoomi(backend, q, locale, loc.pathname, abort.signal)
         if (version !== replyVersion.current || abort.signal.aborted) return

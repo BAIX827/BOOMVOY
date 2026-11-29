@@ -9,13 +9,13 @@ import type { Cuisine, DecisionCandidate, DecisionPreferences, RankedDecision } 
 import { CUISINES, buildDecisionLinks, parseDecisionIntent, planMeals, rankDecisions, safeDecisionUrl } from './decision'
 import { DECISION_CATALOG } from './decisionCatalog'
 import { fetchDecisionCandidates } from './decisionClient'
+import { CloudAiError } from './cloudAi'
 import { savedDecisionCandidates } from './decisionSelection'
 import { useApp } from './store'
 import { useT } from './i18n'
 import { money } from './lib'
 import { Modal } from './ui'
 import { tripHotelStays } from './bookingLinks'
-import { backendEndpoint, resolveBackend } from './llm'
 
 function nextDay(date: string) {
   const value = new Date(date + 'T12:00:00Z')
@@ -48,9 +48,7 @@ export default function DecisionAssistant({ trip }: { trip: Trip }) {
   const [lastSavedId, setLastSavedId] = useState<string | null>(null)
   const [scheduleOpen, setScheduleOpen] = useState(false)
   const { saveDecision, updateTrip } = useApp()
-  const profile = useApp((state) => state.profile)
-  const backend = resolveBackend(profile)
-  const endpoint = backend.ready ? backendEndpoint(backend.baseUrl, '/decisions/search') : ''
+  const endpoint = '/api/decisions/search'
   const stay = tripHotelStays(trip)[0]
   const [prefs, setPrefs] = useState<DecisionPreferences>(() => trip.decisionPreferences || ({
     kind: 'hotel', city: stay?.city || trip.destinations[0] || trip.origin,
@@ -146,10 +144,11 @@ export default function DecisionAssistant({ trip }: { trip: Trip }) {
       setLive(data)
       setSearched(true)
       successfulDiscovery.current = discovery
-    } catch {
+    } catch (error) {
       if (id !== generation.current || abort.signal.aborted) return
       successfulDiscovery.current = null
       setOffline(true); setSearched(true)
+      if (error instanceof CloudAiError) setStatus(error.message)
     } finally {
       if (id === generation.current) {
         controller.current = null
@@ -220,7 +219,7 @@ export default function DecisionAssistant({ trip }: { trip: Trip }) {
       {lastSavedId && <div className="mt-3 flex flex-wrap gap-2"><TripButton className="btn text-sm" onClick={() => setScheduleOpen(true)}>{t('journey.schedule')}</TripButton><Link className="btn btn-ghost text-sm no-underline" to={href('bookings')}>{t('journey.order')}</Link><Link className="btn btn-ghost text-sm no-underline" to={href('saved')}>{t('trip.saved')} →</Link></div>}
       {scheduleOpen && lastSavedId && trip.saved.find((item) => item.id === lastSavedId) && <ScheduleSaved trip={trip} item={trip.saved.find((item) => item.id === lastSavedId)!} onClose={() => setScheduleOpen(false)} />}
       {searched && <div className="mt-5 space-y-4">
-        {offline && <div role="status" className="space-y-2 rounded-xl p-3 text-sm" style={{ background: 'var(--bg-2)' }}><p>{t('decision.offline')}</p><Link className="inline-block underline" to="/profile">{t('decision.setup')}</Link></div>}
+        {offline && <div role="status" className="space-y-2 rounded-xl p-3 text-sm" style={{ background: 'var(--bg-2)' }}><p>{t('decision.offline')}</p></div>}
         <p className="text-xs" style={{ color: 'var(--muted)' }}>{t('decision.scoreHint')}</p>
         {results.length === 0 && <p className="text-sm">{t('decision.noResults')}</p>}
         {results.length > 0 && results.every((result) => !result.candidate.rating) && <p className="text-xs" style={{ color: 'var(--muted)' }}>{t('decision.pendingOnly')}</p>}
@@ -272,7 +271,6 @@ export default function DecisionAssistant({ trip }: { trip: Trip }) {
           </li>
         })}</ol>
       </div>}
-      <details className="mt-5 text-xs"><summary className="cursor-pointer">{t('decision.setup')}</summary><p className="mt-2 leading-6">{t('decision.endpointHint')}</p><p><a href="https://developers.google.com/maps/documentation/places/web-service/policies" target="_blank" rel="noreferrer" className="underline">Google Maps Platform</a></p></details>
       <Modal open={!!pending} title={t('decision.confirm')} onClose={() => setPending(null)}>
         {pending && <div className="space-y-4">
           <p className="text-sm">{pending.ranked.candidate.name}</p>

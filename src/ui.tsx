@@ -145,12 +145,7 @@ export function Tone({ tone, children }: { tone: string; children: ReactNode }) 
 
 export function Progress({ value }: { value: number }) {
   return (
-    <div className="h-2 overflow-hidden rounded-full" style={{ background: 'var(--line)' }}>
-      <div
-        className="h-full rounded-full"
-        style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: 'var(--accent)' }}
-      />
-    </div>
+    <div className="k-bar k-bar-sm"><i style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></div>
   )
 }
 

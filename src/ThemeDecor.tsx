@@ -10,6 +10,7 @@ export function ThemeAtmosphere({ theme }: { theme: ThemeId }) {
   return (
     <div className={`theme-atmosphere k-world atmosphere-${theme}`} aria-hidden="true">
       {THEME_DOODLES[theme].map((name, index) => <DoodleSvg key={name} name={name} className={`k-world-doodle k-world-${index + 1}`} />)}
+      <div className="k-ground" />
     </div>
   )
 }
@@ -19,7 +20,8 @@ export function ThemeScene({ theme, className = '' }: { theme: ThemeId; classNam
   const [a, b, c] = THEME_DOODLES[theme]
   return (
     <div className={`theme-scene k-scene theme-${theme} ${className}`} aria-hidden="true">
-      <span className="k-scene-edge" />
+      <span className="k-scene-header" />
+      <span className="k-scene-ground" />
       <DoodleSvg name={a} size={34} className="k-scene-d1" />
       <DoodleSvg name={b} size={30} className="k-scene-d2" />
       <DoodleSvg name={c} size={28} className="k-scene-d3" />

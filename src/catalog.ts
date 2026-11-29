@@ -7,20 +7,20 @@ export const THEMES: Record<
   cream: {
     name: 'Cream',
     label: '奶油',
-    blurb: '柔和、可爱，像一本旅行手帐。',
-    swatches: ['#F7F0E6', '#F6E3EA', '#E8C36A', '#D989A0'],
+    blurb: '奶油甜点铺：星星、小花和咖啡香。',
+    swatches: ['#FFF8EA', '#FFE58F', '#FFD4C2', '#FF9B7A'],
   },
   ocean: {
     name: 'Ocean',
     label: '海盐',
-    blurb: '清爽、干净，适合海岛与城市。',
-    swatches: ['#EEF4F8', '#DCEEF5', '#7EC8D4', '#3E8EBE'],
+    blurb: '海边假日：浪花、贝壳和小帆船。',
+    swatches: ['#ECF7FB', '#BDEAF3', '#FFD6CC', '#6FCFE0'],
   },
   forest: {
     name: 'Forest',
     label: '森林',
-    blurb: '鼠尾草与林地，适合自驾与山野。',
-    swatches: ['#F3EFE4', '#E4EAD8', '#A3B18A', '#4F6F52'],
+    blurb: '林间露营：叶子、蘑菇和小帐篷。',
+    swatches: ['#F2F8EC', '#DBF2CD', '#F8E5A0', '#9ED78C'],
   },
 }
 

@@ -4,7 +4,8 @@ import { CalendarDays, Plus, Search, Users, X } from 'lucide-react'
 import { useApp } from '../store'
 import { formatRange, toISODate } from '../lib'
 import { useT } from '../i18n'
-import { ArtTile, BoomiSay, TONES } from '../Cute'
+import { ArtTile, TONES } from '../Cute'
+import { HomeGuideGreeting } from '../GuideCat'
 import type { Trip } from '../types'
 
 type TripFilter = 'all' | 'upcoming' | 'past'
@@ -48,11 +49,14 @@ export default function Home() {
   }
 
   return <div className="k-home">
-    <BoomiSay className="k-home-hello">{line}</BoomiSay>
+    <HomeGuideGreeting text={line} />
 
     <div className="k-home-head">
       <h1 className="k-title" data-guide="my-trips">{t('home.title')}</h1>
-      {trips.length > 0 && <button type="button" className="k-icon-btn" aria-label={t('k.home.search')} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQuery('') }}>{searching ? <X size={18} /> : <Search size={18} />}</button>}
+      <div className="k-home-actions">
+        <Link to="/new" data-guide="create-trip" className="btn btn-accent no-underline"><Plus size={17} aria-hidden="true" />{t('k.home.newTitle')}</Link>
+        {trips.length > 0 && <button type="button" className="k-icon-btn" aria-label={t('k.home.search')} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQuery('') }}>{searching ? <X size={18} /> : <Search size={18} />}</button>}
+      </div>
     </div>
     {searching && <label className="k-search"><Search size={17} aria-hidden="true" /><span className="sr-only">{t('home.search')}</span><input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('home.search')} /></label>}
     {trips.length > 1 && <div className="k-seg k-home-filter" role="group" aria-label={t('home.filter')}>{(['all', 'upcoming', 'past'] as const).map((value) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(`home.filter.${value}`)}</button>)}</div>}
@@ -70,7 +74,7 @@ export default function Home() {
       </span>
     </Link>}
 
-    <div className="k-home-grid">
+    {rest.length > 0 && <div className="k-home-grid">
       {rest.map((trip, i) => {
         const status = tripStatus(trip, today)
         return <Link key={trip.id} to={`/trip/${trip.id}`} className={`k-card k-mini ${TONES[(i + 1) % TONES.length]}`}>
@@ -79,12 +83,7 @@ export default function Home() {
           <ArtTile city={trip.destinations[0] || trip.origin} theme={trip.theme} tone="" className="k-mini-art" sizes="200px" />
         </Link>
       })}
-      {!search && <Link to="/new" className="k-card k-mini k-mini-new" data-guide="create-trip">
-        <span className="k-mini-plus"><Plus size={22} aria-hidden="true" /></span>
-        <span className="k-mini-name">{t('k.home.newTitle')}</span>
-        <span className="k-sub">{t('k.home.newHint')}</span>
-      </Link>}
-    </div>
+    </div>}
 
     {visible.length === 0 && trips.length > 0 && <div className="k-card k-empty"><p className="k-sub">{t('home.noMatches')}</p><button className="btn btn-ghost" onClick={() => { setQuery(''); setFilter('all') }}><X size={16} />{t('home.clearFilters')}</button></div>}
   </div>

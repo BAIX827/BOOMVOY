@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { CloudAiError } from './cloudAi'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, MessageCircle, X } from 'lucide-react'
 import { useApp } from './store'
 import boomi from './assets/boomi.png'
+import boomiAvatar from './assets/boomi_icon.png'
 import { boomiPlanAction, matchBoomi, type BoomiHit } from './boomiChat'
 import { boomiSay } from './boomiVoice.mjs'
 import { guideChips, guideSteps, guideTripId } from './boomiGuide'
@@ -13,6 +14,27 @@ import { useT, type TFn } from './i18n'
 type ChatMsg = { who: 'user' | 'boomi'; text: string; action?: BoomiHit }
 
 const SEEN_KEY = 'boomvoy-met-boom'
+
+const HomeGuideContext = createContext<{
+  toggle: () => void
+  expanded: boolean
+  buttonRef: RefObject<HTMLButtonElement | null>
+  panel: ReactNode
+} | null>(null)
+
+export function HomeGuideGreeting({ text }: { text: string }) {
+  const guide = useContext(HomeGuideContext)
+  const { t } = useT()
+  if (!guide) return null
+  return <div className="k-home-hello">
+    <button ref={guide.buttonRef} type="button" className="k-boomi-say k-home-guide-trigger"
+      onClick={guide.toggle} aria-expanded={guide.expanded} aria-label={t('guide.ariaBtn')} aria-describedby="home-guide-greeting">
+      <img src={boomi} alt="" width={78} height={96} />
+      <span id="home-guide-greeting" className="k-bubble">{text}</span>
+    </button>
+    {guide.panel}
+  </div>
+}
 
 // Pin the dock to Boomi's slot and unfold the card toward the roomier side of the screen.
 function dockStyle(slot: { top: number; left: number; size: number }): CSSProperties {
@@ -66,7 +88,7 @@ function findRect(selector: string) {
   return new DOMRect(r.x - 8, r.y - 8, r.width + 16, r.height + 16)
 }
 
-export default function GuideCat() {
+export default function GuideCat({ children }: { children: ReactNode }) {
   const loc = useLocation()
   const nav = useNavigate()
   const { t, locale } = useT()
@@ -91,19 +113,12 @@ export default function GuideCat() {
   const replyVersion = useRef(0)
   const sending = useRef(false)
   const nudgeTimers = useRef<number[]>([])
-  const welcomeTimer = useRef<number | undefined>(undefined)
+  const metInSession = useRef(false)
+  const homeButton = useRef<HTMLButtonElement>(null)
+  const onHome = loc.pathname === '/'
   const currentPath = useRef(loc.pathname)
 
   const steps = useMemo(() => guideSteps(t, tourTripId), [tourTripId, t])
-
-  useEffect(() => {
-    let seen = false
-    try { seen = !!localStorage.getItem(SEEN_KEY) } catch { /* A blocked storage area must not break the guide. */ }
-    if (!seen) {
-      welcomeTimer.current = window.setTimeout(() => setBubble(true), 700)
-      return () => window.clearTimeout(welcomeTimer.current)
-    }
-  }, [])
 
   useEffect(() => {
     const replay = () => startTour()
@@ -117,7 +132,7 @@ export default function GuideCat() {
   }, [msgs, busy])
 
   useEffect(() => { cancelReply(); setMsgs([]); setDraft('') }, [locale])
-  useEffect(() => { currentPath.current = loc.pathname; cancelReply(); setNudge(null) }, [loc.pathname])
+  useEffect(() => { currentPath.current = loc.pathname; cancelReply(); setNudge(null); setOpen(false); setBubble(false) }, [loc.pathname])
   useEffect(() => () => {
     replyVersion.current += 1
     replyController.current?.abort()
@@ -177,7 +192,7 @@ export default function GuideCat() {
   }, [touring, step, loc.pathname, current?.selector])
 
   function meetBoom() {
-    window.clearTimeout(welcomeTimer.current)
+    metInSession.current = true
     try { localStorage.setItem(SEEN_KEY, '1') } catch { /* Session-only dismissal still works. */ }
     setBubble(false)
   }
@@ -211,7 +226,8 @@ export default function GuideCat() {
     setHi(null)
     setOpen(false)
     meetBoom()
-    catButton.current?.focus({ preventScroll: true })
+    const trigger = onHome ? homeButton.current : catButton.current
+    trigger?.focus({ preventScroll: true })
   }
 
   function cancelReply() {
@@ -223,9 +239,11 @@ export default function GuideCat() {
 
   function onCat() {
     if (touring) return
-    meetBoom()
-    if (open) finish()
-    else setOpen(true)
+    if (open || bubble) { finish(); return }
+    let seen = metInSession.current
+    try { seen ||= !!localStorage.getItem(SEEN_KEY) } catch { /* Use the session state. */ }
+    if (!seen && !onHome) setBubble(true)
+    else { meetBoom(); setOpen(true) }
   }
 
   function pointAt(selector?: string, wait = 80, pathname = loc.pathname) {
@@ -287,7 +305,7 @@ export default function GuideCat() {
   // Closed Boomi sits in a reserved slot in the header or trip sidebar, so it never covers page controls.
   const cardOpen = bubble || open
   useLayoutEffect(() => {
-    if (touring) { setSlot(null); return }
+    if (touring || onHome) { setSlot(null); return }
     let frame = 0
     const measure = () => {
       cancelAnimationFrame(frame)
@@ -304,10 +322,108 @@ export default function GuideCat() {
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', measure, { passive: true })
     return () => { cancelAnimationFrame(frame); watcher.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure) }
-  }, [touring, loc.pathname])
+  }, [touring, onHome, loc.pathname])
+
+  const panel = (bubble || open || touring) && (
+    <div ref={dialog} tabIndex={-1} className="guide-card paper" role="dialog" aria-modal={touring || undefined} aria-label={t('guide.aria')}>
+      <div className="guide-card-header">
+        <span><MessageCircle size={14} aria-hidden="true" /> BOOMI</span>
+        <button className="guide-close" type="button" onClick={finish} aria-label={t('guide.close')}><X size={17} /></button>
+      </div>
+      {touring && current ? (
+        <>
+          <div className="text-[11px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>
+            {t('guide.progress', { n: step + 1, total: steps.length })}
+          </div>
+          <div className="display mt-1 text-xl">{current.title}</div>
+          <p className="mt-2 text-sm leading-6" aria-live="polite">{boomiSay(current.say, locale)}</p>
+          <div className="guide-progress-track" aria-hidden="true"><span style={{ width: `${(step + 1) / steps.length * 100}%` }} /></div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button className="btn btn-ghost px-3 py-1.5 text-sm" disabled={step === 0} onClick={() => goStep(step - 1)}>
+              {t('guide.prev')}
+            </button>
+            {step < steps.length - 1 ? (
+              <button className="btn px-3 py-1.5 text-sm" onClick={() => goStep(step + 1)}>
+                {t('guide.next')}
+              </button>
+            ) : (
+              <button className="btn btn-accent px-3 py-1.5 text-sm" onClick={finish}>
+                {t('guide.done')}
+              </button>
+            )}
+            <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={finish}>
+              {t('guide.skip')}
+            </button>
+          </div>
+        </>
+      ) : open ? (
+        <>
+          <div className="display text-xl">{t('guide.here')}</div>
+          <p className="mt-2 text-sm leading-6">{boomiSay(pageTip(loc.pathname, t), locale)}</p>
+          {msgs.length > 0 && (
+            <div ref={chatEnd} className="guide-chat" role="log" aria-live="polite" aria-relevant="additions">
+              {msgs.map((m, i) => (
+                <div key={`${m.who}-${i}`} className={m.who === 'user' ? 'guide-msg guide-msg-user' : 'guide-msg'}>
+                  <span>{m.who === 'boomi' ? boomiSay(m.text, locale) : m.text}</span>
+                  {m.who === 'boomi' && m.action?.route && <button type="button" className="guide-answer-action" onClick={() => openAnswer(m.action!)}>{t('chat.openPage')}<ArrowUpRight size={14} /></button>}
+                </div>
+              ))}
+              {busy && <div className="guide-msg" style={{ color: 'var(--muted)' }}>{boomiSay(t('chat.thinking'), locale)}</div>}
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {chips.map((question) => (
+              <button key={question} type="button" className="chip text-xs" disabled={busy} onClick={() => void send(question)}>
+                {question}
+              </button>
+            ))}
+          </div>
+          <form
+            className="guide-chat-row"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void send()
+            }}
+          >
+            <input
+              className="field"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={t('guide.placeholder')}
+              aria-label={t('guide.inputLabel')}
+              maxLength={2000}
+              disabled={busy}
+            />
+            <button className="btn px-3 py-2 text-sm" type="submit" disabled={busy || !draft.trim()}>
+              {t('guide.send')}
+            </button>
+          </form>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn btn-ghost text-sm" onClick={startTour}>
+              {t('guide.takeTour')}
+            </button>
+            {msgs.length > 0 && <button className="btn btn-ghost text-sm" onClick={() => { cancelReply(); setMsgs([]) }}>{t('guide.clear')}</button>}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="guide-welcome"><img src={boomi} alt="" /><p className="text-sm leading-6">{boomiSay(t('guide.firstHi', { name: 'Boomi' }), locale)}</p></div>
+          <div className="mt-3 flex gap-2">
+            <button className="btn text-sm" onClick={startTour}>
+              {t('guide.start')}
+            </button>
+            <button className="btn btn-ghost text-sm" onClick={meetBoom}>
+              {t('guide.later')}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
 
   return (
-    <>
+    <HomeGuideContext.Provider value={{ toggle: onCat, expanded: cardOpen, buttonRef: homeButton, panel: touring ? null : panel }}>
+      {children}
       {touring && (
         <div className="fixed inset-0 z-[70]" onClick={() => void 0}>
           <div className="absolute inset-0" style={{ background: 'color-mix(in srgb, var(--ink) 38%, transparent)' }} onClick={finish} />
@@ -336,103 +452,8 @@ export default function GuideCat() {
         />
       )}
 
-      <div className={slot ? `guide-dock is-docked${cardOpen ? ' is-open' : ''}` : 'guide-dock'} style={slot ? dockStyle(slot) : undefined}>
-        {(bubble || open || touring) && (
-          <div ref={dialog} tabIndex={-1} className="guide-card paper" role="dialog" aria-modal={touring || undefined} aria-label={t('guide.aria')}>
-            <div className="guide-card-header">
-              <span><MessageCircle size={14} aria-hidden="true" /> BOOMI</span>
-              <button className="guide-close" type="button" onClick={finish} aria-label={t('guide.close')}><X size={17} /></button>
-            </div>
-            {touring && current ? (
-              <>
-                <div className="text-[11px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>
-                  {t('guide.progress', { n: step + 1, total: steps.length })}
-                </div>
-                <div className="display mt-1 text-xl">{current.title}</div>
-                <p className="mt-2 text-sm leading-6" aria-live="polite">{boomiSay(current.say, locale)}</p>
-                <div className="guide-progress-track" aria-hidden="true"><span style={{ width: `${(step + 1) / steps.length * 100}%` }} /></div>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <button className="btn btn-ghost px-3 py-1.5 text-sm" disabled={step === 0} onClick={() => goStep(step - 1)}>
-                    {t('guide.prev')}
-                  </button>
-                  {step < steps.length - 1 ? (
-                    <button className="btn px-3 py-1.5 text-sm" onClick={() => goStep(step + 1)}>
-                      {t('guide.next')}
-                    </button>
-                  ) : (
-                    <button className="btn btn-accent px-3 py-1.5 text-sm" onClick={finish}>
-                      {t('guide.done')}
-                    </button>
-                  )}
-                  <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={finish}>
-                    {t('guide.skip')}
-                  </button>
-                </div>
-              </>
-            ) : open ? (
-              <>
-                <div className="display text-xl">{t('guide.here')}</div>
-                <p className="mt-2 text-sm leading-6">{boomiSay(pageTip(loc.pathname, t), locale)}</p>
-                {msgs.length > 0 && (
-                  <div ref={chatEnd} className="guide-chat" role="log" aria-live="polite" aria-relevant="additions">
-                    {msgs.map((m, i) => (
-                      <div key={`${m.who}-${i}`} className={m.who === 'user' ? 'guide-msg guide-msg-user' : 'guide-msg'}>
-                        <span>{m.who === 'boomi' ? boomiSay(m.text, locale) : m.text}</span>
-                        {m.who === 'boomi' && m.action?.route && <button type="button" className="guide-answer-action" onClick={() => openAnswer(m.action!)}>{t('chat.openPage')}<ArrowUpRight size={14} /></button>}
-                      </div>
-                    ))}
-                    {busy && <div className="guide-msg" style={{ color: 'var(--muted)' }}>{boomiSay(t('chat.thinking'), locale)}</div>}
-                  </div>
-                )}
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {chips.map((question) => (
-                    <button key={question} type="button" className="chip text-xs" disabled={busy} onClick={() => void send(question)}>
-                      {question}
-                    </button>
-                  ))}
-                </div>
-                <form
-                  className="guide-chat-row"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    void send()
-                  }}
-                >
-                  <input
-                    className="field"
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder={t('guide.placeholder')}
-                    aria-label={t('guide.inputLabel')}
-                    maxLength={2000}
-                    disabled={busy}
-                  />
-                  <button className="btn px-3 py-2 text-sm" type="submit" disabled={busy || !draft.trim()}>
-                    {t('guide.send')}
-                  </button>
-                </form>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button className="btn btn-ghost text-sm" onClick={startTour}>
-                    {t('guide.takeTour')}
-                  </button>
-                  {msgs.length > 0 && <button className="btn btn-ghost text-sm" onClick={() => { cancelReply(); setMsgs([]) }}>{t('guide.clear')}</button>}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="guide-welcome"><img src={boomi} alt="" /><p className="text-sm leading-6">{boomiSay(t('guide.firstHi', { name: 'Boomi' }), locale)}</p></div>
-                <div className="mt-3 flex gap-2">
-                  <button className="btn text-sm" onClick={startTour}>
-                    {t('guide.start')}
-                  </button>
-                  <button className="btn btn-ghost text-sm" onClick={meetBoom}>
-                    {t('guide.later')}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
+      {(!onHome || touring) && <div className={slot ? `guide-dock is-docked${cardOpen ? ' is-open' : ''}` : 'guide-dock'} style={slot ? dockStyle(slot) : undefined}>
+        {panel}
 
         <button
           ref={catButton}
@@ -441,12 +462,12 @@ export default function GuideCat() {
           aria-label={t('guide.ariaBtn')}
           aria-expanded={open || touring || bubble}
         >
-          <img src={boomi} alt="" />
+          <img src={slot ? boomiAvatar : boomi} className={slot ? 'guide-avatar' : undefined} alt="" />
           {!open && !touring && !slot && (
             <span className="guide-badge">{bubble ? t('guide.tap') : 'Boomi'}</span>
           )}
         </button>
-      </div>
-    </>
+      </div>}
+    </HomeGuideContext.Provider>
   )
 }

@@ -12,7 +12,7 @@ import { nextJourneyAction, tripHref } from '../journey'
 import { stayCoverage } from '../stayCoverage'
 import { useTripContext } from '../useTripContext'
 import DestinationArt from '../DestinationArt'
-import boomiImg from '../assets/boomi.png'
+import boomiAvatar from '../assets/boomi_icon.png'
 import Notebook from '../Notebook'
 
 export default function Overview() {
@@ -59,15 +59,17 @@ export default function Overview() {
               const start = trip.days.findIndex((entry) => entry.date === node.start)
               const end = trip.days.findIndex((entry) => entry.date === node.end)
               const here = !!focusDate && focusDate >= node.start && focusDate <= node.end
-              const state = here ? 'now' : (started && node.end < today) ? 'done' : (started && !ended && node.start > today) ? 'lock' : 'plan'
+              const state = here ? 'now' : node.end < today ? 'past' : 'upcoming'
+              const checkedIn = trip.days.slice(start, end + 1).some(entry => activePlaces(entry).some(place => place.checkedIn))
+              const days = start === end ? t('k.route.day', { n: start + 1 }) : t('k.route.days', { from: start + 1, to: end + 1 })
               return <li key={`${node.city}-${node.start}`} className={`k-quest-node is-${state} ${index % 2 ? 'is-right' : 'is-left'}`}>
                 {index > 0 && <svg className="k-quest-path" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d={index % 2 ? 'M40 0 C 40 40, 160 20, 160 60' : 'M160 0 C 160 40, 40 20, 40 60'} /></svg>}
                 <Link id={`route-stop-${index}`} className="k-quest-link" aria-current={here ? 'step' : undefined} to={tripHref(trip.id, 'plan', day && day.date >= node.start && day.date <= node.end ? day.id : trip.days[start]?.id)}>
                   <span className="k-card k-quest-art"><DestinationArt city={node.city} theme={trip.theme} sizes="(max-width: 639px) 60vw, 300px" eager={index < 2} /></span>
-                  <span className="k-quest-label">{node.city}{state === 'done' ? ' ✓' : state === 'now' ? ' ⭐' : state === 'lock' ? ' 🔒' : ''}</span>
-                  <small className="k-sub">{here && started && !ended ? t('k.route.here') : start === end ? t('k.route.day', { n: start + 1 }) : t('k.route.days', { from: start + 1, to: end + 1 })}</small>
+                  <span className="k-quest-label">{node.city}{checkedIn && <><span aria-hidden="true"> ✓</span><span className="sr-only"> · {t('plan.checkedIn')}</span></>}</span>
+                  <small className="k-sub">{days}{here && ` · ${t('k.route.here')}`}{state === 'upcoming' && !checkedIn && ` · ${t('k.route.upcoming')}`}</small>
                 </Link>
-                {here && <img className="k-quest-boomi" src={boomiImg} alt="" width={58} height={72} />}
+                {here && <img className="k-quest-boomi" src={boomiAvatar} alt="" width={48} height={48} />}
               </li>
             })}
           </ol>}

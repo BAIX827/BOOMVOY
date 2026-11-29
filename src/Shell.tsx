@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Compass, MapPinned, UserRound } from 'lucide-react'
 import { cls } from './lib'
 import { useT } from './i18n'
@@ -8,6 +8,7 @@ import boomiIcon from './assets/boomi_icon.png'
 
 export default function Shell() {
   const { t } = useT()
+  const { pathname } = useLocation()
   const themePref = useApp((s) => s.profile.themePref)
   const theme = themePref === 'auto' ? 'cream' : themePref
   const links = [
@@ -42,9 +43,7 @@ export default function Shell() {
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <span className="global-boomi-slot" data-boomi-slot aria-hidden="true" />
-          </div>
+          {pathname !== '/' && <span className="global-boomi-slot" data-boomi-slot aria-hidden="true" />}
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className="app-main relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-2">

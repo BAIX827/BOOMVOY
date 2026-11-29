@@ -52,7 +52,7 @@ export default function TripShell() {
           <span className="trip-boomi-slot" data-boomi-slot aria-hidden="true" />
           <NavLink to={`/share/${trip.id}`} className="btn btn-ghost mt-3 shrink-0 text-sm no-underline"><Share2 size={15} />{t('trip.share')}</NavLink>
         </aside>
-        <div className="min-w-0 flex-1">
+        <div className={cls('min-w-0 flex-1', !section && 'trip-route-shell')}>
           <header className="trip-mobile-bar sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-3 lg:hidden" style={{ borderColor: 'var(--line)' }}>
             <button onClick={() => nav('/')} className="min-h-11 shrink-0 text-sm" style={{ color: 'var(--muted)' }}>{t('trip.back')}</button><div className="display truncate text-lg">{trip.name}</div><span className="h-11 w-11 shrink-0" data-boomi-slot aria-hidden="true" />
           </header>

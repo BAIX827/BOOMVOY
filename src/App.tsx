@@ -61,37 +61,38 @@ export default function App() {
       <LocaleDoc />
       <ThemeDoc />
       <PagePosition />
-      <Suspense fallback={<RouteLoading />}>
-        <Routes>
-          <Route element={<Shell />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/explore" element={<Explore />} />
-            <Route path="/new" element={<CreateTrip />} />
-            <Route path="/profile" element={<Profile />} />
-          </Route>
-          <Route path="/trip/:id" element={<TripShell />}>
-            <Route index element={<Overview />} />
-            <Route path="plan" element={<Plan />} />
-            <Route path="map" element={<MapPage />} />
-            <Route path="saved" element={<Saved />} />
-            <Route path="compare" element={<Compare />} />
-            <Route path="bookings" element={<Bookings />} />
-            <Route path="budget" element={<Budget />} />
-            <Route path="expenses" element={<Expenses />} />
-            <Route path="weather" element={<Weather />} />
-            <Route path="group" element={<Group />} />
-            <Route path="notes" element={<Notes />} />
-            <Route path="journal" element={<Journal />} />
-            <Route path="pack" element={<Pack />} />
-            <Route path="notebook" element={<NotebookPage />} />
-            <Route path="more" element={<More />} />
-            <Route path="calendar" element={<CalendarPage />} />
-          </Route>
-          <Route path="/share/:id" element={<Share />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-      <GuideCat />
+      <GuideCat>
+        <Suspense fallback={<RouteLoading />}>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/explore" element={<Explore />} />
+              <Route path="/new" element={<CreateTrip />} />
+              <Route path="/profile" element={<Profile />} />
+            </Route>
+            <Route path="/trip/:id" element={<TripShell />}>
+              <Route index element={<Overview />} />
+              <Route path="plan" element={<Plan />} />
+              <Route path="map" element={<MapPage />} />
+              <Route path="saved" element={<Saved />} />
+              <Route path="compare" element={<Compare />} />
+              <Route path="bookings" element={<Bookings />} />
+              <Route path="budget" element={<Budget />} />
+              <Route path="expenses" element={<Expenses />} />
+              <Route path="weather" element={<Weather />} />
+              <Route path="group" element={<Group />} />
+              <Route path="notes" element={<Notes />} />
+              <Route path="journal" element={<Journal />} />
+              <Route path="pack" element={<Pack />} />
+              <Route path="notebook" element={<NotebookPage />} />
+              <Route path="more" element={<More />} />
+              <Route path="calendar" element={<CalendarPage />} />
+            </Route>
+            <Route path="/share/:id" element={<Share />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </GuideCat>
     </>
   )
 }

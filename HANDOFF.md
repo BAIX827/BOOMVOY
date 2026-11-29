@@ -378,6 +378,9 @@ Google 会话型评分、价格、地址和官网不得进入持久存储。
 
 ## 给 agent 的项目记忆（2026-11-29 整理，新的经验继续往这里加）
 
+- **2026-11-30 · iPhone 1.0（构建 3）**　打包版本包含当前首页、旅行路线、导航、地点搜索和日历。Google Places 密钥已配置在 Cloudflare 的 `boomvoy-ai`，墨尔本酒店和餐厅直连实查各返回 12 条。模拟器已到 Apple 系统登录提示，App 登录后的生产搜索仍待验证。
+
+
 - **2026-11-30**　酒店和餐厅搜索已部署到 `boomvoy-ai`。生产接口需要 Apple 会话；Google Places 密钥通过 Worker Secret 配置。见 [云端接口](docs/CLOUD_AI.md)。日历入口在「更多」，见 [日历和提醒](docs/CALENDAR.md)。iOS 源码经老大确认纳入仓库，构建产物、个人配置和密钥留在本机。Boomi 沿用现有形象。
 
 

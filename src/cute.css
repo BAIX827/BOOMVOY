@@ -200,7 +200,17 @@ label { font-weight: 800; }
 
 /* Home · 我的旅行本 */
 .k-home { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.guide-cat .guide-avatar { border-radius: 50%; }
 .k-home-hello { margin-top: 4px; }
+.k-home-guide-trigger { width: 100%; text-align: start; cursor: pointer; }
+.k-home-hello .guide-card { width: 100%; margin-top: 12px; }
+@media (max-width: 767px) {
+  .app-shell:has(.k-home), .trip-route-shell { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+  .app-shell:has(.k-home) .app-main, .trip-route-shell .trip-main { flex: 1; min-height: 0; width: 100%; overflow-y: auto; padding-bottom: 12px !important; }
+  .app-shell:has(.k-home) .mobile-navigation, .trip-route-shell .trip-bottom-nav { position: static; flex-shrink: 0; margin: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+}
+.k-home-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.k-home-actions .btn { min-height: 44px; }
 .k-home-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
 .k-icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: var(--outline); border-radius: 15px; background: #fff; box-shadow: 0 3px 0 var(--ink); color: var(--ink); }
 .k-search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: var(--outline); border-radius: 16px; background: #fff; color: var(--muted); }
@@ -215,8 +225,6 @@ label { font-weight: 800; }
 .k-mini { position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 150px; padding: 12px; color: var(--ink); text-decoration: none; overflow: hidden; }
 .k-mini-name { font-size: 16px; font-weight: 900; line-height: 1.25; }
 .k-mini-art { margin-top: auto; height: 84px; }
-.k-mini-new { align-items: center; justify-content: center; text-align: center; border-style: dashed; box-shadow: none; background: transparent; }
-.k-mini-plus { width: 44px; height: 44px; margin-bottom: 6px; display: grid; place-items: center; border: var(--outline); border-radius: 15px; background: var(--coral); color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .k-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px; }
 @media (min-width: 768px) { .k-home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
@@ -236,15 +244,13 @@ label { font-weight: 800; }
 .k-quest-link { display: flex; flex-direction: column; align-items: center; width: min(62%, 300px); color: var(--ink); text-decoration: none; }
 .k-quest-art { display: block; width: 100%; aspect-ratio: 3 / 2; padding: 8px 10px 4px; background: var(--peach); }
 .k-quest-art .destination-art, .k-quest-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.k-quest-node.is-done .k-quest-art { background: var(--mint); }
+.k-quest-node.is-past .k-quest-art { background: var(--mint); }
 .k-quest-node.is-now .k-quest-art { background: var(--butter); outline: 3px dashed var(--orange); outline-offset: 5px; }
-.k-quest-node.is-plan .k-quest-art { background: var(--sky); }
-.k-quest-node.is-lock .k-quest-art { background: #efe8dc; }
-.k-quest-node.is-lock .k-quest-art img { opacity: .45; filter: grayscale(1); }
+.k-quest-node.is-upcoming .k-quest-art { background: var(--sky); }
 .k-quest-label { display: inline-block; margin-top: 10px; padding: 3px 14px; border: var(--outline); border-radius: 999px; background: #fff; font-size: 16px; font-weight: 900; }
 .k-quest-link small { margin-top: 3px; }
 .k-quest-link:hover .k-quest-art { transform: translateY(-2px); }
-.k-quest-boomi { position: absolute; bottom: 30px; width: 58px; height: auto; pointer-events: none; }
+.k-quest-boomi { position: absolute; bottom: 38px; width: 48px; height: 48px; border-radius: 50%; pointer-events: none; }
 .k-quest-node.is-left .k-quest-boomi { left: min(64%, 310px); }
 .k-quest-node.is-right .k-quest-boomi { right: min(64%, 310px); }
 .k-overview .route-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }

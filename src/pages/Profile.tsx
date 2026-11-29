@@ -11,7 +11,7 @@ import { acceptDownloadedSnapshot, createSyncSnapshot, downloadSnapshot, restore
 import { isSyncSnapshot, mergeImportedProfile } from '../syncSchema'
 import { AccountCard } from '../AccountCard'
 import { activePlaces } from '../domain'
-import boomiImg from '../assets/boomi.png'
+import boomiAvatar from '../assets/boomi_icon.png'
 
 const MAX_IMPORT_BYTES = 64 * 1024 * 1024
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -142,7 +142,7 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-xl">
       <header className="k-me">
-        <img className="k-me-avatar" src={boomiImg} alt="" width={84} height={84} />
+        <img className="k-me-avatar" src={boomiAvatar} alt="" width={84} height={84} />
         <div><h1 className="k-title">{profile.name || t('profile.title')}</h1><p className="k-sub">{t('k.me.since', { n: mine.length })}</p></div>
       </header>
       <div className="k-me-stats">

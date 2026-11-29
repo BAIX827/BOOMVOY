@@ -1,27 +1,39 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardCopy, Sparkles, Wand2 } from 'lucide-react'
+import { Check, ChevronDown, ClipboardCopy, ClipboardPaste, Share2, Sparkles, Wand2 } from 'lucide-react'
 import { useT } from './i18n'
 import { formatDayLong, formatRange } from './lib'
-import { parseItinerary, templatePrompt, TEMPLATE_EN, TEMPLATE_ZH, type ParsedItinerary } from './itineraryImport'
+import { parseItinerary, templatePrompt, type ParsedItinerary } from './itineraryImport'
 import { createImportedTrip } from './importTrip'
-import { BoomiSay } from './Cute'
+import { TripBrief, briefText, emptyBrief, type Brief } from './TripBrief'
+import { useApp } from './store'
 
-/** 粘贴 AI 行程: copy the template prompt, paste the AI's reply, preview, create. */
+/**
+ * 粘贴 AI 行程 (docs/AI_TEMPLATE_IMPORT.md): ① copy the ready-made planning prompt (collapsed, one tap),
+ * ② the user sends it to their own AI, ③ paste the reply back: it is recognised at once, previewed, created.
+ */
 export default function AiImport() {
   const { t, locale } = useT()
   const nav = useNavigate()
-  const [wish, setWish] = useState('')
+  const homeCity = useApp((s) => s.profile.homeCity)
+  const [brief, setBrief] = useState<Brief>(() => emptyBrief(homeCity || ''))
+  const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [text, setText] = useState('')
   const [parsed, setParsed] = useState<ParsedItinerary | null>(null)
   const [name, setName] = useState('')
   const [error, setError] = useState('')
+  const [hint, setHint] = useState('')
   const pasteRef = useRef<HTMLTextAreaElement>(null)
   const previewRef = useRef<HTMLElement>(null)
+  const pasteCardRef = useRef<HTMLElement>(null)
+
+  const prompt = useMemo(() => templatePrompt(locale, briefText(brief, t)), [locale, brief, t])
+  const lines = prompt.split('\n').length
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const step = parsed ? 3 : copied ? 2 : 1
 
   async function copy() {
-    const prompt = templatePrompt(locale, wish.trim())
     try {
       await navigator.clipboard.writeText(prompt)
     } catch {
@@ -39,13 +51,33 @@ export default function AiImport() {
     setCopied(true)
   }
 
-  function read() {
-    if (!text.trim()) { setError(t('k.import.empty')); pasteRef.current?.focus(); return }
-    const result = parseItinerary(text, { defaultTravellers: 1 })
+  async function share() {
+    try {
+      await navigator.share({ text: prompt })
+      setCopied(true)
+    } catch { /* closed the share sheet */ }
+  }
+
+  function read(value = text) {
+    if (!value.trim()) { setError(t('k.import.empty')); pasteRef.current?.focus(); return }
+    const result = parseItinerary(value, { defaultTravellers: 1 })
     setError('')
+    setHint('')
     setParsed(result)
     setName(result.name)
     requestAnimationFrame(() => previewRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+  }
+
+  async function pasteFromClipboard() {
+    try {
+      const value = await navigator.clipboard.readText()
+      if (!value.trim()) throw new Error('empty')
+      setText(value)
+      read(value)
+    } catch {
+      setHint(t('k.import.pasteDenied'))
+      pasteRef.current?.focus()
+    }
   }
 
   function create() {
@@ -57,27 +89,49 @@ export default function AiImport() {
   const cities = parsed ? new Set(parsed.days.map((day) => day.city).filter(Boolean)).size : 0
   const stops = parsed ? parsed.days.reduce((sum, day) => sum + day.stops.length, 0) : 0
   const blocking = parsed?.warnings.some((w) => w.reason === 'no-days')
+  const flow = [t('k.import.flow1'), t('k.import.flow2'), t('k.import.flow3')]
 
   return <div className="k-import">
-    <BoomiSay>{t('k.import.boomi')}</BoomiSay>
+    <ol className="k-flow" aria-label={t('k.import.flowLabel')}>
+      {flow.map((label, i) => <li key={label} className={i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''} aria-current={i + 1 === step ? 'step' : undefined}>
+        <span className="k-flow-n" aria-hidden="true">{i + 1 < step ? <Check size={14} strokeWidth={3} /> : i + 1}</span>{label}
+      </li>)}
+    </ol>
 
-    <section className="k-card k-import-step" aria-labelledby="import-step1">
-      <h2 id="import-step1">{t('k.import.step1')}</h2>
-      <p className="k-sub">{t('k.import.step1Hint')}</p>
-      <label className="k-import-label" htmlFor="import-wish">{t('k.import.wish')}</label>
-      <textarea id="import-wish" className="field k-import-wish" rows={2} value={wish} placeholder={t('k.import.wishPh')} onChange={(event) => { setWish(event.target.value); setCopied(false) }} />
-      <div className="k-import-row">
-        <button type="button" className="btn" onClick={copy}><ClipboardCopy size={17} aria-hidden="true" />{t('k.import.copy')}</button>
-        {copied && <span className="k-import-ok" role="status">✓ {t('k.import.copied')}</span>}
+    <section className="k-card k-prompt" aria-labelledby="import-prompt">
+      <div className="k-prompt-head">
+        <span className="k-prompt-icon" aria-hidden="true">🪄</span>
+        <div><h2 id="import-prompt">{t('k.import.promptTitle')}</h2><p className="k-sub">{t('k.import.promptMeta', { n: lines })}</p></div>
       </div>
-      <details className="k-import-template"><summary>{t('k.import.showTemplate')}</summary><pre>{locale === 'en' ? TEMPLATE_EN : TEMPLATE_ZH}</pre></details>
+      <TripBrief value={brief} onChange={(next) => { setBrief(next); setCopied(false) }} />
+      <div className={`k-prompt-body${open ? ' open' : ''}`}>
+        <pre id="import-prompt-text" tabIndex={open ? 0 : -1}>{prompt}</pre>
+        <button type="button" className="k-prompt-toggle" aria-expanded={open} aria-controls="import-prompt-text" onClick={() => setOpen((v) => !v)}>
+          {open ? t('k.import.collapse') : t('k.import.expand')}<ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="k-prompt-actions">
+        <button type="button" className={`btn k-prompt-copy${copied ? ' is-done' : ''}`} onClick={copy}>
+          {copied ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <ClipboardCopy size={18} aria-hidden="true" />}{copied ? t('k.import.copied') : t('k.import.copy')}
+        </button>
+        {canShare && <button type="button" className="btn btn-ghost" onClick={share}><Share2 size={17} aria-hidden="true" />{t('k.import.share')}</button>}
+      </div>
+      <p className="k-prompt-note" role="status">{copied ? t('k.import.copiedHint') : t('k.import.promptHint')}</p>
     </section>
 
-    <section className="k-card k-import-step" aria-labelledby="import-step2">
-      <h2 id="import-step2">{t('k.import.step2')}</h2>
-      <textarea ref={pasteRef} className="field k-import-paste" rows={9} value={text} placeholder={t('k.import.pastePh')} onChange={(event) => { setText(event.target.value); setError('') }} aria-describedby={error ? 'import-error' : undefined} />
+    <section ref={pasteCardRef} className={`k-card k-import-step k-paste${step === 2 ? ' is-next' : ''}`} aria-labelledby="import-paste">
+      <h2 id="import-paste">{t('k.import.step2')}</h2>
+      <button type="button" className="k-paste-btn" onClick={pasteFromClipboard}>
+        <ClipboardPaste size={22} aria-hidden="true" /><span><b>{t('k.import.pasteBtn')}</b><small>{t('k.import.pasteHint')}</small></span>
+      </button>
+      {hint && <p className="k-prompt-note" role="status">{hint}</p>}
+      <label className="k-import-label" htmlFor="import-paste-text">{t('k.import.pasteManual')}</label>
+      <textarea id="import-paste-text" ref={pasteRef} className="field k-import-paste" rows={5} value={text} placeholder={t('k.import.pastePh')}
+        onChange={(event) => { setText(event.target.value); setError('') }}
+        onPaste={(event) => { const value = event.clipboardData.getData('text'); if (value.trim()) { event.preventDefault(); setText(value); read(value) } }}
+        aria-describedby={error ? 'import-error' : undefined} />
       {error && <p id="import-error" className="k-import-error" role="alert">{error}</p>}
-      <button type="button" className="btn btn-soft" onClick={read}><Wand2 size={17} aria-hidden="true" />{t('k.import.read')}</button>
+      {text.trim() && <button type="button" className="btn btn-soft" onClick={() => read()}><Wand2 size={17} aria-hidden="true" />{t('k.import.read')}</button>}
     </section>
 
     {parsed && <section ref={previewRef} className="k-card k-import-step k-import-preview" aria-labelledby="import-step3">
@@ -105,7 +159,7 @@ export default function AiImport() {
 
       <div className="k-import-row">
         <button type="button" className="btn" disabled={blocking} onClick={create}><Sparkles size={17} aria-hidden="true" />{t('k.import.create')}</button>
-        <button type="button" className="btn btn-ghost" onClick={() => pasteRef.current?.focus()}>{t('k.import.edit')}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => { pasteCardRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); pasteRef.current?.focus({ preventScroll: true }) }}>{t('k.import.edit')}</button>
       </div>
     </section>}
   </div>

@@ -70,8 +70,10 @@ Day 2 2026-09-26 Tokyo
 Stay: Hotel Gracery Shinjuku
 - 09:30 Senso-ji | sight | must | 1.5h`
 
+/** The prompt the user sends to their own AI. `request` is one line, or several "- label: answer" lines from the trip brief. */
 export function templatePrompt(locale: 'zh' | 'en', request = '') {
-  if (locale === 'en') return `Please plan my whole trip${request ? `: ${request}` : ''}.
+  const brief = request.startsWith('- ')
+  if (locale === 'en') return `Please plan my whole trip${brief ? '. What I have in mind (fill in anything I left out yourself):\n' + request + '\n' : request ? `: ${request}.` : '.'}
 Reply ONLY in the format below so my travel app can read it. Keep one stop per line.
 Rules:
 - One "Day N YYYY-MM-DD City" heading per day, then "Stay:" with the hotel.
@@ -81,7 +83,7 @@ Rules:
 - Use real place names that can be found on a map.
 
 ${TEMPLATE_EN}`
-  return `请帮我安排完整的旅行${request ? `：${request}` : ''}。
+  return `请帮我安排完整的旅行${brief ? '。我的想法如下（没写到的你来决定）：\n' + request + '\n' : request ? `：${request}。` : '。'}
 只按下面的格式回复，方便我的旅行 App 直接读取，每一站单独一行。
 规则：
 - 每天一行标题「第N天 YYYY-MM-DD 城市」，下一行写「住宿：酒店名」。

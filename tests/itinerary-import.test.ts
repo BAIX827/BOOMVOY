@@ -142,6 +142,11 @@ assert.equal(parseStop('明治神宫')?.category, '景点')
 assert.equal(parseStop('14:00 京都站 取行李')?.category, '交通')
 assert.ok(templatePrompt('zh', '10 天日本').includes('10 天日本'))
 assert.ok(templatePrompt('en').includes('Day 1'))
+{
+  const withBrief = templatePrompt('zh', '- 去哪儿：日本\n- 玩几天：7 天')
+  assert.ok(withBrief.includes('我的想法如下') && withBrief.includes('- 玩几天：7 天') && withBrief.includes('第1天'))
+  assert.ok(templatePrompt('en', '- Where: Japan').includes('What I have in mind'))
+}
 
 // Importing creates a full trip with stops on the right days.
 {

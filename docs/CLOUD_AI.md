@@ -30,7 +30,7 @@
 ## Secrets
 
 `wrangler secret put …`，值不要打印、不要提交：
-- `OPENAI_API_KEY`：**11-29 自检时 OpenAI 回 401，说原来存的密钥无效，要老大换一个能用的。**
+- `OPENAI_API_KEY`：老大自己放（11-29 换过一次新密钥，自检通过）。
 - `SESSION_SECRET`：沿用，换掉会让所有人重新登录。
 - `ADMIN_TOKEN`：后台密码。
 - `OWNER_EMAIL`：旧版「只有老大能用」留下的，新代码不用了，可以删。

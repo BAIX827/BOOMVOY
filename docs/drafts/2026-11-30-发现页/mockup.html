@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>发现页方向</title>
+<style>
+:root{--bg:#fff8ea;--ink:#3b2f2a;--muted:#8a7b70;--butter:#ffe58f;--mint:#c9eedb;--peach:#ffd4c2;--sky:#cfe6ff;--lav:#e5dcff;--o:2.5px solid var(--ink);--pink:#ff8fa3}
+*{box-sizing:border-box}
+body{margin:0;background:#efe6d6;font-family:"Nunito","PingFang SC","WenQuanYi Zen Hei",sans-serif;color:var(--ink);padding:28px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{width:390px}
+.tag{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:900;font-size:22px}
+.tag .l{display:inline-grid;place-items:center;width:34px;height:34px;border:var(--o);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--ink)}
+.tag .rec{font-size:13px;background:var(--butter);border:var(--o);border-radius:999px;padding:2px 10px}
+.fills{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 14px;min-height:36px;line-height:1.4}
+.phone{width:390px;height:844px;background:var(--bg);border:3px solid var(--ink);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 6px 0 var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:52px 20px 6px}
+.brand{font-weight:900;font-size:18px;letter-spacing:.02em}
+.cat{width:34px;height:34px;border-radius:50%;background:var(--butter);border:var(--o);display:grid;place-items:center;font-size:16px}
+.body{padding:8px 18px 0}
+h1{font-size:30px;font-weight:900;margin:6px 0 12px}
+.seg{display:inline-flex;border:var(--o);border-radius:16px;background:#fff;padding:3px;gap:2px;margin-bottom:12px}
+.seg b{font-size:13px;padding:6px 11px;border-radius:12px;font-weight:800;color:var(--muted)}
+.seg b.on{background:var(--butter);color:var(--ink);border:2px solid var(--ink)}
+.seg small{font-size:11px;opacity:.7;margin-left:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border:var(--o);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:6px;position:relative}
+.tile .pic{height:104px;border-radius:13px;display:grid;place-items:center;overflow:hidden}
+.tile .pic img{width:100%;height:100%;object-fit:contain}
+.tile .cap{font-weight:900;font-size:14px;padding:6px 4px 2px;display:flex;justify-content:space-between;align-items:center}
+.tile .cap span{font-size:11px;color:var(--muted);font-weight:800}
+.heart{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;color:var(--pink)}
+.check{position:absolute;top:10px;left:10px;width:24px;height:24px;border-radius:8px;background:var(--butter);border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:900}
+.check.off{background:#fff;color:transparent}
+.stamp{position:absolute;top:14px;right:8px;transform:rotate(-12deg);border:2.5px solid #d0652b;color:#d0652b;border-radius:10px;padding:2px 7px;font-size:11px;font-weight:900;background:rgba(255,255,255,.85);line-height:1.2;text-align:center}
+.dim .pic{filter:grayscale(1);opacity:.45}
+.dim .cap{color:var(--muted)}
+.nav{position:absolute;left:14px;right:14px;bottom:18px;background:#fff;border:var(--o);border-radius:22px;box-shadow:0 4px 0 var(--ink);display:flex;justify-content:space-around;padding:8px 6px}
+.nav b{font-size:12px;font-weight:800;padding:6px 14px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)}
+.nav b.on{background:var(--butter);color:var(--ink)}
+.nav i{font-style:normal;font-size:17px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 14px;font-weight:900;font-size:14px}
+.btn.ghost{background:#fff;color:var(--ink);border:var(--o)}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.float{position:absolute;left:18px;right:18px;bottom:96px;background:#fff;border:var(--o);border-radius:18px;box-shadow:0 4px 0 var(--ink);display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:900;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:var(--o);border-radius:16px;box-shadow:0 3px 0 var(--ink);text-align:center;padding:8px 4px}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted);font-weight:800}
+.prog{background:#fff;border:var(--o);border-radius:999px;height:16px;overflow:hidden;margin:2px 0 4px}
+.prog i{display:block;height:100%;width:5%;background:var(--mint);border-right:2px solid var(--ink)}
+.pl{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:12px}
+.mapbox{height:150px;border:var(--o);border-radius:18px;background:var(--sky);position:relative;margin-bottom:12px;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+.mapbox svg{position:absolute;inset:0}
+.sec{font-weight:900;font-size:15px;margin:2px 0 8px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:var(--o);border-radius:26px 26px 0 0;padding:14px 18px 34px;box-shadow:0 -6px 0 rgba(59,47,42,.08)}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#d8ccbd;margin:0 auto 12px}
+.sheet .hd{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.sheet .hd .pic{width:74px;height:58px;border:var(--o);border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.sheet .hd .pic img{width:100%;height:100%;object-fit:contain}
+.sheet .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sheet .acts b{border:var(--o);border-radius:14px;text-align:center;padding:9px 2px;font-size:13px;font-weight:900;background:#fff}
+.sheet .acts b.on{background:var(--peach)}
+.sheet .acts b.go{background:var(--ink);color:#fff}
+.shade{position:absolute;inset:0;background:rgba(59,47,42,.28)}
+.note{font-size:12.5px;font-weight:700;line-height:1.55;margin-top:14px;background:#fff;border:2px dashed #cdbfae;border-radius:14px;padding:10px 12px}
+.note b{font-weight:900}
+</style></head><body>
+<div class="row">
+
+<!-- A -->
+<div class="col">
+  <div class="tag"><span class="l">A</span>想去</div>
+  <p class="fills">还没定行程前的灵感收藏夹。勾几张 → 排成一趟旅行。</p>
+  <div class="phone">
+    <div class="top"><span class="brand">BOOMVOY</span><span class="cat">🐱</span></div>
+    <div class="body">
+      <h1>想去</h1>
+      <div class="bar"><span class="btn">＋ 收藏</span><span class="btn ghost">🔗 贴链接</span></div>
+      <div class="seg"><b class="on">全部<small>6</small></b><b>城市<small>4</small></b><b>景点<small>1</small></b><b>链接<small>1</small></b></div>
+      <div class="grid">
+        <div class="tile"><div class="check">✓</div><div class="pic" style="background:var(--mint)"><img src="img/kyoto.webp"></div><div class="cap">京都<span>3 个点</span></div><div class="heart">♥</div></div>
+        <div class="tile"><div class="check">✓</div><div class="pic" style="background:var(--sky)"><img src="img/fuji.webp"></div><div class="cap">富士山<span>景点</span></div><div class="heart">♥</div></div>
+        <div class="tile"><div class="check off">✓</div><div class="pic" style="background:var(--lav)"><img src="img/seoul.webp"></div><div class="cap">首尔<span>2 个点</span></div><div class="heart">♥</div></div>
+        <div class="tile"><div class="check off">✓</div><div class="pic" style="background:var(--peach)"><img src="img/rome.webp"></div><div class="cap">罗马<span>1 个点</span></div><div class="heart">♥</div></div>
+      </div>
+    </div>
+    <div class="float">已选 2 <span class="btn">排成旅行 →</span></div>
+    <div class="nav"><b><i>📍</i>我的旅行</b><b class="on"><i>♥</i>想去</b><b><i>👤</i>我</b></div>
+  </div>
+  <div class="note"><b>补的空缺：</b>现在「收藏」只在某趟旅行里，没建旅行前看到的店、景点、小红书链接无处放。<br><b>模板：</b>东京模板挪进「创建旅行」第一步。</div>
+</div>
+
+<!-- B -->
+<div class="col">
+  <div class="tag"><span class="l">B</span>足迹</div>
+  <p class="fills">跨旅行的回忆册：去过的城市盖章、地图连线、累计数字。</p>
+  <div class="phone">
+    <div class="top"><span class="brand">BOOMVOY</span><span class="cat">🐱</span></div>
+    <div class="body">
+      <h1>足迹</h1>
+      <div class="stats"><div class="stat"><b>3</b><span>趟旅行</span></div><div class="stat"><b>8</b><span>座城市</span></div><div class="stat"><b>42</b><span>个打卡</span></div></div>
+      <div class="mapbox"><svg viewBox="0 0 354 150"><path d="M30 110 Q90 30 170 70 T320 40" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-dasharray="6 6"/><g fill="#ff8fa3" stroke="#3b2f2a" stroke-width="2.5"><circle cx="30" cy="110" r="7"/><circle cx="118" cy="52" r="7"/><circle cx="170" cy="70" r="7"/><circle cx="250" cy="66" r="7"/><circle cx="320" cy="40" r="7"/></g><path d="M0 128 Q80 112 150 132 T354 120 V150 H0Z" fill="#c9eedb" stroke="#3b2f2a" stroke-width="2.5"/></svg></div>
+      <div class="sec">印章 8</div>
+      <div class="grid">
+        <div class="tile"><div class="pic" style="background:var(--peach)"><img src="img/tokyo.webp"></div><div class="cap">东京<span>2025.4</span></div><div class="stamp">去过<br>×2</div></div>
+        <div class="tile"><div class="pic" style="background:var(--mint)"><img src="img/kyoto.webp"></div><div class="cap">京都<span>2025.4</span></div><div class="stamp">去过</div></div>
+      </div>
+    </div>
+    <div class="nav"><b><i>📍</i>我的旅行</b><b class="on"><i>🐾</i>足迹</b><b><i>👤</i>我</b></div>
+  </div>
+  <div class="note"><b>补的空缺：</b>现在旅行结束就各自散在首页，没有「这些年去过哪」的总账。<b>「我」里那三个统计数挪过来</b>，不重复。<br><b>缺点：</b>新用户没旅行时这页是空的。</div>
+</div>
+
+<!-- C -->
+<div class="col">
+  <div class="tag"><span class="l">C</span>图册<span class="rec">推荐</span></div>
+  <p class="fills">保留现在 171 张插画，但每张有状态：去过盖章、想去点心。</p>
+  <div class="phone">
+    <div class="top"><span class="brand">BOOMVOY</span><span class="cat">🐱</span></div>
+    <div class="body">
+      <h1>图册</h1>
+      <div class="prog"><i></i></div>
+      <div class="pl"><span>去过 8 / 171</span><span>想去 5</span></div>
+      <div class="seg"><b class="on">去过<small>8</small></b><b>想去<small>5</small></b><b>全部<small>171</small></b></div>
+      <div class="grid">
+        <div class="tile"><div class="pic" style="background:var(--peach)"><img src="img/tokyo.webp"></div><div class="cap">东京<span>2025.4</span></div><div class="stamp">去过<br>×2</div></div>
+        <div class="tile"><div class="pic" style="background:var(--mint)"><img src="img/kyoto.webp"></div><div class="cap">京都<span>2025.4</span></div><div class="stamp">去过</div></div>
+        <div class="tile"><div class="pic" style="background:var(--sky)"><img src="img/paris.webp"></div><div class="cap">巴黎</div><div class="heart">♥</div></div>
+        <div class="tile dim"><div class="pic" style="background:var(--lav)"><img src="img/london.webp"></div><div class="cap">伦敦</div></div>
+      </div>
+    </div>
+    <div class="shade"></div>
+    <div class="sheet"><div class="grab"></div>
+      <div class="hd"><div class="pic" style="background:var(--sky)"><img src="img/paris.webp"></div><div><div style="font-weight:900;font-size:18px">巴黎</div><div style="font-size:12px;color:var(--muted);font-weight:800">城市与地区</div></div></div>
+      <div class="acts"><b class="on">♥ 想去</b><b>✓ 去过</b><b class="go">开新旅行</b></div>
+    </div>
+    <div class="nav" style="display:none"></div>
+  </div>
+  <div class="note"><b>为什么推荐：</b>插画全复用，改动最小；「去过」从已结束的旅行自动点亮，新用户也有 171 张可逛；想去和足迹一页搞定，不多开入口。<br><b>模板：</b>挪进「创建旅行」；「我」里统计数挪过来。</div>
+</div>
+
+</div>
+</body></html>

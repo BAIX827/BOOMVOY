@@ -64,4 +64,4 @@
 - `src/pages/Plan.tsx`、`src/pages/Weather.tsx`、`src/packing.ts`：占位天气不再当真天气显示，也不参与行李清单。
 - `src/i18n.ts`、`src/notebookI18n.ts`、`src/tripNavigation.ts`：默认主题、方案 A/B、英文复数、手机导航短名。
 
-验证：83 项测试和 `/BOOMVOY/` 构建通过。线上部署后在浏览器复查了中文城市天气。
+验证：83 项测试和 `/BOOMVOY/` 构建通过。部署后在线上复查：伦敦 12 月 2 日 8–13°C 有雨、东京 10–19°C、清迈 20–30°C，都是对的城市；中文界面「当前 Plan A」也统一成「当前方案 A」。

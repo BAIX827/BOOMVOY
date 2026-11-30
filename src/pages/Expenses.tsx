@@ -1,10 +1,11 @@
 import { TripButton, TripInput, TripSelect } from '../TripControls'
+import { useAutoRate } from '../exchangeRate'
 import { useState } from 'react'
 import { pendingMemberName } from '../travelMembers'
 import { Link, useParams } from 'react-router-dom'
 import { useApp, useTrip } from '../store'
 import { BUDGET_CATS } from '../catalog'
-import { money, toISODate } from '../lib'
+import { formatDay, money, toISODate } from '../lib'
 import { settle } from '../domain'
 import { Label, Modal } from '../ui'
 import { namedCat, useT } from '../i18n'
@@ -21,7 +22,7 @@ export default function Expenses() {
   const { id } = useParams()
   const trip = useTrip(id)
   const { addExpense, updateExpense, removeExpense, addGift, updateGift, removeGift, recordSettlement, undoSettlement } = useApp()
-  const { t } = useT()
+  const { t, locale } = useT()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Expense | undefined>()
   const [formSeq, setFormSeq] = useState(0)
@@ -70,7 +71,7 @@ export default function Expenses() {
             <div>
               <div className="font-medium">{e.title}</div>
               <div className="text-sm" style={{ color: 'var(--muted)' }}>
-                {namedCat(t, e.category)} · {e.date} · {t('aa.paidBy', { name: name(e.paidBy) })} ·
+                {namedCat(t, e.category)} · {formatDay(e.date, locale)} · {t('aa.paidBy', { name: name(e.paidBy) })} ·
                 {e.split === 'equal' ? ` ${t('aa.equal')}` : ` ${t('aa.custom')}`}
                 {e.excluded.length ? ` · ${t('aa.excluded')}` : ''}
               </div>
@@ -176,6 +177,7 @@ function AddExpense({
   const shareValuesValid = Object.values(customShares).every((share) => Number.isFinite(share) && share >= 0 && share <= MAX_AMOUNT)
   const customTotal = Object.values(customShares).reduce((sum, share) => sum + share, 0)
   const needsRate = currency !== homeCurrency
+  const autoRate = useAutoRate(needsRate, currency, homeCurrency, rate, setRate)
 
   function save() {
     if (!title.trim() || title.length > 20_000 || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT
@@ -218,6 +220,7 @@ function AddExpense({
           <div>
             <Label>{t('aa.rate', { from: currency, to: homeCurrency })}</Label>
             <TripInput className="field" type="number" min="0.000001" max={1_000_000} step="0.000001" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t('aa.ratePh')} />
+            {autoRate.status !== 'idle' && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{autoRate.status === 'loading' ? t('rate.loading') : autoRate.status === 'auto' ? t('rate.auto', { date: autoRate.date || '' }) : t('rate.failed')}</p>}
             {Number(rate) > 0 && Number(rate) <= 1_000_000 && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{currency} {amount.toLocaleString()} ≈ {money(amount * Number(rate), homeCurrency)}</p>}
           </div>
         )}

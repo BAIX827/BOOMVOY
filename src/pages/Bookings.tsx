@@ -1,11 +1,12 @@
 import { TripButton, TripInput, TripSelect, TripTextarea } from '../TripControls'
+import { useAutoRate } from '../exchangeRate'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp, useTrip } from '../store'
 import { BOOKING_STATUS, KINDS } from '../catalog'
 import type { BookingStatus, SavedKind } from '../types'
 import { Label, Modal, Tone } from '../ui'
-import { money, safeWebUrl, toISODate } from '../lib'
+import { formatDay, money, safeWebUrl, toISODate } from '../lib'
 import BookingSearch from '../BookingSearch'
 import { bookingStatusLabel, kindLabel, useT } from '../i18n'
 import type { Booking } from '../types'
@@ -33,7 +34,7 @@ export default function Bookings() {
   const { id } = useParams()
   const trip = useTrip(id)
   const { updateBooking, addBooking, removeBooking, addExpense } = useApp()
-  const { t } = useT()
+  const { t, locale } = useT()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Booking | undefined>()
   if (!trip) return null
@@ -78,8 +79,8 @@ export default function Bookings() {
                         <div className="font-medium">{b.name}</div>
                         {b.date && (b.date < trip.startDate || b.date > trip.endDate || b.checkout && b.checkout > trip.endDate) && <p className="mt-1 text-sm">{t('settings.bookingOutside')}</p>}
                         <div className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-                          {b.date || t('book.dateTbd')}
-                          {b.kind === 'hotel' && b.checkout ? ` → ${b.checkout}` : ''}
+                          {b.date ? formatDay(b.date, locale) : t('book.dateTbd')}
+                          {b.kind === 'hotel' && b.checkout ? ` → ${formatDay(b.checkout, locale)}` : ''}
                           {b.confirmation ? ` · ${b.confirmation}` : ''}
                           {b.cost ? ` · ${money(b.cost.amount, b.cost.currency)}` : ''}
                         </div>
@@ -191,6 +192,7 @@ function AddBooking({
   const amount = cost.trim() ? Number(cost) : undefined
   const amountValid = amount === undefined || validAmount(amount)
   const needsRate = amount !== undefined && amountValid && currency !== homeCurrency
+  const autoRate = useAutoRate(needsRate, currency, homeCurrency, rate, setRate)
 
   function save() {
     if (!name.trim() || !amountValid || name.length > MAX_TEXT_LENGTH || confirmation.length > MAX_TEXT_LENGTH
@@ -254,6 +256,7 @@ function AddBooking({
           <div>
             <Label>{t('aa.rate', { from: currency, to: homeCurrency })}</Label>
             <TripInput className="field" type="number" min="0.000001" max={MAX_EXCHANGE_RATE} step="0.000001" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t('aa.ratePh')} />
+            {autoRate.status !== 'idle' && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{autoRate.status === 'loading' ? t('rate.loading') : autoRate.status === 'auto' ? t('rate.auto', { date: autoRate.date || '' }) : t('rate.failed')}</p>}
             {Number(rate) > 0 && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{currency} {Number(cost).toLocaleString()} ≈ {money(Number(cost) * Number(rate), homeCurrency)}</p>}
           </div>
         )}

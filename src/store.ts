@@ -20,6 +20,7 @@ import type {
   WeatherSnap,
 } from './types'
 import { emptyBudget, japanTrip, oceanRoadTrip } from './data'
+import { localizeSample, SAMPLE_TRIP_IDS } from './sampleI18n'
 import { emptyPacking } from './packing'
 import { cityForDay, copyJSON, eachDate, uid } from './lib'
 import { hasTravelRecord, planFingerprint, prepareRecommendation, type RecommendationApplyResult, type RecommendationMode, type RecommendationUndo } from './recommendationApplication'
@@ -90,22 +91,23 @@ interface AppState {
   resetDemo: () => void
 }
 
-function seed(): Trip[] {
-  return [japanTrip(), oceanRoadTrip()]
+function seed(locale?: string): Trip[] {
+  return [localizeSample(japanTrip(), locale), localizeSample(oceanRoadTrip(), locale)]
 }
 
 function migratePersisted(state: unknown) {
   const stored = state as Partial<AppState>
   const safeProfile = stored.profile && typeof stored.profile === 'object' ? { ...stored.profile as unknown as Record<string, unknown> } : {}
   for (const key of ['llmKey', 'llmUrl', 'llmModel', 'decisionApiUrl']) delete safeProfile[key]
-  if (!Array.isArray(stored.trips)) return { ...stored, profile: safeProfile, trips: seed() }
+  const locale = typeof safeProfile.locale === 'string' ? safeProfile.locale : undefined
+  if (!Array.isArray(stored.trips)) return { ...stored, profile: safeProfile, trips: seed(locale) }
   return {
     ...stored,
     profile: safeProfile,
     trips: stored.trips
       .filter((trip) => trip.id !== 'template-bali')
       .map((trip) =>
-        trip.id === 'template-gor' && trip.template ? oceanRoadTrip() : trip.id === 'japan-2026'
+        trip.id === 'template-gor' && trip.template ? localizeSample(oceanRoadTrip(), locale) : trip.id === 'japan-2026'
           ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa') }
           : trip,
       ),
@@ -150,7 +152,13 @@ export const useApp = create<AppState>()(
         set({ footprints: { custom: f.custom.filter((place) => place.id !== id), wish: f.wish.filter((key) => key !== id), been: f.been.filter((key) => key !== id), coords } })
       },
       setPlaceCoords: (key, coords) => { const f = get().footprints; set({ footprints: { ...f, coords: { ...f.coords, [key]: coords } } }) },
-      setProfile: (p) => set({ profile: { ...get().profile, ...p } }),
+      setProfile: (p) => {
+        const before = get().profile.locale
+        const profile = { ...get().profile, ...p }
+        // Switching language also switches the built-in sample trips' text (only strings that are still the originals).
+        const trips = p.locale && p.locale !== before ? get().trips.map((trip) => (SAMPLE_TRIP_IDS.has(trip.id) ? localizeSample(trip, p.locale) : trip)) : get().trips
+        set({ profile, trips })
+      },
       createTrip: (draft) => {
         const id = uid()
         const members = completeMemberNames(draft.members, draft.travellers, (n) => translate(resolveLocale(get().profile.locale), 'members.placeholder', { n })).map((name, i) => ({
@@ -501,7 +509,7 @@ export const useApp = create<AppState>()(
             }),
           })),
         }),
-      resetDemo: () => set({ trips: seed() }),
+      resetDemo: () => set({ trips: seed(get().profile.locale) }),
     }),
     {
       name: 'boomvoy-v1',

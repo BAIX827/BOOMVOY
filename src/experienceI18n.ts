@@ -1,5 +1,6 @@
 export const experienceZh = {
   'wx.reference': '去年同期参考', 'wx.history': '历史实况', 'wx.forecastLabel': '天气预报',
+  'rate.loading': '正在查今天的汇率…', 'rate.auto': '已按 {date} 的汇率自动填好，可以改', 'rate.failed': '没查到汇率，请手动填',
   'wx.pending': '天气待更新', 'wx.precipitation': '降水 {mm} mm', 'wx.sourceUnknown': '天气来源待核实',
   'wx.forecastWithoutRain': '天气预报：{min}–{max}°C，降水 {mm} mm',
   'wx.archiveSummary': '历史实况：{min}–{max}°C，降水 {mm} mm',
@@ -24,6 +25,7 @@ export const experienceZh = {
 
 export const experienceEn: Record<keyof typeof experienceZh, string> = {
   'wx.reference': 'Last-year reference', 'wx.history': 'Historical observations', 'wx.forecastLabel': 'Forecast',
+  'rate.loading': 'Looking up today’s rate…', 'rate.auto': 'Filled with the {date} rate; you can change it', 'rate.failed': 'Couldn’t find a rate; enter it yourself',
   'wx.pending': 'Weather pending', 'wx.precipitation': 'Precipitation {mm} mm', 'wx.sourceUnknown': 'Weather source unverified',
   'wx.forecastWithoutRain': 'Forecast: {min}–{max}°C, precipitation {mm} mm',
   'wx.archiveSummary': 'Historical observations: {min}–{max}°C, precipitation {mm} mm',

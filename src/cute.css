@@ -170,7 +170,8 @@ label { font-weight: 800; }
 .trip-sidebar-nav a { font-weight: 800; border: 2px solid transparent; }
 .trip-sidebar-nav .btn-soft, .trip-sidebar-nav a.btn-soft { background: var(--butter); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); color: var(--ink); }
 .trip-switch { border: var(--outline); border-radius: 14px; background: #fff; padding: 6px 10px; font-weight: 900; }
-.trip-section-tabs { border-bottom: 0 !important; }
+.trip-section-tabs { border-bottom: 0 !important; scrollbar-width: none; }
+.trip-section-tabs::-webkit-scrollbar { display: none; }
 .trip-section-tabs .btn { min-height: 40px; padding: 6px 14px; }
 
 /* Shared building blocks for the redesigned pages */

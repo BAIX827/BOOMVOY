@@ -14,12 +14,14 @@ export default function Budget() {
   if (!trip) return null
   const tot = budgetTotals(trip)
   const cap = trip.totalBudget || tot.estimated
-  const percent = cap > 0 ? (tot.estimated / cap) * 100 : 0
+  // Progress shows money actually spent against the budget; estimates always add up to about 100%.
+  const percent = cap > 0 ? (tot.paid / cap) * 100 : 0
+  const bookedPercent = cap > 0 ? Math.round((tot.booked / cap) * 100) : 0
 
   return (
     <div className="space-y-5">
       <h1 className="display text-4xl">{t('budget.title')}</h1>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label={t('budget.est')} value={money(tot.estimated, trip.homeCurrency)} />
         <Stat label={t('budget.booked')} value={money(tot.booked, trip.homeCurrency)} />
         <Stat label={t('budget.paid')} value={money(tot.paid, trip.homeCurrency)} />
@@ -30,6 +32,7 @@ export default function Budget() {
           <span>{Math.round(percent)}%</span>
         </div>
         <Progress value={percent} />
+        <p className="mt-2 text-xs" style={{ color: 'var(--muted)' }}>{t('budget.bookedShare', { n: bookedPercent })}</p>
         <p className="mt-3 text-xs" style={{ color: 'var(--muted)' }}>{t('budget.actualHint')}</p>
         <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{t('budget.splitHint')}</p>
       </div>
@@ -78,18 +81,18 @@ function ReadOnlyAmount({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <span className="mb-1 block text-[11px] uppercase tracking-wider" style={{ color: 'var(--muted)' }}>{label}</span>
-      <div className="field flex min-h-[44px] items-center" style={{ background: 'var(--bg-2)' }}>{value}</div>
+      <div className="flex min-h-[44px] items-center font-medium">{value}</div>
     </div>
   )
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="paper p-4">
-      <div className="text-sm" style={{ color: 'var(--muted)' }}>
+    <div className="paper min-w-0 p-3 sm:p-4">
+      <div className="text-xs sm:text-sm" style={{ color: 'var(--muted)' }}>
         {label}
       </div>
-      <div className="display mt-1 text-3xl">{value}</div>
+      <div className="display mt-1 truncate text-lg sm:text-3xl">{value}</div>
     </div>
   )
 }

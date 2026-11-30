@@ -86,7 +86,7 @@ export default function TripMap({ stops, lines = [], empty, selectedId, onSelect
   if (!stops.length) return <div className="grid h-[420px] place-items-center p-5 text-center text-sm" style={{ color: 'var(--muted)' }}>{empty}</div>
   const center = stops[0].coords
   return <div className="relative"><button className="map-fit-control" onClick={() => setReset((n) => n + 1)}>{t('route.fit')}</button><MapContainer center={[center.lat, center.lng]} zoom={12} className="trip-leaflet" scrollWheelZoom>
-    <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" opacity={0.55} />
+    <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" opacity={0.85} />
     <Fit points={stops.map((stop) => stop.coords)} reset={reset} />
     <Focus stop={stops.find((stop) => stop.id === selectedId)} />
     {lines.map((line) => { const focused = line.fromId === selectedId || line.toId === selectedId

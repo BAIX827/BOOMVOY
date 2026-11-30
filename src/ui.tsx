@@ -28,7 +28,9 @@ export function Modal({
     const oldOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const timer = window.setTimeout(() => {
-      dialogRef.current?.querySelector<HTMLElement>('input, select, textarea, button, a[href]')?.focus()
+      // Land on the first field so typing works at once; dialogs without fields start on their first control.
+      const dialog = dialogRef.current
+      ;(dialog?.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea') || dialog?.querySelector<HTMLElement>('button, a[href]'))?.focus()
     }, 0)
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {

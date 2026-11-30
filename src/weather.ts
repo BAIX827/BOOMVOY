@@ -4,23 +4,51 @@ import { toISODate } from './lib'
 import { useApp } from './store'
 import { resolveLocale, t, type Locale } from './i18n'
 import { RequestCache } from './requestCache'
+import { ILLUSTRATION_DESTINATIONS } from './illustrationDestinations'
+import { normalizeDestination } from './illustrationCatalog'
 
 type CityLocation = { lat: number; lng: number }
 const cityCache = new RequestCache<CityLocation>({ ttlMs: 30 * 24 * 60 * 60 * 1000, maxEntries: 160 })
 const forecastCache = new RequestCache<Record<string, WeatherSnap>>({ ttlMs: 30 * 60 * 1000, maxEntries: 240 })
 const archiveCache = new RequestCache<Record<string, WeatherSnap>>({ ttlMs: 24 * 60 * 60 * 1000, maxEntries: 240 })
 
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/
+
+/** Atlas cities carry a Chinese and an English name; map 东京 → Tokyo so the weather lookup gets the real city. */
+function atlasEnglishName(input: string) {
+  const name = normalizeDestination(input)
+  const hit = ILLUSTRATION_DESTINATIONS.find((entry) => entry.kind === 'cities' && [entry.city, entry.name.en, ...entry.name.zh.split(/[／/]/)].some((alias) => normalizeDestination(alias) === name))
+  return hit?.city
+}
+
+/** Open-Meteo's geocoder matches Chinese names to the wrong places (东京 → a village in Jiangsu, 伦敦 → London, Ontario), so non-Latin names go through Nominatim. */
+async function nominatimCity(input: string) {
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(input)}`, { headers: { Accept: 'application/json' } })
+  if (!res.ok) return null
+  const hit = (await res.json())?.[0]
+  const lat = Number(hit?.lat)
+  const lng = Number(hit?.lon)
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null
+}
+
 export async function geocodeCity(city: string, locale: Locale = 'zh') {
-  const input = city.trim()
-  if (!input) throw new Error(t(locale, 'wx.cityFail'))
-  const lang = locale === 'zh' ? 'zh' : 'en'
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(input)}&count=1&language=${lang}`
+  const raw = city.trim()
+  if (!raw) throw new Error(t(locale, 'wx.cityFail'))
+  const input = atlasEnglishName(raw) || raw
+  if (CJK.test(input)) {
+    return cityCache.getOrCreate(`nominatim|${input}`, async () => {
+      const hit = await nominatimCity(input)
+      if (!hit) throw new Error(t(locale, 'wx.noCity', { city: raw }))
+      return hit
+    })
+  }
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(input)}&count=1&language=en`
   return cityCache.getOrCreate(url, async () => {
     const res = await fetch(url)
     if (!res.ok) throw new Error(t(locale, 'wx.cityFail'))
     const data = await res.json()
     const hit = data.results?.[0]
-    if (!hit || !Number.isFinite(hit.latitude) || !Number.isFinite(hit.longitude)) throw new Error(t(locale, 'wx.noCity', { city: input }))
+    if (!hit || !Number.isFinite(hit.latitude) || !Number.isFinite(hit.longitude)) throw new Error(t(locale, 'wx.noCity', { city: raw }))
     return { lat: hit.latitude as number, lng: hit.longitude as number }
   })
 }

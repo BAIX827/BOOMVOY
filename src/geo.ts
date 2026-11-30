@@ -51,8 +51,10 @@ export async function geocodePlace(query: string): Promise<GeoHit | null> {
   if (!key) return null
   try {
     return await geoCache.getOrCreate(key, async () => {
-      const photon = await fromPhoton(query)
-      const hit = photon || (await fromNominatim(query))
+      // Photon matches Chinese/Japanese names poorly (清迈 lands in Zhuhai), so those try Nominatim first.
+      const hit = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(query)
+        ? (await fromNominatim(query)) || (await fromPhoton(query))
+        : (await fromPhoton(query)) || (await fromNominatim(query))
       if (!hit) throw new Error('place not found')
       return hit
     })
@@ -204,10 +206,15 @@ type OsrmRoute = Pick<HopRoute, 'minutes' | 'km' | 'geometry'>
 
 const routeCache = new RequestCache<OsrmRoute>({ ttlMs: 30 * 60 * 1000, maxEntries: 500 })
 
-function osrmProfile(mode: TransportMode): 'driving' | 'walking' | 'cycling' {
-  if (mode === 'walking') return 'walking'
-  if (mode === 'cycling') return 'cycling'
+// The public OSRM server only routes cars: its /walking/ and /cycling/ URLs return driving times,
+// so we always ask for the road route and time walking and cycling from its distance.
+function osrmProfile(_mode: TransportMode): 'driving' {
   return 'driving'
+}
+
+function hopMinutes(route: OsrmRoute, mode: TransportMode) {
+  if (mode === 'walking' || mode === 'cycling') return Math.max(1, Math.round((route.km / (mode === 'walking' ? 4.5 : 15)) * 60))
+  return mode === 'public' ? Math.max(1, Math.round(route.minutes * 1.35)) : route.minutes
 }
 
 export async function routeHop(a: Coords, b: Coords, mode: TransportMode = 'public'): Promise<HopRoute> {
@@ -227,7 +234,7 @@ export async function routeHop(a: Coords, b: Coords, mode: TransportMode = 'publ
         geometry: (r.geometry.coordinates as [number, number][]).map(([lng, lat]) => [lat, lng]),
       }
     })
-    return { ...route, mode, minutes: mode === 'public' ? Math.max(1, Math.round(route.minutes * 1.35)) : route.minutes, source: 'osrm' }
+    return { ...route, mode, minutes: hopMinutes(route, mode), source: 'osrm' }
   } catch {
     /* fall through to estimate */
   }

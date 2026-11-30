@@ -131,7 +131,7 @@ const zh = {
   'profile.name': '名字',
   'profile.origin': '出发城市',
   'profile.currency': '本币',
-  'profile.theme': '默认 Theme',
+  'profile.theme': '默认主题',
   'profile.followTrip': '跟随旅行',
   'profile.api': 'BOOMVOY 后端',
   'profile.apiEnv': '当前使用默认 / 环境后端地址；密钥只放服务器。',
@@ -226,7 +226,7 @@ const zh = {
   'guide.tip.bookings': '按钮会打开外部预订网站；订好后回这里登记，方便跟进订单和付款。',
   'guide.tip.budget': '对照每类费用的预估、已订和已付金额，看看哪里需要调整。',
   'guide.tip.expenses': '记下金额、付款人和参与分摊的人，这里会算出建议转账。',
-  'guide.tip.weather': '先看天气来源：近期可查预报，远期可能是季节参考。再决定是否准备雨天 Plan B。',
+  'guide.tip.weather': '先看天气来源：近期可查预报，远期可能是季节参考。再决定是否准备雨天 方案 B。',
   'guide.tip.group': '在这台设备上管理成员和记录投票；目前还不支持多人实时同步。',
   'guide.tip.notes': '想改旅行名、备注或主题，都在这里。出发前也可以再核对交通方式。',
   'guide.tip.share': '这里预览旅行海报。当前数据保存在本机，复制链接还不能让其他设备读取整趟旅行。',
@@ -268,7 +268,7 @@ const zh = {
   'chat.map': '「路线」可以看整趟旅行，也能按天筛选。先检查地点顺序与预估距离，需要导航时再打开 Google Maps。',
   'chat.create': '点「创建旅行」，依次填写目的地、日期、成员与预算，再选交通和主题。完成后，就可以从第一天开始安排行程。',
   'chat.booking': '在「预订」打开机票、酒店或门票网站，在外站下单。订好后回来点「登记一项」，填订单信息和付款状态；登记本身不会替你下单。',
-  'chat.weather': '「天气」会注明数据来源：近期是可用预报，远期可能参考往年同期天气。出发前再刷新核对；有降雨风险时，可准备或切换 Plan B。',
+  'chat.weather': '「天气」会注明数据来源：近期是可用预报，远期可能参考往年同期天气。出发前再刷新核对；有降雨风险时，可准备或切换 方案 B。',
   'chat.budget': '「预算」对照各类费用的预估、已订和已付金额。「AA」里记录谁付了多少、谁参与分摊，就能得到建议转账。',
   'chat.lang': '打开「我」，在「界面语言」里选择中文或 English，切换后旅行内容会保留。',
   'chat.tour': '点「带我走一遍」，我会介绍当前能用的几个主要入口。随时可以跳过，之后也能重新开始。',
@@ -287,7 +287,7 @@ const zh = {
 
   'overview.weatherAlt': '天气备选',
   'overview.rain': '{city} · {icon} 降雨 {n}%',
-  'overview.switchB': '要不要切换到 Plan B？',
+  'overview.switchB': '要不要切换到 方案 B？',
   'overview.travellers': '{n} 人',
   'overview.perPerson': '{money} / person',
   'overview.booking': '预订进度',
@@ -307,7 +307,7 @@ const zh = {
   'plan.rainChip': '雨 {n}%',
   'plan.outdoor': '户外 {n}%',
   'plan.about': '直线约 {km} km / 粗估 {min} 分钟（道路路线见地图）',
-  'plan.switchB': '切换到雨天 Plan B',
+  'plan.switchB': '切换到雨天 方案 B',
   'plan.weatherSwap': '天气替换建议',
   'plan.weatherSwapHint': '上午雨更大：把室内项目提前，户外挪到后面。',
   'plan.apply': '应用调整',
@@ -371,7 +371,7 @@ const zh = {
 
   "suggest.loading": "正在为 {city} 生成推荐…",
   "suggest.locating": "正在定位已选地点…",
-  "suggest.preferencesHint": "选择节奏与可用时间，生成后可逐站勾选。Plan A / B 分别推荐。",
+  "suggest.preferencesHint": "选择节奏与可用时间，生成后可逐站勾选。方案 A / B 分别推荐。",
   "suggest.pace": "游玩节奏",
   "suggest.pace.relaxed": "轻松 · 最多 3 站",
   "suggest.pace.balanced": "适中 · 最多 5 站",
@@ -687,7 +687,7 @@ const zh = {
   'wx.cityFail': '城市定位失败',
   'wx.noCity': '找不到 {city}',
   'wx.warnTitle': '户外活动偏多，下雨风险高',
-  'wx.warnText': '{city} 降雨概率 {rain}%{window}。建议切换雨天 Plan B，或把室内项目提前。',
+  'wx.warnText': '{city} 降雨概率 {rain}%{window}。建议切换雨天 方案 B，或把室内项目提前。',
   'wx.warnWindow': '，预计 {window}',
   'wx.infoTitle': '可能有阵雨',
   'wx.infoText': '带伞即可。如果雷阵雨变强，可以把公园类项目往后挪。',
@@ -1614,7 +1614,7 @@ export function t(locale: Locale, key: string, vars?: Vars) {
   const raw = table[key as Msg] ?? zh[key as Msg] ?? key
   const text = fill(raw, vars)
   // English singular for counts of exactly 1 ("1 day", not "1 days").
-  return locale === 'en' ? text.replace(/(^|[^\d.,])1 (journal|day|night|place|stop|item|city|expense|booking|note|stay)s\b/g, '$11 $2').replace(/(^|[^\d.,])1 cities\b/g, '$11 city') : text
+  return locale === 'en' ? text.replace(/(^|[^\d.,])1 (journal|day|night|place|stop|item|city|expense|booking|note|stay|vote|trip|transfer|traveller|check-in|gift)s\b/g, '$11 $2').replace(/(^|[^\d.,])1 cities\b/g, '$11 city') : text
 }
 
 export function useT() {

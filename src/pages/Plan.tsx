@@ -139,7 +139,7 @@ export default function Plan() {
           <p className="k-sub">{t('k.day.meta', { date: formatDayLong(day.date, locale), stops: places.length })}{dist.km > 0 ? t('k.day.km', { km: dist.km.toFixed(1) }) : ''}</p>
           {day.stay && <p className="k-sub"><BedDouble size={13} aria-hidden="true" /> {day.stay}</p>}
         </div>
-        <Link className="chip k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{WEATHER[day.weather.condition].icon} {day.weather.tMin}–{day.weather.tMax}°</Link>
+        <Link className="chip k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{day.weather.source === 'placeholder' ? `🌡️ ${t('wx.pending')}` : `${WEATHER[day.weather.condition].icon} ${day.weather.tMin}–${day.weather.tMax}°`}</Link>
       </header>
 
       <div className="k-day-bar">
@@ -147,7 +147,7 @@ export default function Plan() {
         <div ref={dayIndex} className="k-days" role="group" aria-label={t('plan.title')}>
           {trip.days.map((d, i) => (
             <TripButton data-browse key={d.id} className="k-day-chip" aria-pressed={d.id === day.id} aria-label={`${t('ui.day', { n: i + 1 })} · ${d.city}`} onClick={() => { selectDay(d.id); setRecommendOpen(false) }}>
-              <small>{WEATHER[d.weather.condition].icon}</small>{i + 1}
+              <small>{d.weather.source === 'placeholder' ? '·' : WEATHER[d.weather.condition].icon}</small>{i + 1}
             </TripButton>
           ))}
         </div>

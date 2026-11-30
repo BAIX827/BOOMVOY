@@ -43,14 +43,16 @@ export function tripDays(trip: Trip) {
 }
 
 export function weatherRange(trip: Trip) {
-  if (!trip.days.length) return { tMin: 16, tMax: 24, rain: false, snow: false }
+  // Days whose weather has not loaded yet carry a 16–24° placeholder; it must not decide the packing list.
+  const known = trip.days.filter((d) => d.weather.source !== 'placeholder')
+  if (!known.length) return { tMin: 16, tMax: 24, rain: false, snow: false }
   return {
-    tMin: Math.min(...trip.days.map((d) => d.weather.tMin)),
-    tMax: Math.max(...trip.days.map((d) => d.weather.tMax)),
-    rain: trip.days.some(
+    tMin: Math.min(...known.map((d) => d.weather.tMin)),
+    tMax: Math.max(...known.map((d) => d.weather.tMax)),
+    rain: known.some(
       (d) => d.weather.rainProb >= 45 || d.weather.condition === 'rain' || d.weather.condition === 'storm',
     ),
-    snow: trip.days.some((d) => d.weather.condition === 'snow'),
+    snow: known.some((d) => d.weather.condition === 'snow'),
   }
 }
 

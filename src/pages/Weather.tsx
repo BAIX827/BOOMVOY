@@ -68,7 +68,7 @@ export default function Weather() {
                   {t('ui.day', { n: i + 1 })} · {formatDayLong(d.date, locale)}
                 </div>
                 <h2 className="display text-3xl">
-                  {d.city} {WEATHER[d.weather.condition].icon}
+                  {d.city} {d.weather.source === 'placeholder' ? '' : WEATHER[d.weather.condition].icon}
                 </h2>
               </div>
               <div className="text-right">
@@ -123,7 +123,7 @@ export default function Weather() {
             {d.planB.length > 0 && (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <PlanCol title={t('ui.planA')} items={d.planA.map((p) => p.name)} />
-                <PlanCol title="🌧️ Plan B" items={d.planB.map((p) => p.name)} />
+                <PlanCol title={t('ui.planB')} items={d.planB.map((p) => p.name)} />
               </div>
             )}
           </article>

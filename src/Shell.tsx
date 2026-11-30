@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Compass, MapPinned, UserRound } from 'lucide-react'
+import { Footprints, MapPinned, UserRound } from 'lucide-react'
 import { cls } from './lib'
 import { useT } from './i18n'
 import { useApp } from './store'
@@ -13,7 +13,7 @@ export default function Shell() {
   const theme = themePref === 'auto' ? 'cream' : themePref
   const links = [
     { to: '/', label: t('nav.trips'), icon: MapPinned, end: true },
-    { to: '/explore', label: t('nav.explore'), icon: Compass },
+    { to: '/explore', label: t('nav.explore'), icon: Footprints },
     { to: '/profile', label: t('nav.me'), icon: UserRound },
   ]
 

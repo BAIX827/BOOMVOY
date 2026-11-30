@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cls } from './lib'
 import { useT } from './i18n'
 import { useApp } from './store'
@@ -57,7 +58,8 @@ export function Modal({
     }
   }, [open])
   if (!open) return null
-  return (
+  // Portal out of page stacking contexts so the phone tab bar never covers the dialog's actions.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center">
       <button className="absolute inset-0 bg-[color-mix(in_srgb,var(--ink)_35%,transparent)]" onClick={onClose} aria-label={t('ui.close')} />
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cls('paper relative z-10 max-h-[90vh] w-full overflow-auto p-5', wide ? 'max-w-2xl' : 'max-w-md')}>
@@ -69,7 +71,8 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

@@ -1,87 +1,177 @@
-import { useState } from 'react'
-import { ArrowUpRight, Search } from 'lucide-react'
-import { Modal } from '../ui'
-import { toISODate } from '../lib'
-import type { Trip } from '../types'
-import { validTripDate, shiftDate } from '../tripSchedule'
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Check, Heart, Plus, Search, Trash2 } from 'lucide-react'
+import { Modal } from '../ui'
 import { useApp } from '../store'
-import DestinationArt from '../DestinationArt'
-import { ILLUSTRATION_DESTINATIONS } from '../illustrationDestinations'
-import { formatRange } from '../lib'
-import { THEMES } from '../catalog'
-import { themeLabel, useT } from '../i18n'
+import { useT } from '../i18n'
+import { toISODate } from '../lib'
+import { geocodePlace } from '../geo'
+import DestinationArt, { IllustrationImg } from '../DestinationArt'
 import { normalizeDestination } from '../illustrationCatalog'
+import { ATLAS, atlasEntries, atlasMatch, checkinCount, startedTrips, tripVisits, type AtlasEntry } from '../footprints'
+import type { FootprintPin } from '../FootprintMap'
 
-const landscapes = ['city', 'mountain', 'coast', 'countryside'] as const
-const cities = ILLUSTRATION_DESTINATIONS.filter((entry) => entry.kind === 'cities')
-const landmarks = ILLUSTRATION_DESTINATIONS.filter((entry) => entry.kind === 'landmarks')
-const counts = { cities: cities.length, landmarks: landmarks.length, generic: landscapes.length }
+const FootprintMap = lazy(() => import('../FootprintMap'))
+type Section = 'been' | 'wish' | 'cities' | 'landmarks'
+
+function Art({ entry }: { entry: AtlasEntry }) {
+  return entry.art ? <IllustrationImg artKey={entry.art} sizes="(max-width: 767px) 45vw, 260px" /> : <DestinationArt city={entry.query} landscape="city" />
+}
+
+function monthLabel(date: string) {
+  const [year, month] = date.split('-')
+  return `${year}.${Number(month)}`
+}
 
 export default function Explore() {
-  const templates = useApp((s) => s.trips).filter((tr) => tr.template)
-  const cloneTrip = useApp((s) => s.cloneTrip)
+  const trips = useApp((s) => s.trips)
+  const footprints = useApp((s) => s.footprints)
+  const toggleWish = useApp((s) => s.toggleWish)
+  const toggleBeen = useApp((s) => s.toggleBeen)
+  const addCustomPlace = useApp((s) => s.addCustomPlace)
+  const removeCustomPlace = useApp((s) => s.removeCustomPlace)
+  const setPlaceCoords = useApp((s) => s.setPlaceCoords)
   const nav = useNavigate()
   const { t, locale } = useT()
-  const [copying, setCopying] = useState<Trip | null>(null)
-  const [start, setStart] = useState(toISODate(new Date()))
-  const [section, setSection] = useState<keyof typeof counts>('cities')
+  const today = toISODate(new Date())
+
+  const { visits, extra } = useMemo(() => tripVisits(trips, today), [trips, today])
+  const entries = useMemo(() => atlasEntries(footprints, extra), [footprints, extra])
+  const byKey = useMemo(() => new Map(entries.map((entry) => [entry.key, entry])), [entries])
+  const been = useMemo(() => new Set([...visits.keys(), ...footprints.been].filter((key) => byKey.has(key))), [visits, footprints.been, byKey])
+  const wish = useMemo(() => new Set(footprints.wish.filter((key) => byKey.has(key) && !been.has(key))), [footprints.wish, byKey, been])
+
+  const [section, setSection] = useState<Section>(() => been.size ? 'been' : 'cities')
   const [query, setQuery] = useState('')
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [newName, setNewName] = useState('')
+
+  const coordsFor = (key: string) => visits.get(key)?.coords || footprints.coords[key]
+  const beenOrder = useMemo(() => [...been].sort((a, b) => (visits.get(a)?.first || '9999').localeCompare(visits.get(b)?.first || '9999')), [been, visits])
+
+  // Look up map positions for marked places that no trip stop located, one at a time to stay polite to the free geocoders.
+  const missing = [...beenOrder, ...wish].filter((key) => !coordsFor(key)).slice(0, 12).join('|')
+  useEffect(() => {
+    if (!missing || !navigator.onLine) return
+    let cancelled = false
+    void (async () => {
+      for (const key of missing.split('|')) {
+        const entry = byKey.get(key)
+        if (cancelled || !entry) return
+        const hit = await geocodePlace(entry.query)
+        if (cancelled) return
+        if (hit) setPlaceCoords(key, { lat: hit.lat, lng: hit.lng })
+        await new Promise((resolve) => setTimeout(resolve, 1100))
+      }
+    })()
+    return () => { cancelled = true }
+  }, [missing]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pins: FootprintPin[] = [...beenOrder, ...wish].flatMap((key) => {
+    const coords = coordsFor(key)
+    const entry = byKey.get(key)
+    return coords && entry ? [{ key, name: entry.name[locale], coords, mark: been.has(key) ? 'been' as const : 'wish' as const }] : []
+  })
+  const route = beenOrder.filter((key) => visits.has(key) && byKey.get(key)?.kind !== 'landmarks').flatMap((key) => { const coords = coordsFor(key); return coords ? [coords] : [] })
+
+  const atlasBeen = ATLAS.filter((entry) => been.has(entry.key)).length
+  const cityCount = [...been].filter((key) => byKey.get(key)?.kind !== 'landmarks').length
   const search = normalizeDestination(query)
-  const entries = (section === 'cities' ? cities : landmarks).filter((entry) => [entry.city, entry.name.zh, entry.name.en].some((value) => normalizeDestination(value).includes(search)))
-  const scenery = landscapes.filter((id) => normalizeDestination(t(`atlas.${id}`)).includes(search) || id.includes(search))
-  const resultCount = section === 'generic' ? scenery.length : entries.length
+  const pool = section === 'been' ? [...beenOrder].reverse().map((key) => byKey.get(key)!)
+    : section === 'wish' ? [...wish].map((key) => byKey.get(key)!)
+    : entries.filter((entry) => section === 'cities' ? entry.kind !== 'landmarks' : entry.kind === 'landmarks')
+  const shown = pool.filter((entry) => !search || [entry.query, entry.name.zh, entry.name.en].some((value) => normalizeDestination(value).includes(search)))
+  const counts: Record<Section, number> = {
+    been: been.size,
+    wish: wish.size,
+    cities: entries.filter((entry) => entry.kind !== 'landmarks').length,
+    landmarks: ATLAS.filter((entry) => entry.kind === 'landmarks').length,
+  }
+
+  const open = openKey ? byKey.get(openKey) : undefined
+  const openVisit = openKey ? visits.get(openKey) : undefined
+  const custom = open && footprints.custom.some((place) => place.id === open.key)
+
+  function add(mark: 'wish' | 'been', event?: FormEvent) {
+    event?.preventDefault()
+    const name = newName.trim()
+    if (!name) return
+    const match = atlasMatch(name)
+    if (match) {
+      if (!footprints[mark].includes(match.key)) (mark === 'wish' ? toggleWish : toggleBeen)(match.key)
+    } else addCustomPlace(name, mark)
+    setAdding(false)
+    setNewName('')
+    setQuery('')
+    setSection(mark)
+  }
 
   return (
-    <div className="atlas-page">
-      <header className="library-heading"><h1 className="display shelf-title">{t('shelf.atlas')}</h1>
-        <label className="journal-search"><Search size={17} /><span className="sr-only">{t('atlas.search')}</span><input type="search" placeholder={t('atlas.search')} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <div className="atlas-page fp-page">
+      <header className="library-heading">
+        <h1 className="display shelf-title">{t('fp.title')}</h1>
+        <button type="button" className="btn btn-accent" onClick={() => setAdding(true)}><Plus size={17} aria-hidden="true" />{t('fp.add')}</button>
       </header>
-      <section className="destination-library mb-10" aria-label={t('shelf.atlas')}>
-        <div className="atlas-toolbar"><div className="journal-filters" role="group" aria-label={t('shelf.atlas')}>
-          {(['cities', 'landmarks', 'generic'] as const).map((key) => <button key={key} type="button" aria-pressed={key === section} onClick={() => { setSection(key); setQuery('') }}>{t(`atlas.${key}`)} <small>{counts[key]}</small></button>)}
-        </div>{templates.length > 0 && <a className="notebook-link" href="#trip-templates">{t('atlas.templates')} ↓</a>}</div>
-        <div className="atlas-grid">
-          {section === 'generic' ? scenery.map((id) => <figure key={id} className="atlas-tile"><DestinationArt landscape={id} /><figcaption>{t(`atlas.${id}`)}</figcaption></figure>) :
-            entries.map((entry) => <button key={entry.id} type="button" className="atlas-tile" onClick={() => nav(`/new?destination=${encodeURIComponent(entry.city)}`)}><DestinationArt city={entry.city} /><span className="atlas-caption">{entry.name[locale]}<ArrowUpRight size={15} /></span></button>)}
+
+      <div className="fp-top">
+        <div className="k-me-stats fp-stats">
+          <div className="k-card bg-peach"><b>{startedTrips(trips, today).length}</b><small>{t('k.me.trips')}</small></div>
+          <div className="k-card bg-butter"><b>{cityCount}</b><small>{t('fp.cities')}</small></div>
+          <div className="k-card bg-mint"><b>{checkinCount(trips)}</b><small>{t('k.me.checkins')}</small></div>
         </div>
-        {resultCount === 0 && <p className="notebook-empty" role="status">{t('atlas.noResults')}</p>}
-      </section>
-      {templates.length > 0 && <h2 className="display mb-5 scroll-mt-24 text-2xl" id="trip-templates">{t('atlas.templates')}</h2>}
-      <div className="grid gap-8 lg:grid-cols-2" data-guide="template-list">
-        {templates.map((tr) => (
-          <article key={tr.id} className="scrap">
-            <div className="paper p-5"><DestinationArt city={tr.destinations[0]} theme={tr.theme} sizes="(max-width: 1023px) calc(100vw - 72px), 560px" /><h2 className="display mt-3 text-2xl">{tr.name}</h2></div>
-            <div className="px-2 pt-4">
-              <div className="text-sm" style={{ color: 'var(--muted)' }}>
-                {formatRange(tr.startDate, tr.endDate, locale)} · {tr.origin} → {tr.destinations.join(' → ')}
-              </div>
-              <p className="mt-3 text-sm leading-6">{tr.notes}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <span className="chip">
-                  {themeLabel(t, tr.theme)} {THEMES[tr.theme].name}
-                </span>
-                <span className="chip">{t('explore.days', { n: tr.days.length })}</span>
-                <span className="chip">{t('explore.copyable')}</span>
-              </div>
-              <div className="mt-5 flex gap-2">
-                <button
-                  className="btn"
-                  onClick={() => {
-                    setCopying(tr)
-                  }}
-                >
-                  {t('explore.copy')}
-                </button>
-                <button className="btn btn-ghost" onClick={() => nav(`/share/${tr.id}`)}>
-                  {t('explore.peek')}
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
+        <div className="fp-map k-card"><Suspense fallback={null}><FootprintMap pins={pins} route={route} onSelect={setOpenKey} /></Suspense></div>
       </div>
-      {copying && <Modal open title={t('explore.copyTitle')} onClose={() => setCopying(null)}><div className="space-y-4"><label className="block">{t('explore.start')}<input className="field mt-2" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>{validTripDate(start) && <p>{start} → {shiftDate(start, copying.days.length - 1)} · {copying.days.length} {t('settings.days')}</p>}<button className="btn" disabled={!validTripDate(start)} onClick={() => { const id = cloneTrip(copying.id, true, start); nav(`/trip/${id}`) }}>{t('explore.copy')}</button></div></Modal>}
+
+      <div className="fp-progress" role="img" aria-label={t('fp.progress', { n: atlasBeen, total: ATLAS.length })}>
+        <div className="fp-bar"><i style={{ width: `${Math.min(100, Math.max(atlasBeen ? 2 : 0, atlasBeen / ATLAS.length * 100))}%` }} /></div>
+        <span>{t('fp.progress', { n: atlasBeen, total: ATLAS.length })}</span>
+      </div>
+
+      <section className="destination-library mb-10" aria-label={t('fp.title')}>
+        <div className="atlas-toolbar">
+          <div className="journal-filters" role="group" aria-label={t('fp.title')}>
+            {(['been', 'wish', 'cities', 'landmarks'] as const).map((key) => <button key={key} type="button" aria-pressed={key === section} onClick={() => setSection(key)}>{t(key === 'cities' ? 'fp.cities.tab' : `fp.${key}`)} <small>{counts[key]}</small></button>)}
+          </div>
+          <label className="journal-search"><Search size={17} /><span className="sr-only">{t('atlas.search')}</span><input type="search" placeholder={t('atlas.search')} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+        </div>
+        <div className="atlas-grid">
+          {shown.map((entry) => {
+            const visit = visits.get(entry.key)
+            const isBeen = been.has(entry.key)
+            return <button key={entry.key} type="button" className="atlas-tile fp-tile" onClick={() => setOpenKey(entry.key)} aria-label={`${entry.name[locale]}${isBeen ? ` · ${t('fp.been')}` : wish.has(entry.key) ? ` · ${t('fp.wish')}` : ''}`}>
+              <Art entry={entry} />
+              {isBeen && <span className="fp-stamp" aria-hidden="true">{t('fp.been')}{visit && visit.trips.length > 1 ? <b>×{visit.trips.length}</b> : null}</span>}
+              {wish.has(entry.key) && <span className="fp-heart" aria-hidden="true"><Heart size={14} fill="currentColor" /></span>}
+              <span className="atlas-caption">{entry.name[locale]}{visit && <small>{monthLabel(visit.first)}</small>}</span>
+            </button>
+          })}
+        </div>
+        {shown.length === 0 && <p className="notebook-empty" role="status">{search ? t('atlas.noResults') : t(section === 'wish' ? 'fp.emptyWish' : 'fp.emptyBeen')}</p>}
+      </section>
+
+      {open && <Modal open title={open.name[locale]} onClose={() => setOpenKey(null)}>
+        <div className="fp-sheet">
+          <div className="fp-sheet-art"><Art entry={open} /></div>
+          {openVisit && <p className="k-sub">{openVisit.tripNames.join(' · ')} · {monthLabel(openVisit.first)}</p>}
+          <div className="fp-actions">
+            <button type="button" className={`btn btn-ghost${wish.has(open.key) ? ' is-on' : ''}`} aria-pressed={wish.has(open.key)} disabled={been.has(open.key)} onClick={() => toggleWish(open.key)}><Heart size={16} aria-hidden="true" />{t('fp.wish')}</button>
+            <button type="button" className={`btn btn-ghost${been.has(open.key) ? ' is-on' : ''}`} aria-pressed={been.has(open.key)} disabled={!!openVisit} onClick={() => toggleBeen(open.key)}><Check size={16} aria-hidden="true" />{t('fp.been')}</button>
+            <button type="button" className="btn" onClick={() => nav(`/new?destination=${encodeURIComponent(open.query)}`)}>{t('fp.newTrip')}</button>
+          </div>
+          {custom && <button type="button" className="btn btn-ghost fp-remove" onClick={() => { removeCustomPlace(open.key); setOpenKey(null) }}><Trash2 size={16} aria-hidden="true" />{t('fp.remove')}</button>}
+        </div>
+      </Modal>}
+
+      {adding && <Modal open title={t('fp.addTitle')} onClose={() => setAdding(false)}>
+        <form className="space-y-4" onSubmit={(event) => add('wish', event)}>
+          <input className="field" value={newName} maxLength={80} onChange={(event) => setNewName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault() }} placeholder={t('fp.addPlaceholder')} aria-label={t('fp.addTitle')} />
+          <div className="fp-actions fp-actions-2">
+            <button type="submit" className="btn btn-ghost" disabled={!newName.trim()}><Heart size={16} aria-hidden="true" />{t('fp.wish')}</button>
+            <button type="button" className="btn" disabled={!newName.trim()} onClick={() => add('been')}><Check size={16} aria-hidden="true" />{t('fp.been')}</button>
+          </div>
+        </form>
+      </Modal>}
     </div>
   )
 }

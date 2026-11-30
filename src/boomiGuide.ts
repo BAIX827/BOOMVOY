@@ -15,7 +15,7 @@ export function guideSteps(t: TFn, tripId?: string): GuideStep[] {
   if (!tripId) return [
     step('emptyStart', '/', '[data-guide="my-trips"]'),
     step('step3', '/new', '[data-guide="create-form"]'),
-    step('step4', '/explore', '[data-guide="template-list"]'),
+    step('step4', '/new?mode=template', '[data-guide="template-list"]'),
     step('step10', '/new'),
   ]
   const trip = `/trip/${tripId}`
@@ -32,7 +32,7 @@ export function guideSteps(t: TFn, tripId?: string): GuideStep[] {
 export function guideChips(pathname: string): string[] {
   if (pathname === '/') return ['create', 'sample', 'theme']
   if (pathname === '/new') return ['create', 'theme']
-  if (pathname === '/explore') return ['sample', 'create']
+  if (pathname === '/explore') return ['create', 'sample']
   if (pathname === '/profile') return ['theme', 'create']
   if (pathname.endsWith('/plan')) return ['suggest', 'checkin', 'weather']
   if (pathname.endsWith('/pack')) return ['packing', 'weather']

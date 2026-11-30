@@ -351,7 +351,7 @@ label { font-weight: 800; }
 
 /* New trip + AI import */
 .k-create { display: flex; flex-direction: column; gap: 16px; }
-.k-create-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.k-create-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .k-create-mode { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 10px; text-align: center; color: var(--ink); }
 .k-create-mode.is-on { background: var(--butter); }
 .k-create-emoji { font-size: 30px; line-height: 1.1; margin-bottom: 4px; }
@@ -554,3 +554,43 @@ label { font-weight: 800; }
 .k-cal-item b { font-size: 14px; font-weight: 900; overflow-wrap: anywhere; }
 .k-cal-item small { font-size: 12px; font-weight: 700; color: var(--muted); }
 .k-cal-foot { text-align: center; }
+
+/* Footprints: stats + map, then the stamped atlas. */
+.fp-top { display: grid; gap: 14px; margin-top: 14px; }
+.fp-stats { margin-bottom: 0; }
+.fp-map { height: 220px; padding: 0; overflow: hidden; position: relative; z-index: 0; }
+.fp-map-canvas { width: 100%; height: 100%; background: var(--sky); }
+.fp-pin-icon { background: none; border: 0; }
+.fp-pin { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--ink); background: #ff8fa3; box-shadow: 0 2px 0 var(--ink); }
+.fp-pin.is-wish { width: 20px; height: 20px; background: #fff; color: #ff6f8a; font-size: 11px; line-height: 1; font-weight: 900; }
+.fp-progress { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.fp-progress span { flex: none; }
+.fp-bar { flex: 1; height: 14px; border: var(--outline); border-radius: 999px; background: #fff; overflow: hidden; }
+.fp-bar i { display: block; height: 100%; background: var(--mint); border-right: 2px solid var(--ink); }
+.fp-page .atlas-toolbar .journal-search { width: 240px; }
+.fp-tile { position: relative; }
+.fp-stamp { position: absolute; top: 18px; right: 14px; transform: rotate(-12deg); padding: 2px 8px; border: 2.5px solid #d0652b; border-radius: 10px; background: rgba(255, 255, 255, .88); color: #d0652b; font-size: 12px; font-weight: 900; line-height: 1.25; pointer-events: none; }
+.fp-stamp b { margin-left: 2px; }
+.fp-heart { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: #ff6f8a; pointer-events: none; }
+.atlas-caption small { color: var(--muted); font-size: 12px; font-weight: 800; }
+.fp-sheet { display: grid; gap: 12px; }
+.fp-sheet-art { border: var(--outline); border-radius: 18px; background: var(--sky); padding: 8px 10px 0; }
+.fp-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fp-actions-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fp-actions .btn { justify-content: center; min-height: 46px; padding-inline: 8px; }
+.fp-actions .btn.is-on { background: var(--peach); }
+.fp-remove { justify-self: start; }
+@media (min-width: 900px) {
+  .fp-top { grid-template-columns: 280px 1fr; align-items: stretch; }
+  .fp-stats { grid-template-columns: 1fr; }
+  .fp-stats > div { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .fp-stats b { font-size: 28px; }
+  .fp-map { height: auto; min-height: 240px; }
+}
+@media (max-width: 767px) {
+  .fp-page .atlas-toolbar .journal-search { width: 100%; }
+  .fp-page .journal-filters { width: 100%; }
+  .fp-page .journal-filters button { flex: 1; padding-inline: 4px; }
+  .fp-stamp { top: 14px; right: 10px; }
+  .fp-heart { top: 14px; right: 14px; }
+}

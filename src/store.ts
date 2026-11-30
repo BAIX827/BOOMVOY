@@ -6,6 +6,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type {
   Booking,
   CompareBoard,
+  Coords,
   DayPlan,
   Expense,
   GiftItem,
@@ -27,10 +28,17 @@ import type { DecisionCandidate, DecisionPreferences } from './decisionTypes'
 import { rescheduleTrip, scheduleDraft, shiftDate } from './tripSchedule'
 import { settle } from './domain'
 import { reconcileBookingLinks } from './bookingLinkage'
+import { EMPTY_FOOTPRINTS, customKey, toggled, type FootprintState } from './footprints'
 
 interface AppState {
   profile: Profile
   trips: Trip[]
+  footprints: FootprintState
+  toggleWish: (key: string) => void
+  toggleBeen: (key: string) => void
+  addCustomPlace: (name: string, mark: 'wish' | 'been') => string
+  removeCustomPlace: (id: string) => void
+  setPlaceCoords: (key: string, coords: Coords) => void
   setProfile: (p: Partial<Profile>) => void
   createTrip: (draft: {
     name: string
@@ -123,6 +131,25 @@ export const useApp = create<AppState>()(
         locale: 'zh',
       },
       trips: seed(),
+      footprints: EMPTY_FOOTPRINTS,
+      toggleWish: (key) => { const f = get().footprints; set({ footprints: { ...f, wish: toggled(f.wish, key) } }) },
+      toggleBeen: (key) => { const f = get().footprints; set({ footprints: { ...f, been: toggled(f.been, key) } }) },
+      addCustomPlace: (name, mark) => {
+        const f = get().footprints
+        const clean = name.trim().slice(0, 80)
+        const id = customKey(clean)
+        const custom = f.custom.some((place) => place.id === id) ? f.custom : [{ id, name: clean, addedAt: new Date().toISOString() }, ...f.custom]
+        const list = f[mark].includes(id) ? f[mark] : [...f[mark], id]
+        set({ footprints: { ...f, custom, [mark]: list } })
+        return id
+      },
+      removeCustomPlace: (id) => {
+        const f = get().footprints
+        const coords = { ...f.coords }
+        delete coords[id]
+        set({ footprints: { custom: f.custom.filter((place) => place.id !== id), wish: f.wish.filter((key) => key !== id), been: f.been.filter((key) => key !== id), coords } })
+      },
+      setPlaceCoords: (key, coords) => { const f = get().footprints; set({ footprints: { ...f, coords: { ...f.coords, [key]: coords } } }) },
       setProfile: (p) => set({ profile: { ...get().profile, ...p } }),
       createTrip: (draft) => {
         const id = uid()

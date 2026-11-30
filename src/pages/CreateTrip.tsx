@@ -8,6 +8,7 @@ import { transportLabel, useT } from '../i18n'
 import { eachDate, money, toISODate } from '../lib'
 import { ThemePreview } from '../ThemeDecor'
 import AiImport from '../AiImport'
+import TemplatePicker from '../TemplatePicker'
 
 const modes: TransportMode[] = ['self-drive', 'public', 'walking', 'taxi', 'cycling', 'mixed']
 
@@ -102,15 +103,24 @@ export default function CreateTrip() {
     if (!issue) setStep((s) => s + 1)
   }
 
-  const aiMode = params.get('mode') === 'ai'
+  const mode = params.get('mode') === 'ai' ? 'ai' : params.get('mode') === 'template' ? 'template' : 'self'
+  const aiMode = mode === 'ai'
+  const setMode = (value: 'self' | 'ai' | 'template') => setParams((prev) => { const next = new URLSearchParams(prev); if (value === 'self') next.delete('mode'); else next.set('mode', value); return next }, { replace: true })
   const modePicker = (
     <div className="k-create-modes" role="group" aria-label={t('create.title')}>
-      <button type="button" className={`k-card k-create-mode${aiMode ? '' : ' is-on'}`} aria-pressed={!aiMode} onClick={() => setParams((prev) => { const next = new URLSearchParams(prev); next.delete('mode'); return next }, { replace: true })}>
-        <span className="k-create-emoji" aria-hidden="true">🧳</span><strong>{t('k.import.mode.self')}</strong><small>{t('k.import.mode.selfHint')}</small>
-      </button>
-      <button type="button" className={`k-card k-create-mode${aiMode ? ' is-on' : ''}`} aria-pressed={aiMode} onClick={() => setParams((prev) => { const next = new URLSearchParams(prev); next.set('mode', 'ai'); return next }, { replace: true })}>
-        <span className="k-create-emoji" aria-hidden="true">🪄</span><strong>{t('k.import.mode.ai')}</strong><small>{t('k.import.mode.aiHint')}</small>
-      </button>
+      {([['self', '🧳', 'k.import.mode.self', 'k.import.mode.selfHint'], ['ai', '🪄', 'k.import.mode.ai', 'k.import.mode.aiHint'], ['template', '📖', 'create.templates', 'create.templatesHint']] as const).map(([value, emoji, label, hint]) => (
+        <button key={value} type="button" className={`k-card k-create-mode${mode === value ? ' is-on' : ''}`} aria-pressed={mode === value} onClick={() => setMode(value)}>
+          <span className="k-create-emoji" aria-hidden="true">{emoji}</span><strong>{t(label)}</strong><small>{t(hint)}</small>
+        </button>
+      ))}
+    </div>
+  )
+
+  if (mode === 'template') return (
+    <div className="mx-auto max-w-2xl k-create">
+      <h1 className="k-title">{t('create.title')}</h1>
+      {modePicker}
+      <TemplatePicker />
     </div>
   )
 

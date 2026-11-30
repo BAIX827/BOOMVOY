@@ -90,8 +90,9 @@ final class AppleSignIn: NSObject, WKScriptMessageHandler, ASAuthorizationContro
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
         self.controller = nil
-        let cancelled = (error as? ASAuthorizationError)?.code == .canceled
-        reply(["error": cancelled ? "" : "Apple 登录没成功：\(error.localizedDescription)"])
+        // The page shows its own message in the interface language: "cancelled" stays quiet, apple-<code> picks the hint.
+        let code = (error as? ASAuthorizationError)?.code
+        reply(["error": code == .canceled ? "cancelled" : "apple-\(code?.rawValue ?? (error as NSError).code)"])
     }
 
     private func reply(_ result: [String: String]) {
@@ -107,6 +108,8 @@ final class BoomVoyController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         guard let web = webView else { return }
+        // Edge swipe goes back a page, as in other iOS apps (the page itself has no back button on iPad).
+        web.allowsBackForwardNavigationGestures = true
         let account = AppleSignIn(web: web)
         self.account = account
         web.configuration.userContentController.add(account, name: AppleSignIn.handlerName)

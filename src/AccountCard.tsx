@@ -15,7 +15,7 @@ export function AccountCard() {
     const refresh = () => {
       setSignedIn(cloudSignedIn())
       if (!cloudSignedIn()) { setStatus(null); return }
-      cloudStatus().then((s) => { if (live) { setStatus(s); setNote('') } }, () => { if (live) setNote(t('k.acct.offline')) })
+      cloudStatus().then((s) => { if (live) { setStatus(s); setNote('') } }, () => { if (live) setNote('k.acct.offline') })
     }
     refresh()
     const off = onCloudChange(refresh)
@@ -29,8 +29,10 @@ export function AccountCard() {
       setStatus(await signInWithApple())
     } catch (error) {
       const msg = error instanceof Error ? error.message : ''
-      if (msg === 'apple-unavailable') setNote(t('k.acct.appOnly'))
-      else if (!/cancel/i.test(msg)) setNote(t('k.acct.failed'))
+      // Closing the Apple sheet is not a failure; error 1000 means no Apple ID is signed in on this device.
+      if (msg === 'apple-unavailable') setNote('k.acct.appOnly')
+      else if (msg === 'apple-1000') setNote('k.acct.noAppleId')
+      else if (!/cancel/i.test(msg)) setNote('k.acct.failed')
     } finally {
       setBusy(false)
     }
@@ -57,7 +59,7 @@ export function AccountCard() {
         <p className="k-acct-text">{t('k.acct.free')}</p>
         <button type="button" className="btn btn-ghost" onClick={signOutCloud}>{t('k.acct.signOut')}</button>
       </>}
-      {note ? <p className="k-acct-note" role="status">{note}</p> : null}
+      {note ? <p className="k-acct-note" role="status">{t(note)}</p> : null}
     </section>
   )
 }

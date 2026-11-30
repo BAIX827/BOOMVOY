@@ -15,7 +15,7 @@ const NAV_GUIDE: Record<string, string> = { '': 'nav-overview', plan: 'nav-plan'
 const PRIMARY_ICONS = { overview: LayoutGrid, plan: Map, notebook: BookOpen, more: MoreHorizontal }
 const SECTION_ITEMS: Record<string, { label: string; icon: typeof Map }> = {
   plan: { label: 'journey.timeline', icon: BookOpen }, map: { label: 'trip.map', icon: Map },
-  pack: { label: 'trip.pack', icon: Briefcase }, bookings: { label: 'trip.bookings', icon: Receipt }, journal: { label: 'trip.journal', icon: Camera },
+  pack: { label: 'notebook.checklist', icon: Briefcase }, bookings: { label: 'notebook.tickets', icon: Receipt }, journal: { label: 'notebook.notes', icon: Camera },
   saved: { label: 'trip.saved', icon: Compass }, compare: { label: 'trip.compare', icon: NotebookPen }, weather: { label: 'trip.weather', icon: CloudSun },
   expenses: { label: 'trip.expenses', icon: Wallet }, budget: { label: 'trip.budget', icon: PiggyBank }, calendar: { label: 'cal.title', icon: CalendarDays }, group: { label: 'trip.group', icon: Users }, notes: { label: 'journey.settings', icon: Settings2 },
 }

@@ -156,7 +156,7 @@ export default function MapPage() {
           return (
             <div key={d.id} className="paper p-5">
               <h2 className="display text-2xl">
-                {d.city} · Plan {d.activePlan}
+                {d.city} · {t('ui.plan', { p: d.activePlan })}
               </h2>
               <Link className="btn btn-ghost mt-3 no-underline" to={href('plan', d.id)}>{t('journey.editDay')}</Link>
               {placeId && (() => { const index = pts.findIndex((place) => place.id === placeId), selected = pts[index], next = pts[index + 1]; return selected && <div className="mt-3 rounded-xl p-3" style={{ background: 'var(--accent-soft)' }}><strong>{t('route.focus', { name: selected.name })}</strong>{next && <p className="mt-1">{t('route.next', { name: next.name })}</p>}</div> })()}

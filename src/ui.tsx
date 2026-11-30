@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cls } from './lib'
 import { useT } from './i18n'
@@ -22,6 +22,7 @@ export function Modal({
   const dialogRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  const viewport = useVisibleViewport(open)
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement as HTMLElement | null
@@ -62,9 +63,10 @@ export function Modal({
   if (!open) return null
   // Portal out of page stacking contexts so the phone tab bar never covers the dialog's actions.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center">
+    // Sized to the visible viewport, so an on-screen keyboard shrinks the dialog instead of covering its buttons.
+    <div className="fixed inset-x-0 top-0 z-50 flex items-end justify-center p-3 sm:items-center" style={viewport ? { top: viewport.top, height: viewport.height } : { bottom: 0 }}>
       <button className="absolute inset-0 bg-[color-mix(in_srgb,var(--ink)_35%,transparent)]" onClick={onClose} aria-label={t('ui.close')} />
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cls('paper relative z-10 max-h-[90vh] w-full overflow-auto p-5', wide ? 'max-w-2xl' : 'max-w-md')}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cls('paper relative z-10 max-h-[90%] w-full overflow-auto p-5', wide ? 'max-w-2xl' : 'max-w-md')}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h3 id={titleId} className="display text-2xl">{title}</h3>
           <button className="btn-ghost btn px-3 py-1 text-sm" onClick={onClose}>
@@ -76,6 +78,29 @@ export function Modal({
     </div>,
     document.body,
   )
+}
+
+/** The part of the page not hidden by the on-screen keyboard (iOS reports it through visualViewport). */
+function useVisibleViewport(active: boolean) {
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!active || !vv) return
+    const update = () => {
+      setBox({ top: vv.offsetTop, height: vv.height })
+      // Keep the field being typed in on screen once the keyboard has taken its space.
+      const focused = document.activeElement as HTMLElement | null
+      if (focused && /^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)) focused.scrollIntoView({ block: 'nearest' })
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [active])
+  return box
 }
 
 export function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {

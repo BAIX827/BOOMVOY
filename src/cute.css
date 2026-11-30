@@ -195,7 +195,7 @@ label { font-weight: 800; }
 .k-bar > i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--butter) 0 10px, var(--stripe-b) 10px 20px); border-right: var(--outline); }
 .k-bar.mint > i { background: repeating-linear-gradient(-45deg, var(--mint) 0 10px, #a9e2c6 10px 20px); }
 .k-seg { display: flex; gap: 4px; padding: 4px; border: var(--outline); border-radius: 18px; background: #fff; }
-.k-seg > button, .k-seg > a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid transparent; border-radius: 13px; color: var(--muted); font-weight: 800; text-decoration: none; }
+.k-seg > button, .k-seg > a { flex: 1 0 auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid transparent; border-radius: 13px; color: var(--muted); font-weight: 800; text-decoration: none; }
 .k-seg > [aria-pressed="true"], .k-seg > [aria-current="page"], .k-seg > .is-on { background: var(--butter); border-color: var(--ink); color: var(--ink); }
 .k-check { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border: var(--outline); border-radius: 10px; background: #fff; color: var(--ink); }
 .k-check[aria-pressed="true"] { background: var(--mint); }

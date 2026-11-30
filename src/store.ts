@@ -95,6 +95,19 @@ function seed(locale?: string): Trip[] {
   return [localizeSample(japanTrip(), locale), localizeSample(oceanRoadTrip(), locale)]
 }
 
+// Older copies of the sample wrote the nights into the hotel name (「× 3」) with no check-out date,
+// so Overview could not count covered nights. Give those untouched sample bookings their dates.
+const SAMPLE_HOTEL_FIX: Record<string, { from: string; name: string; checkout: string }> = {
+  'bk-3': { from: 'Hotel Gracery Shinjuku × 3', name: 'Hotel Gracery Shinjuku', checkout: '2026-09-28' },
+  'bk-4': { from: 'Kyoto Resol × 3', name: 'Hotel Resol Kyoto Shijo', checkout: '2026-10-02' },
+  'bk-5': { from: 'Cross Hotel Osaka × 2', name: 'Cross Hotel Osaka', checkout: '2026-10-04' },
+}
+
+function sampleHotelCheckout(booking: Trip['bookings'][number]) {
+  const fix = SAMPLE_HOTEL_FIX[booking.id]
+  return fix && booking.name === fix.from && !booking.checkout ? { ...booking, name: fix.name, checkout: fix.checkout } : booking
+}
+
 function migratePersisted(state: unknown) {
   const stored = state as Partial<AppState>
   const safeProfile = stored.profile && typeof stored.profile === 'object' ? { ...stored.profile as unknown as Record<string, unknown> } : {}
@@ -108,7 +121,7 @@ function migratePersisted(state: unknown) {
       .filter((trip) => trip.id !== 'template-bali')
       .map((trip) =>
         trip.id === 'template-gor' && trip.template ? localizeSample(oceanRoadTrip(), locale) : trip.id === 'japan-2026'
-          ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa') }
+          ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa'), bookings: trip.bookings.map(sampleHotelCheckout) }
           : trip,
       ),
   }
@@ -513,7 +526,7 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'boomvoy-v1',
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => localStorage),
       migrate: migratePersisted,
     },

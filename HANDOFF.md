@@ -380,6 +380,7 @@ Google 会话型评分、价格、地址和官网不得进入持久存储。
 
 ## 给 agent 的项目记忆（2026-11-29 整理，新的经验继续往这里加）
 
+- **2026-12-01 · TestFlight 构建 4（main d82086f）**　上传只能在 Xcode Organizer 里点 Distribute App → App Store Connect。Mac 上命令行 `xcodebuild -exportArchive` 读不到 Xcode 界面登录的账号，会一直报「App Store Connect access for "XRCX6GU9B2" is required」；要走命令行得另配 App Store Connect API Key。
 - **2026-11-30 · iPhone 1.0（构建 3）**　打包版本包含当前首页、旅行路线、导航、地点搜索和日历。Google Places 密钥已配置在 Cloudflare 的 `boomvoy-ai`，墨尔本酒店和餐厅直连实查各返回 12 条。模拟器已到 Apple 系统登录提示，App 登录后的生产搜索仍待验证。
 
 

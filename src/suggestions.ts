@@ -1,4 +1,5 @@
 import { aiFetch, CloudAiError } from './cloudAi'
+import { nominatimSlot } from './nominatim'
 import type { Coords, PlaceSetting, PlaceStop, TransportMode, WeatherSnap } from './types'
 import { DEFAULT_RECOMMENDATION_PREFERENCES, normalizePlaceName, samePlace, scheduleSuggestion } from './recommendation'
 import type { PlannedPlace, RecommendationPreferences } from './recommendation'
@@ -286,17 +287,20 @@ async function enrichApi(items: DaySuggestion[], input: SuggestInput): Promise<D
       checkCancelled(input.signal)
       const [cacheKey, places] = queue.shift()!
       try {
-        const data = await requestJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${places[0].name}, ${input.city}`)}&limit=3`, {}, 3_500, input.signal)
-        if (!record(data) || !Array.isArray(data.features)) continue
-        for (const feature of data.features) {
-          if (!record(feature) || !record(feature.geometry) || !record(feature.properties) || !Array.isArray(feature.geometry.coordinates)) continue
-          const [lng, lat] = feature.geometry.coordinates
-          if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) continue
-          const properties = feature.properties
-          if (typeof properties.name !== 'string' || !samePlace(places[0], { name: properties.name })) continue
-          const region = [properties.city, properties.county, properties.state, properties.district].filter((v): v is string => typeof v === 'string')
+        await nominatimSlot(input.signal)
+        const data = await requestJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&q=${encodeURIComponent(`${places[0].name}, ${input.city}`)}`, { headers: { Accept: 'application/json' } }, 3_500, input.signal)
+        if (!Array.isArray(data)) continue
+        for (const item of data) {
+          if (!record(item)) continue
+          const lat = Number(item.lat)
+          const lng = Number(item.lon)
+          if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) continue
+          const name = typeof item.name === 'string' && item.name ? item.name : typeof item.display_name === 'string' ? item.display_name.split(',')[0].trim() : ''
+          if (!name || !samePlace(places[0], { name })) continue
+          const address = record(item.address) ? item.address : {}
+          const region = [address.city, address.town, address.village, address.county, address.state, address.city_district, address.suburb].filter((v): v is string => typeof v === 'string')
           if (!region.some((r) => belongsToRecommendationCity(r, input.city))) continue
-          const hit = { coords: { lat, lng }, address: [properties.name, properties.street, properties.city, properties.country].filter((v) => typeof v === 'string').join(', ') }
+          const hit = { coords: { lat, lng }, address: [name, address.road, address.city || address.town, address.country].filter((v) => typeof v === 'string').join(', ') }
           if (geoCache.size >= 100) geoCache.delete(geoCache.keys().next().value!)
           geoCache.set(cacheKey, hit)
           places.forEach((p) => Object.assign(p, hit))
@@ -305,7 +309,7 @@ async function enrichApi(items: DaySuggestion[], input: SuggestInput): Promise<D
       } catch (error) { checkCancelled(input.signal); if (error instanceof Error && error.name === 'AbortError') throw error }
     }
   }
-  await Promise.all([run(), run()])
+  await run()
   checkCancelled(input.signal)
   for (const item of items) for (const p of item.places) if (!p.coords) p.locationPending = true
   return items

@@ -25,7 +25,7 @@ export default function Shell() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <NavLink to="/" className="flex items-center gap-2 no-underline" style={{ color: 'var(--ink)' }} data-guide="brand">
             <Mark />
-            <div className="display text-xl leading-none">BOOMVOY</div>
+            <div className="display text-xl leading-none">BoomVoy</div>
           </NavLink>
           <nav className="desktop-navigation hidden items-center gap-1 md:flex" aria-label={t('home.navigation')}>
             {links.map((l) => (

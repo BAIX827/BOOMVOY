@@ -4,6 +4,7 @@ import { cityForDay, eachDate } from '../src/lib'
 import type { Trip } from '../src/types'
 import { RequestCache } from '../src/requestCache'
 import { ensurePlacesGeo, geocodePlace, routeHop, searchPlaces } from '../src/geo'
+import { setNominatimGap } from '../src/nominatim'
 import { weatherForCity } from '../src/weather'
 import { matchBoomi } from '../src/boomiChat'
 import { askBoomi } from '../src/llm'
@@ -184,10 +185,12 @@ try {
   globalThis.fetch = (async () => {
     geoCalls += 1
     await geoGate
-    return json({ features: [{ geometry: { coordinates: [151.2, -33.8] }, properties: { name: 'Concurrent Place', city: 'Sydney' } }] })
+    return json([{ lat: '-33.8', lon: '151.2', display_name: 'Concurrent Place, Sydney' }])
   }) as typeof fetch
+  setNominatimGap(0)
   const geoA = geocodePlace('Concurrent Place 8fd8, Sydney')
   const geoB = geocodePlace('Concurrent Place 8fd8, Sydney')
+  await new Promise((resolve) => setTimeout(resolve, 0))
   assert.equal(geoCalls, 1)
   releaseGeo()
   assert.deepEqual(await geoA, await geoB)
@@ -196,7 +199,7 @@ try {
   globalThis.fetch = (async () => { failedGeoCalls += 1; return json({}, 503) }) as typeof fetch
   assert.equal(await geocodePlace('Missing Place 8fd8, Sydney'), null)
   assert.equal(await geocodePlace('Missing Place 8fd8, Sydney'), null)
-  assert.equal(failedGeoCalls, 4, 'Failed primary and fallback geocoders are retried rather than cached')
+  assert.equal(failedGeoCalls, 2, 'Failed geocoding is retried rather than cached')
 
   let active = 0
   let maximumActive = 0
@@ -208,7 +211,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 2))
     active -= 1
     const name = new URL(String(input)).searchParams.get('q') || ''
-    return json({ features: [{ geometry: { coordinates: [151.2 + batchCalls / 100, -33.8] }, properties: { name, city: 'Worker City' } }] })
+    return json([{ lat: '-33.8', lon: String(151.2 + batchCalls / 100), display_name: name }])
   }) as typeof fetch
   const unresolved = Array.from({ length: 5 }, (_, index) => ({ name: `Worker Place ${index} 8fd8` }))
   const located = await ensurePlacesGeo('Worker City', unresolved, 2)
@@ -227,6 +230,7 @@ try {
   }) as typeof fetch
   const searchA = searchPlaces('Test Museum 8fd8', 'Sydney')
   const searchB = searchPlaces('Test Museum 8fd8', 'Sydney')
+  await new Promise((resolve) => setTimeout(resolve, 0))
   assert.equal(searchCalls, 1)
   releaseSearch()
   assert.deepEqual(await searchA, await searchB)

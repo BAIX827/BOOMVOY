@@ -41,7 +41,7 @@ export default function TripShell() {
       <a className="skip-link" href="#trip-content">{t('home.skipToContent')}</a>
       <div className="relative z-10 mx-auto flex max-w-[1400px]">
         <aside className="trip-sidebar sticky top-0 hidden h-screen w-[210px] shrink-0 flex-col border-r p-4 lg:flex" style={{ borderColor: 'var(--line)' }}>
-          <button className="mb-6 flex items-center gap-2 text-left" onClick={() => nav('/')} data-guide="brand"><Mark /><div className="display text-lg leading-none">BOOMVOY</div></button>
+          <button className="mb-6 flex items-center gap-2 text-left" onClick={() => nav('/')} data-guide="brand"><Mark /><div className="display text-lg leading-none">BoomVoy</div></button>
           <div className="mb-6 px-1">{switchable.length > 1 ? <select className="trip-switch" aria-label={t('home.title')} value={trip.id} onChange={(event) => nav(`/trip/${event.target.value}`)}>{switchable.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select> : <div className="display break-words text-xl leading-tight">{trip.name}</div>}<div className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{formatRange(trip.startDate, trip.endDate, locale)}</div></div>
           <nav className="trip-sidebar-nav flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" aria-label={t('home.navigation')} data-guide="trip-nav">
             {groups.map((group) => <div key={group.key}>

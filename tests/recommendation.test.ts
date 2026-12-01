@@ -3,6 +3,9 @@ import { advanceProviderConfiguration } from '../src/providerGeneration'
 import { DEFAULT_RECOMMENDATION_PREFERENCES, normalizePlaceName, recommendationTravelMinutes, samePlace, scheduleSuggestion } from '../src/recommendation'
 import { enrichSuggestedPlaces, suggestionContextKey, suggestionRequest, suggestDays } from '../src/suggestions'
 import type { PlaceStop, WeatherSnap } from '../src/types'
+import { setNominatimGap } from '../src/nominatim'
+
+setNominatimGap(0)
 
 const preferences = { ...DEFAULT_RECOMMENDATION_PREFERENCES }
 const stop = (name: string, overrides: Partial<Omit<PlaceStop, 'id'>> = {}): Omit<PlaceStop, 'id'> => ({ name, category: '景点', setting: 'indoor', durationMin: 60, ...overrides })
@@ -253,15 +256,15 @@ try {
 
   mock(() => json(fixture([stop('Verified Test Museum')])))
   const verifiedRoute = await suggestDays(api)
-  mock(() => json({ features: [
-    { geometry: { coordinates: [139, 91] }, properties: { name: 'Verified Test Museum', city: 'Tokyo' } },
-    { geometry: { coordinates: [135, 35] }, properties: { name: 'Verified Test Museum', city: 'Kyoto' } },
-    { geometry: { coordinates: [139.77, 35.71] }, properties: { name: 'Verified Test Museum', city: 'Tokyo', country: 'Japan' } },
-  ] }))
+  mock(() => json([
+    { lat: '91', lon: '139', name: 'Verified Test Museum', address: { city: 'Tokyo' } },
+    { lat: '35', lon: '135', name: 'Verified Test Museum', address: { city: 'Kyoto' } },
+    { lat: '35.71', lon: '139.77', name: 'Verified Test Museum', address: { city: 'Tokyo', country: 'Japan' } },
+  ]))
   assert.deepEqual((await enrichSuggestedPlaces(verifiedRoute.items[0].places, { city: 'Tokyo' }))[0].coords, { lat: 35.71, lng: 139.77 })
   mock(() => json(fixture([stop('Mismatched Test Museum')])))
   const mismatchedRoute = await suggestDays(api)
-  mock(() => json({ features: [{ geometry: { coordinates: [139.77, 35.71] }, properties: { name: 'Unrelated Museum', city: 'Tokyo' } }] }))
+  mock(() => json([{ lat: '35.71', lon: '139.77', name: 'Unrelated Museum', address: { city: 'Tokyo' } }]))
   assert.equal((await enrichSuggestedPlaces(mismatchedRoute.items[0].places, { city: 'Tokyo' }))[0].coords, undefined, 'A result in the right city still needs to match the place name')
 
   console.log('recommendation tests passed')

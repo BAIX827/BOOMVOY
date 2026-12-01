@@ -1,6 +1,7 @@
 import type { Coords, PlaceStop, TransportMode } from './types'
 import { estimateMinutes, haversineKm } from './lib'
 import { RequestCache } from './requestCache'
+import { nominatimFetch } from './nominatim'
 
 type GeoHit = { lat: number; lng: number; address: string }
 export type PlaceSearchHit = { display_name: string; lat: string; lon: string }
@@ -51,10 +52,8 @@ export async function geocodePlace(query: string): Promise<GeoHit | null> {
   if (!key) return null
   try {
     return await geoCache.getOrCreate(key, async () => {
-      // Photon matches Chinese/Japanese names poorly (清迈 lands in Zhuhai), so those try Nominatim first.
-      const hit = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(query)
-        ? (await fromNominatim(query)) || (await fromPhoton(query))
-        : (await fromPhoton(query)) || (await fromNominatim(query))
+      // Nominatim only: Photon was slow (~5 s) and put Chinese names in the wrong city (清迈 → Zhuhai).
+      const hit = await fromNominatim(query)
       if (!hit) throw new Error('place not found')
       return hit
     })
@@ -63,27 +62,9 @@ export async function geocodePlace(query: string): Promise<GeoHit | null> {
   }
 }
 
-async function fromPhoton(query: string) {
-  try {
-    const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`)
-    if (!res.ok) return null
-    const data = await res.json()
-    const f = data.features?.[0]
-    if (!f?.geometry?.coordinates) return null
-    const [lng, lat] = f.geometry.coordinates as [number, number]
-    const p = f.properties || {}
-    const address = [p.name, p.street, p.city || p.state, p.country].filter(Boolean).join(', ')
-    return { lat, lng, address: address || query }
-  } catch {
-    return null
-  }
-}
-
 async function fromNominatim(query: string) {
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`, {
-      headers: { Accept: 'application/json' },
-    })
+    const res = await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`)
     if (!res.ok) return null
     const data = await res.json()
     const h = data[0]
@@ -100,7 +81,7 @@ export async function searchPlaces(query: string, city = '', signal?: AbortSigna
   const scoped = city.trim() ? `${input}, ${city.trim()}` : input
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(scoped)}`
   return searchCache.getOrCreate(url, async () => {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } })
+    const res = await nominatimFetch(url)
     if (!res.ok) throw new Error(`Geocoding API ${res.status}`)
     const data: unknown = await res.json()
     if (!Array.isArray(data)) throw new Error('Invalid geocoding response')

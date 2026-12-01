@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { nominatimFetch } from './nominatim'
 import type { Trip, WeatherCondition, WeatherSnap } from './types'
 import { toISODate } from './lib'
 import { useApp } from './store'
@@ -23,7 +24,7 @@ function atlasEnglishName(input: string) {
 
 /** Open-Meteo's geocoder matches Chinese names to the wrong places (东京 → a village in Jiangsu, 伦敦 → London, Ontario), so non-Latin names go through Nominatim. */
 async function nominatimCity(input: string) {
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(input)}`, { headers: { Accept: 'application/json' } })
+  const res = await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(input)}`)
   if (!res.ok) return null
   const hit = (await res.json())?.[0]
   const lat = Number(hit?.lat)

@@ -37,7 +37,7 @@ export default function Share() {
         <div className="share-controls mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link to={tripHref(trip.id)} className="flex items-center gap-2 no-underline" style={{ color: 'var(--ink)' }}>
             <Mark />
-            <span className="display text-xl">BOOMVOY</span>
+            <span className="display text-xl">BoomVoy</span>
           </Link>
           <div className="flex flex-wrap gap-2"><Link className="btn btn-ghost no-underline" to={tripHref(trip.id)}>{t('share.back')}</Link><button className="btn" onClick={exportTrip}>{t('journey.exportTrip')}</button><button className="btn btn-ghost" onClick={() => window.print()}>{t('journey.printTrip')}</button></div>
         </div>

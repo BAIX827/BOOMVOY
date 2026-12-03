@@ -691,7 +691,7 @@ export function japanTrip(): Trip {
         pros: ['地铁近', '附近吃饭方便', '有点好玩'],
         cons: ['房间偏小'],
         votes: { 'm-a': true, 'm-b': true },
-        meta: { breakfast: '无', parking: '无', cancel: '不可取消', size: '18㎡' },
+        meta: { city: 'Tokyo', breakfast: '无', parking: '无', cancel: '不可取消', size: '18㎡' },
       },
       {
         id: 'sv-h2',
@@ -704,7 +704,7 @@ export function japanTrip(): Trip {
         rejectReason: '离车站步行偏远，晚上回酒店不方便',
         votes: { 'm-a': false },
         cons: ['离地铁远'],
-        meta: { breakfast: '有', parking: '收费', cancel: '免费取消', size: '22㎡' },
+        meta: { city: 'Tokyo', breakfast: '有', parking: '收费', cancel: '免费取消', size: '22㎡' },
       },
       {
         id: 'sv-h3',
@@ -718,7 +718,7 @@ export function japanTrip(): Trip {
         cons: ['房间小'],
         notes: '如果价格 < A$180 就定它',
         votes: { 'm-a': true, 'm-b': true },
-        meta: { breakfast: '有', parking: '无', cancel: '24h 前免费', size: '16㎡' },
+        meta: { city: 'Kyoto', breakfast: '有', parking: '无', cancel: '24h 前免费', size: '16㎡' },
       },
       {
         id: 'sv-h4',
@@ -731,7 +731,7 @@ export function japanTrip(): Trip {
         pros: ['夜景', '走路就是道顿堀'],
         cons: ['周末贵'],
         votes: { 'm-a': true },
-        meta: { breakfast: '有', parking: '无', cancel: '可取消', size: '24㎡' },
+        meta: { city: 'Osaka', breakfast: '有', parking: '无', cancel: '可取消', size: '24㎡' },
       },
       {
         id: 'sv-r1',

@@ -1,7 +1,7 @@
 import { SharedStatus } from './CollaborationPanel'
 import { useSharedTrip } from './useSharedTrip'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { BookOpen, Briefcase, Camera, CloudSun, Compass, LayoutGrid, Map, MoreHorizontal, NotebookPen, Receipt, Settings2, Share2, Users, Wallet, PiggyBank, CalendarDays } from 'lucide-react'
+import { BookOpen, ChevronLeft, Briefcase, Camera, CloudSun, Compass, LayoutGrid, Map, MoreHorizontal, NotebookPen, Receipt, Settings2, Share2, Users, Wallet, PiggyBank, CalendarDays } from 'lucide-react'
 import { useApp, useTrip } from './store'
 import { cls, formatRange } from './lib'
 import { Mark } from './Shell'
@@ -56,8 +56,8 @@ export default function TripShell() {
           <header className="trip-mobile-bar sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-3 lg:hidden" style={{ borderColor: 'var(--line)' }}>
             <button onClick={() => nav('/')} className="min-h-11 shrink-0 text-sm" style={{ color: 'var(--muted)' }}>{t('trip.back')}</button><div className="display truncate text-lg">{trip.name}</div><span className="h-11 w-11 shrink-0" data-boomi-slot aria-hidden="true" />
           </header>
-          {current.items.length > 0 && section !== 'notebook' && section !== 'more' && <nav className="trip-section-tabs flex gap-2 overflow-x-auto border-b px-4 py-3 lg:px-8" aria-label={current.label} style={{ borderColor: 'var(--line)' }}>{current.items.map((item) => <NavLink key={item.to} to={href(item.to)} className={({ isActive }) => cls('btn whitespace-nowrap text-sm no-underline', isActive ? 'btn-soft' : 'btn-ghost')} data-guide={NAV_GUIDE[item.to]}><item.icon size={16} />{item.label}</NavLink>)}</nav>}
-          <main id="trip-content" tabIndex={-1} className="trip-main px-4 py-6 lg:px-8"><SharedStatus trip={trip} /><Outlet /></main>
+          {current.items.length > 0 && current.key !== 'more' && section !== 'notebook' && <nav className="trip-section-tabs flex gap-2 overflow-x-auto border-b px-4 py-3 lg:px-8" aria-label={current.label} style={{ borderColor: 'var(--line)' }}>{current.items.map((item) => <NavLink key={item.to} to={href(item.to)} className={({ isActive }) => cls('btn whitespace-nowrap text-sm no-underline', isActive ? 'btn-soft' : 'btn-ghost')} data-guide={NAV_GUIDE[item.to]}><item.icon size={16} />{item.label}</NavLink>)}</nav>}
+          <main id="trip-content" tabIndex={-1} className="trip-main px-4 py-6 lg:px-8"><SharedStatus trip={trip} />{current.key === 'more' && section !== 'more' && <NavLink to={href('more')} className="trip-back-more mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-extrabold no-underline lg:hidden" style={{ color: 'var(--muted)' }}><ChevronLeft size={16} />{current.label}</NavLink>}<Outlet /></main>
           <nav className="trip-bottom-nav fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 gap-1 border-t px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden" style={{ background: 'var(--paper)', borderColor: 'var(--line)' }} aria-label={t('home.navigation')} data-guide="trip-nav">
             {groups.map((group) => <NavLink end key={group.key} to={href(group.key)} className={cls('flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-xs no-underline', current.key === group.key && 'btn-soft font-medium')} style={{ color: 'var(--ink)' }} aria-current={current.key === group.key ? 'page' : undefined} data-guide={NAV_GUIDE[group.key]}><group.icon size={18} />{group.label}</NavLink>)}
           </nav>

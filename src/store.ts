@@ -108,6 +108,14 @@ function sampleHotelCheckout(booking: Trip['bookings'][number]) {
   return fix && booking.name === fix.from && !booking.checkout ? { ...booking, name: fix.name, checkout: fix.checkout } : booking
 }
 
+// Sample hotels saved before the vote was grouped by city get their city (12-03).
+const SAMPLE_HOTEL_CITY: Record<string, string> = { 'sv-h1': 'Tokyo', 'sv-h2': 'Tokyo', 'sv-h3': 'Kyoto', 'sv-h4': 'Osaka' }
+
+function sampleSavedCity(item: Trip['saved'][number]) {
+  const city = SAMPLE_HOTEL_CITY[item.id]
+  return city && item.kind === 'hotel' && !item.meta?.city ? { ...item, meta: { ...item.meta, city } } : item
+}
+
 function migratePersisted(state: unknown) {
   const stored = state as Partial<AppState>
   const safeProfile = stored.profile && typeof stored.profile === 'object' ? { ...stored.profile as unknown as Record<string, unknown> } : {}
@@ -121,7 +129,7 @@ function migratePersisted(state: unknown) {
       .filter((trip) => trip.id !== 'template-bali')
       .map((trip) =>
         trip.id === 'template-gor' && trip.template ? localizeSample(oceanRoadTrip(), locale) : trip.id === 'japan-2026'
-          ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa'), bookings: trip.bookings.map(sampleHotelCheckout) }
+          ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa'), bookings: trip.bookings.map(sampleHotelCheckout), saved: trip.saved.map(sampleSavedCity) }
           : trip,
       ),
   }
@@ -526,7 +534,7 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'boomvoy-v1',
-      version: 5,
+      version: 6,
       storage: createJSONStorage(() => localStorage),
       migrate: migratePersisted,
     },

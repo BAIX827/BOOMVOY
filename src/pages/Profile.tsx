@@ -1,13 +1,9 @@
-import { CollaborationJoin } from '../CollaborationPanel'
-import { useEffect, useRef, useState } from 'react'
 import { replaceTravelData, useApp } from '../store'
 import { THEMES } from '../catalog'
 import { Label, LangSwitch } from '../ui'
 import type { ThemeId } from '../types'
-import { resolveBackend } from '../llm'
 import { useT } from '../i18n'
 import { ThemePreview } from '../ThemeDecor'
-import { acceptDownloadedSnapshot, createSyncSnapshot, downloadSnapshot, restoreLocalPhotos, uploadSnapshot, type SyncConflict } from '../syncClient'
 import { isSyncSnapshot, mergeImportedProfile } from '../syncSchema'
 import { AccountCard } from '../AccountCard'
 import boomiAvatar from '../assets/boomi_icon.png'
@@ -20,82 +16,7 @@ export default function Profile() {
   const trips = useApp((s) => s.trips)
   const setProfile = useApp((s) => s.setProfile)
   const resetDemo = useApp((s) => s.resetDemo)
-  const backend = resolveBackend(profile)
   const { t } = useT()
-  const [syncToken, setSyncToken] = useState('')
-  const [syncBusy, setSyncBusy] = useState(false)
-  const [syncStatus, setSyncStatus] = useState('')
-  const [syncConflict, setSyncConflict] = useState<SyncConflict | null>(null)
-  const syncRequest = useRef<AbortController | null>(null)
-
-  useEffect(() => () => syncRequest.current?.abort(), [])
-
-  function beginSync() {
-    syncRequest.current?.abort()
-    const controller = new AbortController()
-    syncRequest.current = controller
-    return controller
-  }
-
-  function changeSyncScope() {
-    syncRequest.current?.abort()
-    syncRequest.current = null
-    setSyncBusy(false)
-    setSyncConflict(null)
-    setSyncStatus('')
-  }
-
-  async function upload() {
-    if (!backend.ready || !syncToken.trim() || syncBusy) { setSyncStatus(t('sync.needConfig')); return }
-    const controller = beginSync()
-    setSyncBusy(true); setSyncStatus('')
-    try {
-      const result = await uploadSnapshot(backend, syncToken, createSyncSnapshot(profile, trips), controller.signal)
-      if (controller.signal.aborted) return
-      setSyncConflict(result.ok ? null : result)
-      setSyncStatus(result.ok ? t('sync.uploaded', { n: result.revision }) : t('sync.conflict', { n: result.revision }))
-    } catch {
-      if (controller.signal.aborted) return
-      setSyncStatus(t('sync.failed'))
-    } finally {
-      if (syncRequest.current === controller) syncRequest.current = null
-      if (!controller.signal.aborted) setSyncBusy(false)
-    }
-  }
-
-  async function download() {
-    if (!backend.ready || !syncToken.trim() || syncBusy) { setSyncStatus(t('sync.needConfig')); return }
-    const controller = beginSync()
-    setSyncBusy(true); setSyncStatus('')
-    try {
-      const result = syncConflict ? { ok: true as const, revision: syncConflict.revision, etag: syncConflict.etag, updatedAt: null, snapshot: syncConflict.snapshot }
-        : await downloadSnapshot(backend, syncToken, controller.signal)
-      if (controller.signal.aborted) return
-      if (!result.snapshot) {
-        acceptDownloadedSnapshot(backend, result.revision, result.etag)
-        setSyncConflict(null)
-        setSyncStatus(t('sync.empty'))
-        return
-      }
-      if (!window.confirm(t('sync.downloadConfirm'))) return
-      const current = useApp.getState()
-      const templates = current.trips.filter((trip) => trip.template)
-      replaceTravelData({
-        trips: [...restoreLocalPhotos(result.snapshot.trips, current.trips), ...templates],
-        profile: { ...current.profile, ...result.snapshot.profile, backendUrl: current.profile.backendUrl },
-      })
-      acceptDownloadedSnapshot(backend, result.revision, result.etag)
-      setSyncConflict(null)
-      setSyncStatus(t('sync.downloaded', { n: result.revision }))
-    } catch {
-      if (controller.signal.aborted) return
-      setSyncStatus(t('sync.failed'))
-    } finally {
-      if (syncRequest.current === controller) syncRequest.current = null
-      if (!controller.signal.aborted) setSyncBusy(false)
-    }
-  }
-
   function exportData() {
     const safeProfile = {
       name: profile.name,
@@ -143,7 +64,6 @@ export default function Profile() {
         <div><h1 className="k-title">{profile.name || t('profile.title')}</h1><p className="k-sub">{t('k.me.since', { n: mine.length })}</p></div>
       </header>
       <AccountCard />
-      <CollaborationJoin />
       <div className="paper mb-6 space-y-4 p-6">
         <div>
           <Label>{t('profile.language')}</Label>
@@ -204,24 +124,7 @@ export default function Profile() {
           </label>
         </div>
       </div>
-      <div className="paper mt-6 space-y-3 p-6">
-        <h2 className="display text-2xl">{t('sync.title')}</h2>
-        <details>
-          <summary className="cursor-pointer text-sm">{t('profile.apiUrl')}</summary>
-          <input className="field mt-2" aria-label={t('profile.apiUrl')} placeholder="/api" value={profile.backendUrl || ''}
-            onChange={(e) => { changeSyncScope(); setProfile({ backendUrl: e.target.value }) }} />
-        </details>
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>{t('sync.hint')}</p>
-        <label className="block space-y-2 text-sm">
-          <span>{t('sync.token')}</span>
-          <input className="field" type="password" autoComplete="off" value={syncToken} onChange={(event) => { changeSyncScope(); setSyncToken(event.target.value) }} />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn" disabled={syncBusy} onClick={() => void upload()}>{t('sync.upload')}</button>
-          <button className="btn btn-ghost" disabled={syncBusy} onClick={() => void download()}>{t('sync.download')}</button>
-        </div>
-        {syncStatus && <p role="status" className="text-sm">{syncStatus}</p>}
-      </div>
+      {/* Self-hosted backend sync lives in BackendSyncCard, hidden in the iOS App until cloud sync exists. */}
       <div className="mt-6 flex flex-wrap gap-3">
         <button className="btn btn-ghost" onClick={() => { if (window.confirm(t('profile.resetConfirm'))) resetDemo() }}>
           {t('profile.resetDemo')}

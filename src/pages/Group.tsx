@@ -1,4 +1,3 @@
-import CollaborationPanel from '../CollaborationPanel'
 import { useShared } from '../collaborationState'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -7,6 +6,7 @@ import { MEMBER_COLORS } from '../catalog'
 import type { Role } from '../types'
 import { uid } from '../lib'
 import { useT } from '../i18n'
+import { hotelCity } from '../hotelCity'
 
 export default function Group() {
   const { id } = useParams()
@@ -21,11 +21,19 @@ export default function Group() {
 
   const nextCount = Math.max(trip.travellers, trip.members.length + 1)
   const hotelVote = trip.saved.filter((s) => s.kind === 'hotel' && (s.status === 'comparing' || s.status === 'shortlisted' || s.status === 'chosen' || s.status === 'booked'))
+  // Each city is its own choice, so the votes are grouped by city in trip order.
+  const cityOrder = Array.from(new Set(trip.days.map((day) => day.city)))
+  const hotelGroups = Array.from(new Set(hotelVote.map((h) => hotelCity(h, trip))))
+    .sort((a, b) => (a ? cityOrder.indexOf(a) : 999) - (b ? cityOrder.indexOf(b) : 999))
+    .map((city) => {
+      const dayNumbers = trip.days.flatMap((day, index) => day.city === city ? [index + 1] : [])
+      const from = dayNumbers[0], to = dayNumbers[dayNumbers.length - 1]
+      return { city, days: !city || !from ? '' : from === to ? t('k.route.day', { n: from }) : t('k.route.days', { from, to }), items: hotelVote.filter((h) => hotelCity(h, trip) === city) }
+    })
 
   return (
     <div className="space-y-6">
       <h1 className="display text-4xl">{t('group.title')}</h1>
-      <CollaborationPanel trip={trip} />
       {!owner && <p className="text-sm">{t('collab.ownerOnly')}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         {trip.members.map((m) => (
@@ -90,8 +98,10 @@ export default function Group() {
         <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
           {t('group.hotelHint')}
         </p>
-        <div className="mt-4 space-y-3">
-          {hotelVote.map((h) => {
+        {hotelGroups.map((group, groupIndex) => <div key={group.city || 'other'} className={groupIndex ? 'mt-5' : 'mt-4'}>
+        <h3 className="text-xs font-black" style={{ color: 'var(--muted)' }}>{group.city || t('group.otherCity')}{group.days && ` · ${group.days}`}</h3>
+        <div className="mt-2 space-y-3">
+          {group.items.map((h) => {
             const votes = Object.values(h.votes).filter(Boolean).length
             return (
               <div key={h.id}>
@@ -116,6 +126,7 @@ export default function Group() {
             )
           })}
         </div>
+        </div>)}
       </section>
     </div>
   )

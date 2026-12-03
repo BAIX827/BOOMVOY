@@ -169,7 +169,7 @@ export default function Compare() {
           {t('compare.empty')}
         </div>
       )}
-      {editing && <SavedEditor key={editing.id} initial={editing} homeCurrency={trip.homeCurrency} open onClose={() => setEditing(undefined)} onAdd={(patch) => { updateSaved(trip.id, editing.id, patch); setEditing(undefined) }} />}
+      {editing && <SavedEditor key={editing.id} initial={editing} homeCurrency={trip.homeCurrency} cities={Array.from(new Set(trip.days.map((day) => day.city).filter(Boolean)))} open onClose={() => setEditing(undefined)} onAdd={(patch) => { updateSaved(trip.id, editing.id, patch); setEditing(undefined) }} />}
       <CreateBoard
         open={open}
         saved={trip.saved}

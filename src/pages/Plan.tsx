@@ -139,7 +139,7 @@ export default function Plan() {
           <p className="k-sub">{t('k.day.meta', { date: formatDayLong(day.date, locale), stops: places.length })}{dist.km > 0 ? t('k.day.km', { km: dist.km.toFixed(1) }) : ''}</p>
           {day.stay && <p className="k-sub"><BedDouble size={13} aria-hidden="true" /> {day.stay}</p>}
         </div>
-        <Link className="chip k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{day.weather.source === 'placeholder' ? `🌡️ ${t('wx.pending')}` : `${WEATHER[day.weather.condition].icon} ${day.weather.tMin}–${day.weather.tMax}°`}</Link>
+        <Link className="chip k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{day.weather.source === 'placeholder' ? `🌡️ ${t('wx.pending')}` : `${WEATHER[day.weather.condition].icon} ${day.weather.tMin} ~ ${day.weather.tMax}°`}</Link>
       </header>
 
       <div className="k-day-bar">
@@ -312,7 +312,7 @@ const CATEGORY_EMOJI: Record<string, [string, string]> = { 景点: ['🏯', 'bg-
 function StopThumb({ place }: { place: PlaceStop }) {
   const art = landmarkIllustration(place.name)
   if (art) return <IllustrationImg artKey={art} className="k-stop-thumb bg-mint" sizes="120px" />
-  const [emoji, tone] = CATEGORY_EMOJI[place.category] || ['📍', 'bg-sky']
+  const [emoji, tone] = /机场|空港|airport/i.test(place.name) ? ['✈️', 'bg-sky'] : CATEGORY_EMOJI[place.category] || ['📍', 'bg-sky']
   return <span className={`k-stop-thumb k-stop-emoji ${tone}`} aria-hidden="true">{emoji}</span>
 }
 
@@ -452,7 +452,7 @@ function EditPlaceBtn({ place, onPatch }: { place: PlaceStop; onPatch: (p: Parti
             </div>
             <div>
               <Label>{t('plan.duration')}</Label>
-              <TripInput className="field" type="number" min={5} max={1440} step={5} value={duration} onChange={(e) => setDuration(e.target.value)} />
+              <TripInput className="field" type="number" inputMode="decimal" min={5} max={1440} step={5} value={duration} onChange={(e) => setDuration(e.target.value)} />
             </div>
           </div>
           <div>
@@ -480,7 +480,7 @@ function EditPlaceBtn({ place, onPatch }: { place: PlaceStop; onPatch: (p: Parti
           <div className="grid grid-cols-2 gap-2">
             <div>
               <Label>{t('plan.cost')}</Label>
-              <TripInput className="field" type="number" min={0} max={1_000_000_000_000} step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} />
+              <TripInput className="field" type="number" inputMode="decimal" min={0} max={1_000_000_000_000} step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} />
             </div>
             <div>
               <Label>{t('plan.currency')}</Label>

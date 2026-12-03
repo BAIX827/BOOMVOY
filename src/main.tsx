@@ -6,6 +6,9 @@ import './index.css'
 import './field-journal.css'
 import './pocket-books.css'
 import './cute.css'
+import { watchKeyboard } from './keyboardState'
+
+watchKeyboard()
 
 window.addEventListener('error', (e) => {
   const root = document.getElementById('root')

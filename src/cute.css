@@ -80,21 +80,14 @@ html { background-color: var(--bg); }
 /* Doodles drifting in the margins */
 .k-world { position: fixed !important; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: block !important; }
 .k-world-doodle { position: absolute; width: 58px; height: 58px; }
-.k-world-1, .k-world-3, .k-world-5, .k-world-6 { display: none; }
-/* Wide screens keep two doodles in the side margins, clear of the centred content (12-03, 方案乙). */
+.k-world-doodle { display: none; }
+/* Two doodles, only where there is real margin: the centred route overview on wide screens (12-03, 方案乙).
+   Floating over full-width pages or phones they covered cards and got cut off at the screen edge. */
 .k-world-2 { top: 30%; right: 3%; transform: rotate(9deg); }
-.k-world-4 { bottom: 10%; left: calc(210px + 2%); transform: rotate(-7deg); }
+.k-world-4 { bottom: 12%; left: calc(210px + 2%); transform: rotate(-7deg); }
 @media (min-width: 1024px) {
   .k-route-head, .k-quest { margin-left: auto; margin-right: auto; }
-}
-@media (max-width: 1023px) {
-  .k-world-doodle { width: 36px; height: 36px; }
-  .k-world-2 { right: 6px; }
-  .k-world-4 { left: 6px; bottom: 14%; }
-}
-@media (max-width: 640px) {
-  .k-world-2 { right: -8px; }
-  .k-world-4 { left: -6px; }
+  body:has(.k-quest) .k-world-2, body:has(.k-quest) .k-world-4 { display: block; }
 }
 
 /* Theme pickers: live miniature of each world */
@@ -600,3 +593,7 @@ label { font-weight: 800; }
   .fp-stamp { top: 14px; right: 10px; }
   .fp-heart { top: 14px; right: 14px; }
 }
+
+/* Keyboard up: hide the bottom tab bars so they do not cover the field being typed into (keyboardState.ts). */
+.kb-open .trip-bottom-nav, .kb-open .mobile-navigation { display: none !important; }
+.trip-bottom-nav a.btn-soft { background: var(--butter) !important; color: var(--ink) !important; }

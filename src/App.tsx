@@ -6,27 +6,59 @@ import GuideCat from './GuideCat'
 import { useT } from './i18n'
 import { useApp } from './store'
 
-const Home = lazy(() => import('./pages/Home'))
-const Explore = lazy(() => import('./pages/Explore'))
-const CreateTrip = lazy(() => import('./pages/CreateTrip'))
-const Profile = lazy(() => import('./pages/Profile'))
-const Overview = lazy(() => import('./pages/Overview'))
-const Plan = lazy(() => import('./pages/Plan'))
-const MapPage = lazy(() => import('./pages/MapPage'))
-const Saved = lazy(() => import('./pages/Saved'))
-const Compare = lazy(() => import('./pages/Compare'))
-const Bookings = lazy(() => import('./pages/Bookings'))
-const Budget = lazy(() => import('./pages/Budget'))
-const Expenses = lazy(() => import('./pages/Expenses'))
-const Weather = lazy(() => import('./pages/Weather'))
-const Group = lazy(() => import('./pages/Group'))
-const Notes = lazy(() => import('./pages/Notes'))
-const Journal = lazy(() => import('./pages/Journal'))
-const Pack = lazy(() => import('./pages/Pack'))
-const NotebookPage = lazy(() => import('./pages/NotebookPage'))
-const More = lazy(() => import('./pages/More'))
-const CalendarPage = lazy(() => import('./pages/CalendarPage'))
-const Share = lazy(() => import('./pages/Share'))
+const loadHome = () => import('./pages/Home')
+const Home = lazy(loadHome)
+const loadExplore = () => import('./pages/Explore')
+const Explore = lazy(loadExplore)
+const loadCreateTrip = () => import('./pages/CreateTrip')
+const CreateTrip = lazy(loadCreateTrip)
+const loadProfile = () => import('./pages/Profile')
+const Profile = lazy(loadProfile)
+const loadOverview = () => import('./pages/Overview')
+const Overview = lazy(loadOverview)
+const loadPlan = () => import('./pages/Plan')
+const Plan = lazy(loadPlan)
+const loadMapPage = () => import('./pages/MapPage')
+const MapPage = lazy(loadMapPage)
+const loadSaved = () => import('./pages/Saved')
+const Saved = lazy(loadSaved)
+const loadCompare = () => import('./pages/Compare')
+const Compare = lazy(loadCompare)
+const loadBookings = () => import('./pages/Bookings')
+const Bookings = lazy(loadBookings)
+const loadBudget = () => import('./pages/Budget')
+const Budget = lazy(loadBudget)
+const loadExpenses = () => import('./pages/Expenses')
+const Expenses = lazy(loadExpenses)
+const loadWeather = () => import('./pages/Weather')
+const Weather = lazy(loadWeather)
+const loadGroup = () => import('./pages/Group')
+const Group = lazy(loadGroup)
+const loadNotes = () => import('./pages/Notes')
+const Notes = lazy(loadNotes)
+const loadJournal = () => import('./pages/Journal')
+const Journal = lazy(loadJournal)
+const loadPack = () => import('./pages/Pack')
+const Pack = lazy(loadPack)
+const loadNotebookPage = () => import('./pages/NotebookPage')
+const NotebookPage = lazy(loadNotebookPage)
+const loadMore = () => import('./pages/More')
+const More = lazy(loadMore)
+const loadCalendarPage = () => import('./pages/CalendarPage')
+const CalendarPage = lazy(loadCalendarPage)
+const loadShare = () => import('./pages/Share')
+const Share = lazy(loadShare)
+
+// Route chunks load lazily, which left iPad taps waiting 1–3 s on the first visit to each page.
+// Fetch them all once the first screen is up, so later navigation is instant.
+const ROUTE_CHUNKS = [loadHome, loadExplore, loadCreateTrip, loadProfile, loadOverview, loadPlan, loadMapPage, loadSaved, loadCompare, loadBookings, loadBudget, loadExpenses, loadWeather, loadGroup, loadNotes, loadJournal, loadPack, loadNotebookPage, loadMore, loadCalendarPage, loadShare]
+function PreloadRoutes() {
+  useEffect(() => {
+    const timer = window.setTimeout(() => { for (const load of ROUTE_CHUNKS) void load().catch(() => undefined) }, 800)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return null
+}
 
 function LocaleDoc() {
   const { locale, t } = useT()
@@ -61,6 +93,7 @@ export default function App() {
       <LocaleDoc />
       <ThemeDoc />
       <PagePosition />
+      <PreloadRoutes />
       <GuideCat>
         <Suspense fallback={<RouteLoading />}>
           <Routes>

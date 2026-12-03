@@ -73,12 +73,12 @@ export default function Weather() {
               </div>
               <div className="text-right">
                 <div className="display text-2xl">
-                  {d.weather.source === 'placeholder' ? '—' : `${d.weather.tMin}–${d.weather.tMax}°C`}
+                  {d.weather.source === 'placeholder' ? '—' : `${d.weather.tMin} ~ ${d.weather.tMax}°C`}
                 </div>
-                <div className="text-sm">{weatherCompact(d.weather, t)}</div>
+                <div className="text-sm">{weatherCompact(d.weather, t, false)}</div>
               </div>
             </div>
-            <p className="mt-2 text-sm">{weatherBlurb(d.weather, t)}</p>
+            {d.weather.source === 'placeholder' && <p className="mt-2 text-sm">{weatherBlurb(d.weather, t)}</p>}
             <Link className="btn btn-ghost mt-3 text-sm no-underline" to={href('plan', d.id)}>{t('journey.editDay')}</Link>
             <div className="mt-3 flex flex-wrap gap-2 text-sm">
               <span className="chip">{t('wx.plan', { plan: d.activePlan })}</span>

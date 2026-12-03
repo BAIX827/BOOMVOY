@@ -460,7 +460,7 @@ const zh = {
   'pack.backToOut': '切回出发清单',
   'pack.byCat': '按类别',
   'pack.byBag': '按行李',
-  'pack.weatherLine': '{n} 天 · {min}°–{max}° · 按天数配量',
+  'pack.weatherLine': '{n} 天 · {min}° ~ {max}° · 按天数配量',
   'pack.weeklyLaundry': '长途按一周换洗',
   'pack.refreshSuggestions': '更新智能清单',
   'pack.tips': '坐飞机：托运注意',
@@ -682,8 +682,8 @@ const zh = {
   'wx.keepA': '保持原计划',
   'wx.reorder': '自动重排建议',
   'wx.apply': '应用调整',
-  'wx.seasonal': '远期按去年同期估算：{min}–{max}°C，降水约 {mm} mm',
-  'wx.forecast': '预报 {min}–{max}°C，降雨概率 {rain}%',
+  'wx.seasonal': '远期按去年同期估算：{min} ~ {max}°C，降水约 {mm} mm',
+  'wx.forecast': '预报 {min} ~ {max}°C，降雨概率 {rain}%',
   'wx.placeholder': '创建后可按目的地调整天气',
   'wx.cityFail': '城市定位失败',
   'wx.noCity': '找不到 {city}',
@@ -1251,7 +1251,7 @@ const en: Record<keyof typeof zh, string> = {
   'pack.backToOut': 'Back to the outbound list',
   'pack.byCat': 'By category',
   'pack.byBag': 'By bag',
-  'pack.weatherLine': '{n} days · {min}°–{max}° · quantities by trip length',
+  'pack.weatherLine': '{n} days · {min}° ~ {max}° · quantities by trip length',
   'pack.weeklyLaundry': 'One-week laundry cycle',
   'pack.refreshSuggestions': 'Update smart list',
   'pack.tips': 'Flying: hold restrictions',
@@ -1473,8 +1473,8 @@ const en: Record<keyof typeof zh, string> = {
   'wx.keepA': 'Keep original',
   'wx.reorder': 'Suggested reorder',
   'wx.apply': 'Apply changes',
-  'wx.seasonal': 'Far-date analog from last year: {min}–{max}°C, about {mm} mm rain',
-  'wx.forecast': 'Forecast {min}–{max}°C, {rain}% chance of rain',
+  'wx.seasonal': 'Far-date analog from last year: {min} ~ {max}°C, about {mm} mm rain',
+  'wx.forecast': 'Forecast {min} ~ {max}°C, {rain}% chance of rain',
   'wx.placeholder': 'Weather can be refined after you set a destination',
   'wx.cityFail': 'Couldn’t locate the city',
   'wx.noCity': 'Couldn’t find {city}',
@@ -1701,10 +1701,10 @@ export function weatherBlurb(snap: WeatherSnap, tFn: TFn) {
   return snap.summary
 }
 
-export function weatherCompact(snap: WeatherSnap, tFn: TFn) {
+export function weatherCompact(snap: WeatherSnap, tFn: TFn, withTemp = true) {
   if (snap.source === 'placeholder') return tFn('wx.pending')
   const source = tFn(snap.source === 'seasonal' ? 'wx.reference' : snap.source === 'archive' ? 'wx.history' : snap.source === 'forecast' ? 'wx.forecastLabel' : 'wx.sourceUnknown')
   const detail = snap.source === 'forecast' && snap.rainProbKnown !== false ? tFn('wx.rain', { n: snap.rainProb })
     : snap.precipMm !== undefined ? tFn('wx.precipitation', { mm: snap.precipMm }) : ''
-  return `${source} · ${snap.tMin}–${snap.tMax}°C${detail ? ` · ${detail}` : ''}`
+  return [source, withTemp ? `${snap.tMin} ~ ${snap.tMax}°C` : '', detail].filter(Boolean).join(' · ')
 }

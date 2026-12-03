@@ -209,7 +209,7 @@ function AddExpense({
       <div className="space-y-3">
         <TripInput className="field" maxLength={20_000} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="grid grid-cols-2 gap-2">
-          <TripInput className="field" type="number" min={0} max={MAX_AMOUNT} step="0.01" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+          <TripInput className="field" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
           <TripSelect className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {Array.from(new Set([homeCurrency, 'AUD', 'JPY', 'USD', 'CNY', 'EUR', 'IDR'])).map((c) => (
               <option key={c}>{c}</option>
@@ -219,7 +219,7 @@ function AddExpense({
         {needsRate && (
           <div>
             <Label>{t('aa.rate', { from: currency, to: homeCurrency })}</Label>
-            <TripInput className="field" type="number" min="0.000001" max={1_000_000} step="0.000001" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t('aa.ratePh')} />
+            <TripInput className="field" type="number" inputMode="decimal" min="0.000001" max={1_000_000} step="0.000001" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t('aa.ratePh')} />
             {autoRate.status !== 'idle' && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{autoRate.status === 'loading' ? t('rate.loading') : autoRate.status === 'auto' ? t('rate.auto', { date: autoRate.date || '' }) : t('rate.failed')}</p>}
             {Number(rate) > 0 && Number(rate) <= 1_000_000 && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{currency} {amount.toLocaleString()} ≈ {money(amount * Number(rate), homeCurrency)}</p>}
           </div>
@@ -272,7 +272,7 @@ function AddExpense({
               {members.map((member) => (
                 <label key={member.id} className="flex items-center justify-between gap-3 text-sm">
                   <span>{member.name}</span>
-                  <TripInput className="field w-32" type="number" min={0} max={MAX_AMOUNT} step="0.01" value={shares[member.id] || ''} onChange={(e) => setShares((current) => ({ ...current, [member.id]: Number(e.target.value) }))} />
+                  <TripInput className="field w-32" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" value={shares[member.id] || ''} onChange={(e) => setShares((current) => ({ ...current, [member.id]: Number(e.target.value) }))} />
                 </label>
               ))}
             </div>

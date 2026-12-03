@@ -32,6 +32,8 @@ export default function CreateTrip() {
   const { t } = useT()
   const [params, setParams] = useSearchParams()
   const [step, setStep] = useState(0)
+  // Each step opens at its top; the long first step used to leave step 2 scrolled half way down.
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [step])
   const [name, setName] = useState('')
   const [origin, setOrigin] = useState(profile.homeCity)
   const [dest, setDest] = useState(() => (params.get('destination') || '').slice(0, 200))
@@ -63,7 +65,7 @@ export default function CreateTrip() {
   function submit() {
     if (memberNames.length > people) { setError(t('members.tooMany', { named: memberNames.length })); setStep(2); return }
     const id = createTrip({
-      name: name || destinations[0] || t('create.untitled'),
+      name: name || (destinations.length > 1 ? `${destinations[0]} → ${destinations[destinations.length - 1]}` : destinations[0]) || t('create.untitled'),
       origin,
       destinations: destinations.length ? destinations : [origin],
       startDate,
@@ -183,7 +185,7 @@ export default function CreateTrip() {
                       <span className="flex items-center gap-2 text-sm">
                         <input
                           className="field w-20"
-                          type="number"
+                          type="number" inputMode="decimal"
                           min={1}
                           value={destinationDays[i] ?? 1}
                           onChange={(e) => setDestinationDays((days) => days.map((n, x) => (x === i ? Number(e.target.value) : n)))}
@@ -204,7 +206,7 @@ export default function CreateTrip() {
           <div className="space-y-4">
             <div>
               <Label>{t('create.people')}</Label>
-              <input className="field" type="number" min={1} max={100} step={1} value={people} onChange={(e) => setPeople(Number(e.target.value))} />
+              <input className="field" type="number" inputMode="decimal" min={1} max={100} step={1} value={people} onChange={(e) => setPeople(Number(e.target.value))} />
             </div>
             <div>
               <Label>{t('create.members')}</Label>
@@ -213,7 +215,7 @@ export default function CreateTrip() {
             </div>
             <div>
               <Label>{t('create.budget', { currency: profile.homeCurrency })}</Label>
-              <input className="field" type="number" min={0} max={1_000_000_000_000} step="0.01" value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+              <input className="field" type="number" inputMode="decimal" min={0} max={1_000_000_000_000} step="0.01" value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
               {Number.isFinite(budget) && budget > 0 && Number.isInteger(people) && people > 0 && <p className="mt-2 text-xs" role="status" style={{ color: 'var(--muted)' }}>{t('create.budgetTotal', { money: money(budget * people, profile.homeCurrency), n: people })}</p>}
             </div>
           </div>

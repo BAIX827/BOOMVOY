@@ -53,7 +53,7 @@ export default function Notebook({ trip, compact = false }: { trip: Trip; compac
     </div>
     <div id={`${compact ? 'preview' : 'full'}-notebook-content`} className="notebook-content" role="tabpanel" tabIndex={0} aria-labelledby={`${compact ? 'preview' : 'full'}-tab-${tab}`}>
       {tab === 'checklist' && <>
-        <div className="notebook-section-title"><Briefcase size={17} /><h3>{compact ? t('notebook.packing') : t(packing?.phase === 'back' ? 'pack.backTitle' : 'pack.outTitle')}</h3></div>
+        <div className="notebook-section-title"><Briefcase size={17} /><h3>{t(packing?.phase === 'back' ? 'pack.backTitle' : 'pack.outTitle')}</h3></div>
         <p className="notebook-caption">{packing ? t('notebook.packed', { done: packed, total: packing.items.length }) : t('notebook.noPacking')}</p>
         <Link className="notebook-link" to={`/trip/${trip.id}/${compact ? 'notebook?tab=checklist' : 'pack'}`}>{t('notebook.managePacking')}<ArrowRight size={16} /></Link>
         <div className="notebook-checks">{compact ? packing?.items.slice(0, 5).map(packingRow) : PACK_CATS.map((category) => {

@@ -20,7 +20,7 @@ export default function Budget() {
 
   return (
     <div className="space-y-5">
-      <h1 className="display text-4xl">{t('budget.title')}</h1>
+      <h1 className="display text-4xl">{t('budget.title')} <span className="text-base font-bold" style={{ color: 'var(--muted)' }}>{trip.homeCurrency}</span></h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label={t('budget.est')} value={money(tot.estimated, trip.homeCurrency)} />
         <Stat label={t('budget.booked')} value={money(tot.booked, trip.homeCurrency)} />
@@ -52,7 +52,7 @@ export default function Budget() {
                   <span className="mb-1 block text-[11px] uppercase tracking-wider" style={{ color: 'var(--muted)' }}>{t('budget.est')}</span>
                   <TripInput
                     className="field"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min={0}
                     max={1_000_000_000_000}
                     step="0.01"

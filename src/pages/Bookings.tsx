@@ -247,7 +247,7 @@ function AddBooking({
         {kind === 'hotel' && <label className="block space-y-2 text-sm"><span>{t('decision.checkout')}</span><TripInput className="field" type="date" value={checkout} onChange={(event) => setCheckout(event.target.value)} /></label>}
         <TripInput className="field" maxLength={MAX_TEXT_LENGTH} placeholder={t('book.confirmation')} value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
         <div className="grid grid-cols-2 gap-2">
-          <TripInput className="field" type="number" min={0} max={MAX_AMOUNT} step="0.01" placeholder={t('book.cost')} value={cost} onChange={(e) => setCost(e.target.value)} />
+          <TripInput className="field" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" placeholder={t('book.cost')} value={cost} onChange={(e) => setCost(e.target.value)} />
           <TripSelect className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {['AUD', 'CNY', 'USD', 'JPY', 'EUR', 'IDR'].map((value) => <option key={value}>{value}</option>)}
           </TripSelect>
@@ -255,7 +255,7 @@ function AddBooking({
         {needsRate && (
           <div>
             <Label>{t('aa.rate', { from: currency, to: homeCurrency })}</Label>
-            <TripInput className="field" type="number" min="0.000001" max={MAX_EXCHANGE_RATE} step="0.000001" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t('aa.ratePh')} />
+            <TripInput className="field" type="number" inputMode="decimal" min="0.000001" max={MAX_EXCHANGE_RATE} step="0.000001" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t('aa.ratePh')} />
             {autoRate.status !== 'idle' && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{autoRate.status === 'loading' ? t('rate.loading') : autoRate.status === 'auto' ? t('rate.auto', { date: autoRate.date || '' }) : t('rate.failed')}</p>}
             {Number(rate) > 0 && <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>{currency} {Number(cost).toLocaleString()} ≈ {money(Number(cost) * Number(rate), homeCurrency)}</p>}
           </div>

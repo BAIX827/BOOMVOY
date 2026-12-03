@@ -1,6 +1,6 @@
 import { SharedStatus } from './CollaborationPanel'
 import { useSharedTrip } from './useSharedTrip'
-import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BookOpen, ChevronLeft, Briefcase, Camera, CloudSun, Compass, LayoutGrid, Map, MoreHorizontal, NotebookPen, Receipt, Settings2, Share2, Users, Wallet, PiggyBank, CalendarDays } from 'lucide-react'
 import { useApp, useTrip } from './store'
 import { cls, formatRange } from './lib'
@@ -12,6 +12,7 @@ import { useTripContext } from './useTripContext'
 import { TRIP_NAVIGATION, tripNavigationGroup } from './tripNavigation'
 
 const NAV_GUIDE: Record<string, string> = { '': 'nav-overview', plan: 'nav-plan', notebook: 'nav-journal', pack: 'nav-pack', map: 'nav-map', journal: 'nav-journal', compare: 'nav-compare', weather: 'nav-weather' }
+const NOTEBOOK_TAB: Record<string, string> = { pack: 'checklist', bookings: 'tickets', journal: 'notes' }
 const PRIMARY_ICONS = { overview: LayoutGrid, plan: Map, notebook: BookOpen, more: MoreHorizontal }
 const SECTION_ITEMS: Record<string, { label: string; icon: typeof Map }> = {
   plan: { label: 'journey.timeline', icon: BookOpen }, map: { label: 'trip.map', icon: Map },
@@ -35,7 +36,9 @@ export default function TripShell() {
   const section = location.pathname.split('/')[3] || ''
   const current = groups.find((group) => group.key === tripNavigationGroup(section).key)!
   // The notebook page switches checklist / tickets / notes in place; light up the matching sidebar entry.
-  const notebookItem = section === 'notebook' ? ({ checklist: 'pack', tickets: 'bookings', notes: 'journal' } as Record<string, string>)[new URLSearchParams(location.search).get('tab') || 'checklist'] : undefined
+  const notebookItem = section === 'notebook' ? ({ checklist: 'pack', tickets: 'bookings', notes: 'journal' } as Record<string, string>)[new URLSearchParams(location.search).get('tab') || 'checklist'] : section
+  // On wide screens the sidebar is the notebook's only switcher (its in-page tabs are hidden), so it opens the notebook tabs.
+  const sidebarHref = (to: string) => NOTEBOOK_TAB[to] && trip ? `/trip/${trip.id}/notebook?tab=${NOTEBOOK_TAB[to]}` : href(to)
   if (!trip) return <div className="p-10 text-center"><p>{t('trip.notFound')}</p><button className="btn mt-4" onClick={() => nav('/')}>{t('trip.backHome')}</button></div>
   return (
     <div className={`theme-${trip.theme} relative isolate min-h-screen overflow-x-clip`}>
@@ -48,7 +51,7 @@ export default function TripShell() {
           <nav className="trip-sidebar-nav flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" aria-label={t('home.navigation')} data-guide="trip-nav">
             {groups.map((group) => <div key={group.key}>
               <NavLink end to={href(group.key)} className={cls('flex items-center gap-3 rounded-xl px-3 py-3 text-sm no-underline', current.key === group.key && 'btn-soft font-medium')} style={{ color: 'var(--ink)' }} data-guide={NAV_GUIDE[group.key]} aria-current={current.key === group.key ? 'page' : undefined}><group.icon size={18} />{group.label}</NavLink>
-              {current.key === group.key && group.items.length > 0 && <div className="mt-1 ml-5 space-y-1 border-l pl-2" style={{ borderColor: 'var(--line)' }}>{group.items.map((item) => <NavLink key={item.to} to={href(item.to)} className={({ isActive }) => cls('block rounded-lg px-3 py-2 text-sm no-underline', (isActive || notebookItem === item.to) && 'btn-soft font-medium')} style={{ color: 'var(--ink)' }} data-guide={item.to !== group.key ? NAV_GUIDE[item.to] : undefined}>{item.label}</NavLink>)}</div>}
+              {current.key === group.key && group.items.length > 0 && <div className="mt-1 ml-5 space-y-1 border-l pl-2" style={{ borderColor: 'var(--line)' }}>{group.items.map((item) => <Link key={item.to} to={sidebarHref(item.to)} aria-current={notebookItem === item.to ? 'page' : undefined} className={cls('block rounded-lg px-3 py-2 text-sm no-underline', notebookItem === item.to && 'btn-soft font-medium')} style={{ color: 'var(--ink)' }} data-guide={item.to !== group.key ? NAV_GUIDE[item.to] : undefined}>{item.label}</Link>)}</div>}
             </div>)}
           </nav>
           <span className="trip-boomi-slot" data-boomi-slot aria-hidden="true" />
@@ -61,7 +64,7 @@ export default function TripShell() {
           {current.items.length > 0 && current.key !== 'more' && section !== 'notebook' && <nav className="trip-section-tabs flex gap-2 overflow-x-auto border-b px-4 py-3 lg:hidden" aria-label={current.label} style={{ borderColor: 'var(--line)' }}>{current.items.map((item) => <NavLink key={item.to} to={href(item.to)} className={({ isActive }) => cls('btn whitespace-nowrap text-sm no-underline', isActive ? 'btn-soft' : 'btn-ghost')} data-guide={NAV_GUIDE[item.to]}><item.icon size={16} />{item.label}</NavLink>)}</nav>}
           <main id="trip-content" tabIndex={-1} className="trip-main px-4 py-6 lg:px-8"><SharedStatus trip={trip} />{current.key === 'more' && section !== 'more' && <NavLink to={href('more')} className="trip-back-more mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-extrabold no-underline lg:hidden" style={{ color: 'var(--muted)' }}><ChevronLeft size={16} />{current.label}</NavLink>}<Outlet /></main>
           <nav className="trip-bottom-nav fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 gap-1 border-t px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden" style={{ background: 'var(--paper)', borderColor: 'var(--line)' }} aria-label={t('home.navigation')} data-guide="trip-nav">
-            {groups.map((group) => <NavLink end key={group.key} to={href(group.key)} className={cls('flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-xs no-underline', current.key === group.key && 'btn-soft font-medium')} style={{ color: 'var(--ink)' }} aria-current={current.key === group.key ? 'page' : undefined} data-guide={NAV_GUIDE[group.key]}><group.icon size={18} />{group.label}</NavLink>)}
+            {groups.map((group) => <NavLink end key={group.key} to={href(group.key)} className={cls('flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-xs no-underline', current.key === group.key && 'is-current font-medium')} style={{ color: 'var(--ink)' }} aria-current={current.key === group.key ? 'page' : undefined} data-guide={NAV_GUIDE[group.key]}><group.icon size={18} />{group.label}</NavLink>)}
           </nav>
         </div>
       </div>

@@ -445,7 +445,8 @@ label { font-weight: 800; }
 .app-header, .trip-mobile-bar { background: var(--header-bg) !important; border-bottom: 2px solid rgb(59 47 42 / .12) !important; }
 .k-ground { display: none; }
 /* Every page ends in its theme's scene: dessert shelf / seaside / forest hills. */
-.app-main::after, .trip-main::after { content: ""; display: block; height: 100px; margin: 28px -16px 0; background: var(--ground) repeat-x left bottom; pointer-events: none; }
+/* Theme ground strip removed 12-03: 老大 chose two doodles only, and it showed a seam on iPad. */
+.app-main::after, .trip-main::after { content: none; display: block; height: 100px; margin: 28px -16px 0; background: var(--ground) repeat-x left bottom; pointer-events: none; }
 @media (min-width: 1024px) { .trip-main::after { margin-left: -32px; margin-right: -32px; } }
 .k-feature { background-image: var(--feature-pattern); background-size: var(--feature-size); }
 .k-quest-path path { stroke: var(--path-color); stroke-dasharray: var(--path-dash); stroke-width: var(--path-width); }
@@ -596,4 +597,7 @@ label { font-weight: 800; }
 
 /* Keyboard up: hide the bottom tab bars so they do not cover the field being typed into (keyboardState.ts). */
 .kb-open .trip-bottom-nav, .kb-open .mobile-navigation { display: none !important; }
-.trip-bottom-nav a.btn-soft { background: var(--butter) !important; color: var(--ink) !important; }
+/* Sub-pages of a tab (路线 under 行程, 天气 under 更多) light their tab exactly like the tab's own page. */
+.trip-bottom-nav a.is-current { background: var(--butter) !important; color: var(--ink) !important; }
+/* Wide screens switch the notebook from the sidebar only. */
+@media (min-width: 1024px) { .notebook-page .notebook-tabs { display: none !important; } .notebook-page .notebook-content { margin-top: 18px; } }

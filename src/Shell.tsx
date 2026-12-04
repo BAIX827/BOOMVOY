@@ -43,7 +43,10 @@ export default function Shell() {
               </NavLink>
             ))}
           </nav>
-          {pathname !== '/' && <span className="global-boomi-slot" data-boomi-slot aria-hidden="true" />}
+          {/* 首页 Boomi 在问候气泡里；这里仍留同宽占位，导航位置不跳 */}
+          {pathname !== '/'
+            ? <span className="global-boomi-slot" data-boomi-slot aria-hidden="true" />
+            : <span className="global-boomi-slot hidden md:block" aria-hidden="true" />}
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className="app-main relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-2">

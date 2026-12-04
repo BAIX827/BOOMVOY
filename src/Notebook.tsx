@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, Briefcase, Check, Receipt } from 'lucide-react'
 import type { PackItem, Trip } from './types'
@@ -23,7 +23,9 @@ export default function Notebook({ trip, compact = false }: { trip: Trip; compac
   const requested = params.get('tab') as NotebookTab
   const tab = compact ? previewTab : tabs.includes(requested) ? requested : 'checklist'
   const updateTrip = useApp((state) => state.updateTrip)
-  const packing = trip.packing
+  // 总览预览里清单还没建时，先按默认清单显示，和打开后的数量一致
+  const draftPacking = useMemo(() => trip.packing ? undefined : emptyPacking(trip), [trip])
+  const packing = trip.packing ?? draftPacking
   useEffect(() => {
     if (!compact && tab === 'checklist' && !trip.packing) updateTrip(trip.id, { packing: emptyPacking(trip) })
   }, [compact, tab, trip.id, trip.packing, updateTrip])

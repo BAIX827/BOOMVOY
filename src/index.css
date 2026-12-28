@@ -355,7 +355,7 @@ header.sticky {
   border-radius: 18px;
   border: 1px solid var(--line);
   background:
-    linear-gradient(165deg, var(--ink) 0 42%, var(--paper) 42%);
+    linear-gradient(176deg, var(--ink) 0 98px, var(--paper) 98px);
   box-shadow: 0 14px 32px -22px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 

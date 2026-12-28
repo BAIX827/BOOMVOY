@@ -96,7 +96,7 @@ export default function Group() {
       <section className="paper p-5">
         <h2 className="display text-2xl">{t('group.hotel')}</h2>
         <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-          {t('group.hotelHint')}
+          {t(hotelGroups.length ? 'group.hotelHint' : 'group.hotelEmpty')}
         </p>
         {hotelGroups.map((group, groupIndex) => <div key={group.city || 'other'} className={groupIndex ? 'mt-5' : 'mt-4'}>
         <h3 className="text-xs font-black" style={{ color: 'var(--muted)' }}>{group.city || t('group.otherCity')}{group.days && ` · ${group.days}`}</h3>

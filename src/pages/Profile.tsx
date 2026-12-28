@@ -1,4 +1,5 @@
 import { replaceTravelData, useApp } from '../store'
+import { currencyOptions } from '../lib'
 import { saveFile } from '../saveFile'
 import { THEMES } from '../catalog'
 import { Label, LangSwitch } from '../ui'
@@ -39,14 +40,16 @@ export default function Profile() {
       const importedProfile = mergeImportedProfile(sharedTrip ? undefined : data.profile, profile)
       const snapshot: unknown = { schemaVersion: 1, profile: importedProfile, trips: data.trips }
       if (!isSyncSnapshot(snapshot, { allowLocalFields: true })) throw new Error('invalid')
+      const added = sharedTrip ? snapshot.trips.filter((trip) => !trips.some((existing) => existing.id === trip.id)) : snapshot.trips
+      if (sharedTrip && !added.length) { window.alert(t('profile.importExists')); return }
       replaceTravelData({
-        trips: sharedTrip ? [...trips, ...snapshot.trips.filter((trip) => !trips.some((existing) => existing.id === trip.id))] : snapshot.trips,
+        trips: sharedTrip ? [...trips, ...added] : added,
         profile: {
           ...profile,
           ...snapshot.profile,
         },
       })
-      window.alert(t('profile.importDone', { n: sharedTrip ? snapshot.trips.filter((trip) => !trips.some((existing) => existing.id === trip.id)).length : snapshot.trips.length }))
+      window.alert(t('profile.importDone', { n: added.length }))
     } catch {
       window.alert(t('profile.importFail'))
     }
@@ -78,7 +81,7 @@ export default function Profile() {
         <div>
           <Label>{t('profile.currency')}</Label>
           <select className="field" value={profile.homeCurrency} onChange={(e) => setProfile({ homeCurrency: e.target.value })}>
-            {['AUD', 'CNY', 'USD', 'JPY', 'EUR'].map((c) => (
+            {currencyOptions().map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>

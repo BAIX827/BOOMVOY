@@ -8,7 +8,7 @@ import ScheduleSaved from '../ScheduleSaved'
 import { Link } from 'react-router-dom'
 import { useTripContext } from '../useTripContext'
 import { Label, Modal, PopMenu, toneBg } from '../ui'
-import { money, safeWebUrl } from '../lib'
+import { currencyOptions, money, safeWebUrl } from '../lib'
 import { kindLabel, statusLabel, useT } from '../i18n'
 import { STATUS } from '../catalog'
 
@@ -219,7 +219,7 @@ export function SavedEditor({
         <TripInput className="field" maxLength={MAX_TEXT_LENGTH} placeholder={t('saved.name')} value={name} onChange={(e) => setName(e.target.value)} />
         <TripInput className="field" maxLength={MAX_TEXT_LENGTH} placeholder={t('saved.extra')} value={subtitle} onChange={(e) => setSubtitle(e.target.value)} />
         <TripInput className="field" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" placeholder={t('saved.pricePh')} value={price} onChange={(e) => setPrice(e.target.value)} />
-        <label className="block text-sm">{t('saved.currency')}<TripSelect className="field mt-1" value={currency} onChange={(e) => setCurrency(e.target.value)}>{Array.from(new Set([homeCurrency, 'AUD', 'JPY', 'USD', 'CNY', 'EUR', 'IDR'])).map((value) => <option key={value}>{value}</option>)}</TripSelect></label>
+        <label className="block text-sm">{t('saved.currency')}<TripSelect className="field mt-1" value={currency} onChange={(e) => setCurrency(e.target.value)}>{currencyOptions(homeCurrency, currency).map((value) => <option key={value}>{value}</option>)}</TripSelect></label>
         {kind === 'hotel' && <div className="space-y-3">{!!cities?.length && <label className="block text-sm">{t('saved.city')}<TripSelect className="field mt-1" value={meta.city || ''} onChange={(e) => setMeta({ ...meta, city: e.target.value })}><option value="">{t('group.otherCity')}</option>{cities.map((city) => <option key={city} value={city}>{city}</option>)}</TripSelect></label>}<label className="block text-sm">{t('saved.priceBasis')}<TripSelect className="field mt-1" value={meta.priceBasis || 'total'} onChange={(e) => setMeta({ ...meta, priceBasis: e.target.value })}><option value="total">{t('saved.totalPrice')}</option><option value="night">{t('saved.nightPrice')}</option></TripSelect></label><p className="text-sm">{t('saved.manualFacts')} · {t('saved.metaHint')}</p>{['breakfast', 'parking', 'cancel', 'size'].map((key) => <label key={key} className="block text-sm">{t('compare.' + (key === 'size' ? 'room' : key))}<TripInput className="field mt-1" maxLength={20000} value={meta[key] || ''} onChange={(e) => setMeta({ ...meta, [key]: e.target.value })} /></label>)}</div>}
         <TripInput className="field" type="url" maxLength={4096} placeholder={t('saved.urlPh')} value={url} onChange={(e) => setUrl(e.target.value)} />
         <TripTextarea className="field" maxLength={MAX_TEXT_LENGTH} placeholder={t('saved.notesPh')} value={notes} onChange={(e) => setNotes(e.target.value)} />

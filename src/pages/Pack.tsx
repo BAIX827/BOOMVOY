@@ -115,7 +115,7 @@ export default function Pack() {
       </div>
 
       <div className="paper flex items-center justify-between gap-3 px-4">
-        <span className="k-sub">{t('pack.weatherLine', { n: days, min: wx.tMin, max: wx.tMax })}</span>
+        <span className="k-sub">{wx.known ? t('pack.weatherLine', { n: days, min: wx.tMin, max: wx.tMax }) : t('pack.weatherPending', { n: days })}</span>
         <TripButton className="link-btn" onClick={() => save(applyPackingSuggestions(currentTrip, list))}>{t('pack.refreshSuggestions')}</TripButton>
       </div>
 

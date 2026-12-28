@@ -22,7 +22,7 @@ import type {
 import { emptyBudget, japanTrip, oceanRoadTrip } from './data'
 import { localizeSample, SAMPLE_TRIP_IDS } from './sampleI18n'
 import { emptyPacking } from './packing'
-import { cityForDay, copyJSON, eachDate, uid } from './lib'
+import { cityForDay, copyJSON, eachDate, toISODate, uid } from './lib'
 import { hasTravelRecord, planFingerprint, prepareRecommendation, type RecommendationApplyResult, type RecommendationMode, type RecommendationUndo } from './recommendationApplication'
 import { selectDecision } from './decisionSelection'
 import type { DecisionCandidate, DecisionPreferences } from './decisionTypes'
@@ -91,8 +91,24 @@ interface AppState {
   resetDemo: () => void
 }
 
+/** A new stop goes in time order: before the first stop that starts later, else at the end. */
+export function insertByTime(places: PlaceStop[], place: PlaceStop) {
+  const { time } = place
+  const at = time ? places.findIndex((other) => Boolean(other.time && other.time > time)) : -1
+  return at < 0 ? [...places, place] : [...places.slice(0, at), place, ...places.slice(at)]
+}
+
+/** The sample trip is written for 25 Sept 2026; a fresh install gets the next one that has not started yet. */
+export function upcomingSample(trip: Trip, today = toISODate(new Date())): Trip {
+  let year = Number(today.slice(0, 4))
+  if (`${year}${trip.startDate.slice(4)}` < today) year++
+  if (year <= 2026) return trip
+  const moved = JSON.parse(JSON.stringify(trip).replace(/"2026-(09-2[5-9]|09-30|10-\d\d)/g, `"${year}-$1`)) as Trip
+  return { ...moved, name: trip.name.replace('2026', String(year)) }
+}
+
 function seed(locale?: string): Trip[] {
-  return [localizeSample(japanTrip(), locale), localizeSample(oceanRoadTrip(), locale)]
+  return [localizeSample(upcomingSample(japanTrip()), locale), localizeSample(oceanRoadTrip(), locale)]
 }
 
 // Older copies of the sample wrote the nights into the hotel name (「× 3」) with no check-out date,
@@ -147,7 +163,7 @@ export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
       profile: {
-        name: 'Ari',
+        name: '',
         homeCity: 'Melbourne',
         homeCurrency: 'AUD',
         themePref: 'auto',
@@ -292,7 +308,7 @@ export const useApp = create<AppState>()(
           trips: patchTrip(get().trips, tripId, (t) =>
             patchDay(t, dayId, (d) => {
               const key = plan === 'A' ? 'planA' : 'planB'
-              return { ...d, [key]: [...d[key], { ...place, id }] }
+              return { ...d, [key]: insertByTime(d[key], { ...place, id }) }
             }),
           ),
         })
@@ -321,7 +337,7 @@ export const useApp = create<AppState>()(
         if (duplicate) return duplicate.id
         const id = uid()
         const place: PlaceStop = { id, sourceSavedId: savedId, name: saved.name, time, category: saved.kind === 'restaurant' ? '餐饮' : saved.kind === 'souvenir' ? '购物' : saved.kind === 'activity' ? '活动' : '景点', setting: saved.kind === 'restaurant' ? 'indoor' : 'mixed', notes: saved.notes, transportToNext: day.transportMode, cost: saved.price ? { ...saved.price, status: 'estimated' } : undefined }
-        set({ trips: patchTrip(get().trips, tripId, () => reconcileBookingLinks(patchDay(trip, dayId, (item) => ({ ...item, [key]: [...item[key], place] })))) })
+        set({ trips: patchTrip(get().trips, tripId, () => reconcileBookingLinks(patchDay(trip, dayId, (item) => ({ ...item, [key]: insertByTime(item[key], place) })))) })
         return id
       },
       updatePlace: (tripId, dayId, plan, placeId, patch) =>

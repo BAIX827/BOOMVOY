@@ -7,7 +7,7 @@ import { BOOKING_STATUS, KINDS } from '../catalog'
 import type { BookingStatus, SavedKind } from '../types'
 import { Label, Modal, PopMenu, Tone, toneBg } from '../ui'
 import { useTripReadOnly } from '../TripControls'
-import { formatDay, money, safeWebUrl, toISODate } from '../lib'
+import { currencyOptions, formatDay, money, safeWebUrl, toISODate } from '../lib'
 import BookingSearch from '../BookingSearch'
 import { bookingStatusLabel, kindLabel, useT } from '../i18n'
 import type { Booking } from '../types'
@@ -260,7 +260,7 @@ function AddBooking({
         <div className="grid grid-cols-2 gap-2">
           <TripInput className="field" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" placeholder={t('book.cost')} value={cost} onChange={(e) => setCost(e.target.value)} />
           <TripSelect className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {['AUD', 'CNY', 'USD', 'JPY', 'EUR', 'IDR'].map((value) => <option key={value}>{value}</option>)}
+            {currencyOptions(homeCurrency).map((value) => <option key={value}>{value}</option>)}
           </TripSelect>
         </div>
         {needsRate && (

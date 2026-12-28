@@ -16,7 +16,7 @@ import { BedDouble, Bike, Bookmark, Camera, Car, CarTaxiFront, Check, ChevronLef
 import { useApp, useTrip } from '../store'
 import type { PlaceSetting, PlaceStop, PlanVariant, Priority, TransportMode, SavedItem } from '../types'
 import { WEATHER } from '../catalog'
-import { formatDayLong, money, toISODate, addMinutesToTime, compressPhoto, safeWebUrl } from '../lib'
+import { currencyOptions, formatDayLong, money, toISODate, addMinutesToTime, compressPhoto, safeWebUrl } from '../lib'
 import { Label, Modal } from '../ui'
 import { activePlaces, dayDistance, suggestedSwap, weatherAdvice } from '../domain'
 import DaySuggest from '../DaySuggest'
@@ -490,7 +490,7 @@ function EditPlaceBtn({ place, onPatch }: { place: PlaceStop; onPatch: (p: Parti
             <div>
               <Label>{t('plan.currency')}</Label>
               <TripSelect className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-                {['AUD', 'CNY', 'USD', 'JPY', 'EUR', 'IDR'].map((value) => <option key={value}>{value}</option>)}
+                {currencyOptions(currency).map((value) => <option key={value}>{value}</option>)}
               </TripSelect>
             </div>
           </div>

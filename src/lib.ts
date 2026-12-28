@@ -77,6 +77,12 @@ export function nightCount(start: string, end: string) {
   return Math.max(0, Math.round((b - a) / 86400000))
 }
 
+/** Currencies offered in every picker; the trip's own currency goes first. */
+const CURRENCIES = ['AUD', 'CNY', 'USD', 'JPY', 'EUR', 'KRW', 'THB', 'HKD', 'TWD', 'SGD', 'MYR', 'VND', 'IDR', 'GBP', 'NZD']
+export function currencyOptions(...first: (string | undefined)[]) {
+  return Array.from(new Set([...first.filter((code): code is string => Boolean(code)), ...CURRENCIES]))
+}
+
 export function money(amount: number, currency = 'AUD') {
   try {
     return new Intl.NumberFormat('en-AU', {

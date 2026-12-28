@@ -48,11 +48,13 @@ export default function CreateTrip() {
   const [error, setError] = useState('')
 
   const destinations = dest
-    .split(/[,，>/→]/)
+    .split(/[,，、;；>/→]/)
     .map((s) => s.trim())
     .filter(Boolean)
   const tripDates = useMemo(() => eachDate(startDate, endDate, 731), [startDate, endDate])
-  const memberNames = members.split(/[,，]/).map((s) => s.trim()).filter(Boolean)
+  // Fixing the form clears the message that asked for it.
+  useEffect(() => { setError('') }, [dest, origin, startDate, endDate, people, members, budget])
+  const memberNames = members.split(/[,，、;；]/).map((s) => s.trim()).filter(Boolean)
 
   useEffect(() => {
     setDestinationDays(splitDays(tripDates.length, destinations.length))
@@ -168,7 +170,7 @@ export default function CreateTrip() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label>{t('create.start')}</Label>
-                <input className="field" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <input className="field" type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); if (e.target.value > endDate) setEndDate(e.target.value) }} />
               </div>
               <div>
                 <Label>{t('create.end')}</Label>
@@ -184,8 +186,8 @@ export default function CreateTrip() {
                       <span className="font-medium">{city}</span>
                       <span className="flex items-center gap-2 text-sm">
                         <input
-                          className="field w-20"
-                          type="number" inputMode="decimal"
+                          className="field !w-20"
+                          type="number" inputMode="numeric"
                           min={1}
                           value={destinationDays[i] ?? 1}
                           onChange={(e) => setDestinationDays((days) => days.map((n, x) => (x === i ? Number(e.target.value) : n)))}

@@ -5,7 +5,7 @@ import { pendingMemberName } from '../travelMembers'
 import { Link, useParams } from 'react-router-dom'
 import { useApp, useTrip } from '../store'
 import { BUDGET_CATS } from '../catalog'
-import { formatDay, money, toISODate } from '../lib'
+import { currencyOptions, formatDay, money, toISODate } from '../lib'
 import { expenseHomeAmount, settle } from '../domain'
 import { Label, Modal } from '../ui'
 import { namedCat, useT } from '../i18n'
@@ -53,10 +53,10 @@ export default function Expenses() {
           <ul className="mt-3 space-y-2">
             {transfers.map((tr, i) => (
               <li key={i} className="flex items-center justify-between gap-3 text-sm">
-                <span className="whitespace-nowrap">
+                <span className="min-w-0 flex-1">
                   {name(tr.from)} → {name(tr.to)}
                 </span>
-                <div className="flex flex-wrap items-center justify-end gap-3"><span className="font-medium">{money(tr.amount, trip.homeCurrency)}</span><TripButton className="btn btn-soft px-3 py-1 text-xs" onClick={() => recordSettlement(trip.id, tr)}>{t('aa.recordTransfer')}</TripButton></div>
+                <div className="flex flex-none items-center gap-3"><span className="font-medium">{money(tr.amount, trip.homeCurrency)}</span><TripButton className="btn btn-soft px-3 py-1 text-xs" onClick={() => recordSettlement(trip.id, tr)}>{t('aa.recordTransfer')}</TripButton></div>
               </li>
             ))}
           </ul>
@@ -164,8 +164,9 @@ function AddExpense({
   initial?: Expense
 }) {
   const { t } = useT()
-  const [title, setTitle] = useState(initial?.title || t('aa.dinner'))
-  const [amount, setAmount] = useState(initial?.amount ?? 0)
+  const [title, setTitle] = useState(initial?.title || '')
+  const [amountText, setAmount] = useState<number | ''>(initial?.amount ?? '')
+  const amount = Number(amountText)
   const [currency, setCurrency] = useState(initial?.currency || homeCurrency)
   const [category, setCategory] = useState(initial?.category || '餐饮')
   const [date, setDate] = useState(initial?.date || toISODate(new Date()))
@@ -182,7 +183,7 @@ function AddExpense({
   const autoRate = useAutoRate(needsRate, currency, homeCurrency, rate, setRate)
 
   function save() {
-    if (!title.trim() || title.length > 20_000 || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT
+    if (title.length > 20_000 || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT
       || !validDate(date)) return setError(t('aa.errorAmount'))
     const exchangeRate = needsRate ? Number(rate) : 1
     const homeAmount = amount * exchangeRate
@@ -191,7 +192,7 @@ function AddExpense({
     if (mode === 'equal' && members.every((member) => excluded.includes(member.id))) return setError(t('aa.errorEveryoneExcluded'))
     if (mode === 'custom' && (!shareValuesValid || Math.abs(customTotal - amount) > 0.01)) return setError(t('aa.errorSplit', { amount: amount.toFixed(2), currency }))
     onAdd({
-      title: title.trim(),
+      title: title.trim() || namedCat(t, category),
       amount,
       currency,
       homeAmount,
@@ -209,11 +210,11 @@ function AddExpense({
   return (
     <Modal open={open} title={initial ? t('aa.editTitle') : t('aa.addTitle')} onClose={onClose}>
       <div className="space-y-3">
-        <TripInput className="field" maxLength={20_000} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <TripInput className="field" maxLength={20_000} value={title} placeholder={t('aa.titlePh')} onChange={(e) => setTitle(e.target.value)} />
         <div className="grid grid-cols-2 gap-2">
-          <TripInput className="field" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+          <TripInput className="field" type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" value={amountText} placeholder={t('aa.amountPh')} onChange={(e) => setAmount(e.target.value === '' ? '' : Number(e.target.value))} />
           <TripSelect className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {Array.from(new Set([homeCurrency, 'AUD', 'JPY', 'USD', 'CNY', 'EUR', 'IDR'])).map((c) => (
+            {currencyOptions(homeCurrency, currency).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </TripSelect>

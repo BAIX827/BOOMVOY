@@ -1,4 +1,4 @@
-import { TripButton } from '../TripControls'
+import { TripButton, TripSelect } from '../TripControls'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTripContext } from '../useTripContext'
@@ -159,10 +159,12 @@ export default function MapPage() {
           const estimated = hops.length < Math.max(0, pts.length - 1) || hops.some((hop) => hop.source === 'estimate')
           return (
             <div key={d.id} className="paper p-5">
-              <h2 className="display text-2xl">
-                {d.city} · {t('ui.plan', { p: d.activePlan })}
-              </h2>
-              <Link className="btn btn-ghost mt-3 no-underline" to={href('plan', d.id)}>{t('journey.editDay')}</Link>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="display min-w-0 text-2xl">
+                  {d.city} · {t('ui.plan', { p: d.activePlan })}
+                </h2>
+                <Link className="btn btn-ghost shrink-0 no-underline" to={href('plan', d.id)}>{t('journey.editDay')}</Link>
+              </div>
               {placeId && (() => { const index = pts.findIndex((place) => place.id === placeId), selected = pts[index], next = pts[index + 1]; return selected && <div className="mt-3 rounded-xl p-3" style={{ background: 'var(--accent-soft)' }}><strong>{t('route.focus', { name: selected.name })}</strong>{next && <p className="mt-1">{t('route.next', { name: next.name })}</p>}</div> })()}
               <ol className="mt-3 space-y-3">
                 {pts.map((p, i) => (
@@ -220,27 +222,21 @@ function HopPick({
   const mode = from.transportToNext || 'public'
   const url = from.coords && to.coords ? mapsDirUrl(from.coords, to.coords, mode) : ''
   return (
-    <div className="mt-2 ml-12 space-y-1">
-      <div className="flex flex-wrap gap-1">
+    <div className="map-hop">
+      <TripSelect className="stop-hop-mode" aria-label={t('plan.hopMode')} value={mode} onChange={(e) => onMode(e.target.value as TransportMode)}>
         {HOP_MODES.map((m) => (
-          <TripButton key={m} className={mode === m ? 'btn px-2 py-0.5 text-[11px]' : 'btn btn-ghost px-2 py-0.5 text-[11px]'} onClick={() => onMode(m)}>
-            {TRANSPORT[m].icon} {transportLabel(t, m)}
-          </TripButton>
+          <option key={m} value={m}>{transportLabel(t, m)}</option>
         ))}
-      </div>
-      <div className="text-xs" style={{ color: 'var(--muted)' }}>
-        {hop
-          ? t('map.hopEta', { km: hop.km.toFixed(1), min: hop.minutes })
-          : !from.coords || !to.coords ? t('route.locate') : t('map.hopWait')}
+      </TripSelect>
+      <span>
+        {hop ? t('plan.hopShort', { km: hop.km.toFixed(1), min: hop.minutes }) : !from.coords || !to.coords ? t('route.locate') : t('plan.hopWait')}
         {url && (
           <>
             {' · '}
-            <a className="underline" href={url} target="_blank" rel="noreferrer">
-              {t('map.google')}
-            </a>
+            <a className="underline" href={url} target="_blank" rel="noreferrer">{t('plan.routeLink')}</a>
           </>
         )}
-      </div>
+      </span>
     </div>
   )
 }

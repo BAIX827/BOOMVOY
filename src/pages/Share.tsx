@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { CalendarDays, Users } from 'lucide-react'
+import { saveFile } from '../saveFile'
 import { itineraryExport } from '../tripExport'
 import { tripHref } from '../journey'
 import { Link, useParams } from 'react-router-dom'
 import { useTrip } from '../store'
-import { CoverArt } from '../ui'
+import { ArtTile } from '../Cute'
 import { formatRange, money } from '../lib'
 import { TRANSPORT, WEATHER } from '../catalog'
 import { activePlaces, cityRoute } from '../domain'
-import { Mark } from '../Shell'
 import { transportLabel, useT } from '../i18n'
 
 export default function Share() {
@@ -19,41 +20,40 @@ export default function Share() {
 
   const route = cityRoute(trip)
 
-  function exportTrip() {
+  async function exportTrip() {
     if (!trip) return
-    const data = itineraryExport(trip)
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `boomvoy-trip-${trip.id}.json`
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setStatus(t('journey.exportDone'))
+    const saved = await saveFile(JSON.stringify(itineraryExport(trip), null, 2), `boomvoy-trip-${trip.id}.json`, 'application/json')
+    if (saved !== 'cancelled') setStatus(t('journey.exportDone'))
   }
 
   return (
     <div className={`share-page theme-${trip.theme} min-h-screen px-4 py-10`}>
       <div className="mx-auto max-w-2xl">
-        <div className="share-controls mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link to={tripHref(trip.id)} className="flex items-center gap-2 no-underline" style={{ color: 'var(--ink)' }}>
-            <Mark />
-            <span className="display text-xl">BoomVoy</span>
-          </Link>
-          <div className="flex flex-wrap gap-2"><Link className="btn btn-ghost no-underline" to={tripHref(trip.id)}>{t('share.back')}</Link><button className="btn" onClick={exportTrip}>{t('journey.exportTrip')}</button><button className="btn btn-ghost" onClick={() => window.print()}>{t('journey.printTrip')}</button></div>
+        <div className="share-controls flex items-center justify-between gap-3">
+          <Link className="share-back" to={tripHref(trip.id)}>{t('share.back')}</Link>
+          <div className="flex gap-2">
+            <button className="btn btn-ghost" onClick={() => window.print()}>{t('journey.printTrip')}</button>
+            <button className="btn btn-accent" onClick={exportTrip}>{t('journey.exportTrip')}</button>
+          </div>
         </div>
-        <p className="share-controls mb-5 text-sm" style={{ color: 'var(--muted)' }}>{t('journey.shareHint')}</p>
-        {status && <p className="share-controls mb-4 text-sm" role="status">{status}</p>}
+        <p className="share-controls k-sub mt-2 mb-5" role="status">{status || t('journey.shareHint')}</p>
         <article className="paper overflow-hidden">
-          <CoverArt kind={trip.cover} title={trip.name} />
-          <div className="p-6">
-            <div className="text-sm" style={{ color: 'var(--muted)' }}>
-              {formatRange(trip.startDate, trip.endDate, locale)} · {t('journey.sharePreview')}
+          <div className={`k-feature share-cover cover-${trip.theme}`}>
+            <ArtTile city={trip.destinations[0] || trip.origin} theme={trip.theme} tone="" className="k-feature-art" eager sizes="(max-width: 639px) 90vw, 640px" />
+            <div className="k-card-s k-feature-info">
+              <h1 className="k-feature-name">{trip.name}</h1>
+              <div className="k-chip-row">
+                <span className="chip"><CalendarDays size={13} aria-hidden="true" />{formatRange(trip.startDate, trip.endDate, locale)}</span>
+                <span className="chip">🐾 {t('k.home.cities', { n: new Set(trip.destinations).size || 1 })}</span>
+                <span className="chip"><Users size={13} aria-hidden="true" />{t('k.home.people', { n: trip.travellers })}</span>
+              </div>
             </div>
-            <p className="mt-2 text-lg">
+          </div>
+          <div className="p-6">
+            <p className="text-lg">
               {trip.origin} → {trip.destinations.join(' → ')} → {trip.origin}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <span className="chip">{t('share.people', { n: trip.travellers })}</span>
               <span className="chip">{t('share.perPerson', { money: money(trip.budgetPerPerson, trip.homeCurrency) })}</span>
               {trip.transportModes.map((m) => (
                 <span className="chip" key={m}>

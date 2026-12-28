@@ -1,3 +1,4 @@
+import { saveFile } from './saveFile'
 import type { CalItem } from './tripCalendar'
 
 /**
@@ -26,21 +27,6 @@ export function addNative(kind: 'events' | 'reminders', tag: string, listName: s
 }
 
 /** Saves the .ics: the share sheet where files can be shared (iPhone → Calendar), else a download. */
-export async function saveIcs(text: string, fileName: string) {
-  const file = new File([text], fileName, { type: 'text/calendar' })
-  const nav = globalThis.navigator as Navigator & { canShare?: (data: ShareData) => boolean }
-  if (nav?.canShare?.({ files: [file] }) && /iPhone|iPad|Android/i.test(nav.userAgent)) {
-    try { await nav.share({ files: [file], title: fileName }); return 'shared' as const } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled' as const
-    }
-  }
-  const url = URL.createObjectURL(file)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  return 'downloaded' as const
+export function saveIcs(text: string, fileName: string) {
+  return saveFile(text, fileName, 'text/calendar')
 }

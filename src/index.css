@@ -272,42 +272,6 @@ header.sticky {
   border-radius: 18px;
 }
 
-.polaroid {
-  position: relative;
-  background: #fffdf8;
-  padding: 12px 12px 44px;
-  border-radius: 3px;
-  box-shadow:
-    0 18px 40px -24px color-mix(in srgb, var(--ink) 55%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
-}
-.polaroid .polaroid-shot { min-height: 168px; border-radius: 1px; }
-.polaroid-caption {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 10px;
-  font-family: var(--font-hand);
-  font-size: 22px;
-  line-height: 1;
-  color: var(--ink);
-}
-.washi {
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  z-index: 2;
-  width: 78px;
-  height: 18px;
-  transform: translateX(-50%) rotate(-2deg);
-  background: repeating-linear-gradient(
-    -42deg,
-    color-mix(in srgb, var(--accent) 55%, white) 0 9px,
-    color-mix(in srgb, var(--accent-2) 60%, white) 9px 18px
-  );
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
-  opacity: 0.9;
-}
 .scrap { transition: transform 0.2s ease; }
 .scrap:nth-child(odd) { transform: rotate(-1.35deg); }
 .scrap:nth-child(even) { transform: rotate(1.15deg); }

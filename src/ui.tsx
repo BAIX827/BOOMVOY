@@ -115,46 +115,6 @@ export function Empty({ title, text, action }: { title: string; text: string; ac
   )
 }
 
-export function CoverArt({ kind, title, polaroid }: { kind: string; title: string; polaroid?: boolean }) {
-  const palettes: Record<string, string> = {
-    tokyo: 'linear-gradient(145deg,#2b241d 0%,#8b4458 46%,#e8c36a 100%)',
-    'ocean-road': 'linear-gradient(145deg,#1d2a1e 0%,#4f6f52 50%,#d5e0b8 100%)',
-    bali: 'linear-gradient(145deg,#173445 0%,#3e8ebe 52%,#f3d2a8 100%)',
-    cream: 'linear-gradient(145deg,#d989a0,#f3d9a4)',
-    ocean: 'linear-gradient(145deg,#3e8ebe,#d5eef3)',
-    forest: 'linear-gradient(145deg,#4f6f52,#dfe8c8)',
-  }
-  const shot = (
-    <div
-      className={cls('relative overflow-hidden', polaroid ? 'polaroid-shot' : '')}
-      style={{
-        background: palettes[kind] || palettes.cream,
-        minHeight: polaroid ? undefined : 160,
-      }}
-    >
-      <svg className="absolute inset-0 h-full w-full opacity-50" viewBox="0 0 400 200" preserveAspectRatio="none">
-        <path d="M20 150 C 80 80, 140 170, 200 90 S 330 40, 390 110" fill="none" stroke="white" strokeWidth="3" />
-        <circle cx="20" cy="150" r="6" fill="white" />
-        <circle cx="200" cy="90" r="5" fill="white" />
-        <circle cx="390" cy="110" r="6" fill="white" />
-      </svg>
-      {!polaroid && (
-        <div className="absolute bottom-4 left-4 right-4 text-white">
-          <div className="display text-3xl leading-none drop-shadow">{title}</div>
-        </div>
-      )}
-    </div>
-  )
-  if (!polaroid) return shot
-  return (
-    <div className="polaroid">
-      <span className="washi" aria-hidden />
-      {shot}
-      <div className="polaroid-caption">{title}</div>
-    </div>
-  )
-}
-
 export function toneBg(tone: string) {
   return tone === 'good'
       ? 'color-mix(in srgb, var(--good) 18%, white)'
@@ -212,9 +172,11 @@ export function LangSwitch({ compact }: { compact?: boolean }) {
 export type PopMenuItem = { key: string; label: ReactNode; onSelect?: () => void; href?: string; active?: boolean; disabled?: boolean; danger?: boolean }
 
 /** Small dropdown used to fold secondary actions (status choices, ··· menus) behind one button. */
-export function PopMenu({ label, items, triggerClassName, triggerStyle, ariaLabel, disabled }: {
+export function PopMenu({ label, items, stepper, triggerClassName, triggerStyle, ariaLabel, disabled }: {
   label: ReactNode
   items: PopMenuItem[]
+  /** Optional quantity row on top of the list; the menu stays open while it is adjusted. */
+  stepper?: { label: string; value: number; min: number; onChange: (value: number) => void }
   triggerClassName?: string
   triggerStyle?: CSSProperties
   ariaLabel?: string
@@ -249,6 +211,14 @@ export function PopMenu({ label, items, triggerClassName, triggerStyle, ariaLabe
       </button>
       {open && (
         <div ref={listRef} className={cls('pop-menu-list', up && 'is-up')} role="menu" id={menuId}>
+          {stepper && (
+            <div className="pop-menu-stepper" role="group" aria-label={stepper.label}>
+              <span>{stepper.label}</span>
+              <button type="button" aria-label={`${stepper.label} −1`} disabled={stepper.value <= stepper.min} onClick={() => stepper.onChange(stepper.value - 1)}>−</button>
+              <b aria-live="polite">{stepper.value}</b>
+              <button type="button" aria-label={`${stepper.label} +1`} onClick={() => stepper.onChange(stepper.value + 1)}>+</button>
+            </div>
+          )}
           {items.map((item) => item.href ? (
             <a key={item.key} role="menuitem" className="pop-menu-item" href={item.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>{item.label}</a>
           ) : (

@@ -1,4 +1,5 @@
 import { replaceTravelData, useApp } from '../store'
+import { saveFile } from '../saveFile'
 import { THEMES } from '../catalog'
 import { Label, LangSwitch } from '../ui'
 import type { ThemeId } from '../types'
@@ -25,13 +26,8 @@ export default function Profile() {
       themePref: profile.themePref,
       locale: profile.locale,
     }
-    const blob = new Blob([JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), profile: safeProfile, trips }, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `boomvoy-backup-${new Date().toISOString().slice(0, 10)}.json`
-    link.click()
-    URL.revokeObjectURL(url)
+    const backup = { schemaVersion: 1, exportedAt: new Date().toISOString(), profile: safeProfile, trips }
+    void saveFile(JSON.stringify(backup, null, 2), `boomvoy-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json')
   }
 
   async function importData(file: File) {

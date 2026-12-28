@@ -663,3 +663,33 @@ label { font-weight: 800; }
 .compare-label { min-width: 92px; padding-right: 12px; }
 .k-bar > i[style*="width: 100%"] { border-right: 0; }
 select.field { appearance: none; -webkit-appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%233a2e28' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 13px center; }
+
+/* Packing list: one line per item. */
+.pack-count { font-size: 22px; white-space: nowrap; }
+.pack-count span { color: var(--muted); }
+.pack-row { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--line); }
+.pack-row:last-child { border-bottom: 0; }
+.pack-check { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 48px; padding: 6px 0; cursor: pointer; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.pack-check small { font-size: 12px; }
+.pack-check input { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--ink); border-radius: 7px; background: #fff; cursor: pointer; }
+.pack-check input:checked { background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%233a2e28' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.5l3 3 6-6.5'/%3E%3C/svg%3E") no-repeat center; }
+.pack-check input:checked + span .pack-name { text-decoration: line-through; opacity: .55; }
+.pack-qty { color: var(--muted); }
+.pack-bag { flex: none; min-height: 44px; max-width: 42%; padding: 0 16px 0 4px; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23777' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 2px center; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; text-align: right; text-align-last: right; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.pack-more { flex: none; width: 44px; min-height: 44px; border-radius: 10px; font-size: 17px; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+.pop-menu-stepper { display: flex; align-items: center; padding-left: 12px; font-size: 14px; font-weight: 700; }
+.pop-menu-stepper > span { flex: 1; margin-right: 8px; white-space: nowrap; }
+.pop-menu-stepper > b { min-width: 22px; text-align: center; }
+.pop-menu-stepper > button { width: 44px; min-height: 44px; border-radius: 9px; font-size: 20px; font-weight: 900; line-height: 1; }
+.pop-menu-stepper > button:disabled { opacity: .3; }
+@media (hover: hover) { .pack-more:hover, .pop-menu-stepper > button:not(:disabled):hover { background: #fff3dc; } }
+
+/* Share page: same grid + city line art as the home card. */
+.share-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 800; text-decoration: none; }
+.share-cover { border-bottom: var(--outline); }
+.share-cover .k-feature-name { margin: 0; }
+
+/* Route list: dotted line between stops with the travel mode on it. */
+.map-hop { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 48px; margin: 6px -14px -10px 12.5px; padding-left: 30px; border-left: 3px dotted var(--coral-deep, #f2845c); color: var(--muted); font-size: 13px; font-weight: 700; }
+.map-hop .stop-hop-mode { min-height: 32px; padding: 0 22px 0 10px; border: 2px solid var(--ink); background-color: #fff; font-size: 13px; font-weight: 800; }
+@media (pointer: coarse) { .map-hop { margin-left: 20.5px; } .map-hop .stop-hop-mode { min-height: 40px; } }

@@ -114,7 +114,7 @@ export default function Group() {
                     <button
                       key={m.id}
                       disabled={!!session && session.memberId !== m.id}
-                      className="rounded-full px-2 py-0.5 text-xs"
+                      className="vote-pill"
                       style={{ background: h.votes[m.id] ? m.color : 'var(--bg-2)', color: h.votes[m.id] ? 'white' : 'inherit' }}
                       onClick={() => toggleVote(trip.id, h.id, m.id)}
                     >

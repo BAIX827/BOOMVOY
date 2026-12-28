@@ -57,7 +57,7 @@ export default function Saved() {
           const canSchedule = ['hotel', 'restaurant', 'place', 'activity', 'souvenir'].includes(s.kind)
           const history = (s.priceHistory || []).filter((h) => Number.isFinite(h.amount))
           const change = history.length >= 2 ? history[history.length - 1].amount - history[0].amount : 0
-          return <article key={s.id} className="paper p-4">
+          return <article key={s.id} className="paper flex flex-col p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-xs" style={{ color: 'var(--muted)' }}>{kindLabel(t, s.kind)}</div>
@@ -88,14 +88,14 @@ export default function Saved() {
             )}
             {((s.pros && s.pros.length > 0) || (s.cons && s.cons.length > 0)) && (
               <div className="saved-pros">
-                <div>
+                {!!s.pros?.length && <div>
                   <div className="saved-pros-head" style={{ color: 'var(--good)' }}>{t('saved.prosHead')}</div>
-                  {(s.pros || []).map((p) => <div key={p}>{p}</div>)}
-                </div>
-                <div>
+                  {s.pros.map((p) => <div key={p}>{p}</div>)}
+                </div>}
+                {!!s.cons?.length && <div>
                   <div className="saved-pros-head" style={{ color: 'var(--warn)' }}>{t('saved.consHead')}</div>
-                  {(s.cons || []).map((p) => <div key={p}>{p}</div>)}
-                </div>
+                  {s.cons.map((p) => <div key={p}>{p}</div>)}
+                </div>}
               </div>
             )}
             {s.status === 'rejected' && s.rejectReason && (
@@ -104,7 +104,7 @@ export default function Saved() {
               </p>
             )}
             {s.notes && <p className="mt-3 text-sm" style={{ color: 'var(--muted)' }}>{s.notes}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-3">
+            <div className="mt-auto flex items-center gap-2 pt-3">
               {inCompare
                 ? <Link className="btn px-4 py-1 text-sm no-underline" to={href('compare')}>{t('trip.compare')} →</Link>
                 : <TripButton
@@ -116,7 +116,7 @@ export default function Saved() {
                   >
                     {t('saved.addCompare')}
                   </TripButton>}
-              {safeUrl && <a className="text-sm" href={safeUrl} target="_blank" rel="noreferrer">{t('saved.open')}</a>}
+              {safeUrl && <a className="link-btn" href={safeUrl} target="_blank" rel="noreferrer">{t('saved.open')}</a>}
               <span className="ml-auto">
                 <PopMenu
                   ariaLabel={t('book.moreActions')}

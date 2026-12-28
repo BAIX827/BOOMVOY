@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cls } from './lib'
 import { useT } from './i18n'
@@ -221,12 +221,23 @@ export function PopMenu({ label, items, triggerClassName, triggerStyle, ariaLabe
   disabled?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
+  // Near the bottom of the screen the list would sit under the floating tab bar, so open it upwards there.
+  useLayoutEffect(() => {
+    if (!open || !rootRef.current || !listRef.current) { setUp(false); return }
+    const trigger = rootRef.current.getBoundingClientRect()
+    const height = listRef.current.offsetHeight + 12
+    const nav = document.querySelector('.trip-bottom-nav')?.getBoundingClientRect()
+    const floor = nav && nav.height > 0 ? nav.top : window.innerHeight
+    setUp(trigger.bottom + height > floor && trigger.top - height > 0)
+  }, [open])
   useEffect(() => {
     if (!open) return
     const onDown = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false) }
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); rootRef.current?.querySelector('button')?.focus() } }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
@@ -237,11 +248,11 @@ export function PopMenu({ label, items, triggerClassName, triggerStyle, ariaLabe
         {label}
       </button>
       {open && (
-        <div className="pop-menu-list" role="menu" id={menuId}>
+        <div ref={listRef} className={cls('pop-menu-list', up && 'is-up')} role="menu" id={menuId}>
           {items.map((item) => item.href ? (
             <a key={item.key} role="menuitem" className="pop-menu-item" href={item.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>{item.label}</a>
           ) : (
-            <button key={item.key} type="button" role="menuitemradio" aria-checked={!!item.active} disabled={item.disabled} className={cls('pop-menu-item', item.active && 'is-active', item.danger && 'is-danger')} onClick={() => { setOpen(false); item.onSelect?.() }}>
+            <button key={item.key} type="button" role={item.active === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.active} disabled={item.disabled} className={cls('pop-menu-item', item.active && 'is-active', item.danger && 'is-danger')} onClick={() => { setOpen(false); item.onSelect?.() }}>
               {item.label}{item.active ? <span aria-hidden="true">✓</span> : null}
             </button>
           ))}

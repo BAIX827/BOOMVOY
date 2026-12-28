@@ -189,8 +189,8 @@ export default function DecisionAssistant({ trip }: { trip: Trip }) {
       <label className="mt-4 block space-y-2 text-sm"><span>{t('decision.prompt')}</span><TripTextarea className="field min-h-20" value={prompt} maxLength={2000} onChange={(event) => setPrompt(event.target.value)} placeholder={t('decision.promptPh', { city: prefs.city || trip.destinations[0] || '', budget: defaultNightlyBudget(trip) ? `${trip.homeCurrency} ${defaultNightlyBudget(trip)}` : trip.homeCurrency })} /></label>
       <div className="mt-2 flex flex-wrap gap-2">
         <TripButton className="btn btn-soft text-xs" disabled={!prompt.trim()} onClick={() => readIntent()}>{t('decision.parse')}</TripButton>
-        <TripButton className="btn btn-ghost text-xs" onClick={() => readIntent(t('decision.hotelExample'))}>{t('decision.hotelExample')}</TripButton>
-        <TripButton className="btn btn-ghost text-xs" onClick={() => readIntent(t('decision.foodExample'))}>{t('decision.foodExample')}</TripButton>
+        <TripButton className="btn btn-ghost btn-wrap text-xs" onClick={() => readIntent(t('decision.hotelExample'))}>{t('decision.hotelExample')}</TripButton>
+        <TripButton className="btn btn-ghost btn-wrap text-xs" onClick={() => readIntent(t('decision.foodExample'))}>{t('decision.foodExample')}</TripButton>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <label className="min-w-0 space-y-1 text-xs"><span>{t('decision.city')}</span><TripInput className="field" list={'decision-cities-' + trip.id} value={prefs.city} maxLength={120} onChange={(event) => change({ city: event.target.value })} /></label>

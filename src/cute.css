@@ -322,7 +322,7 @@ label { font-weight: 800; }
 
 /* More · 工具格子 */
 .k-more { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-.k-more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; }
+.k-more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .k-more-tile { padding: 14px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--ink); text-decoration: none; }
 .k-more-tile:hover { transform: translateY(-1px); }
 .k-more-emoji { font-size: 30px; line-height: 1; }
@@ -604,6 +604,7 @@ label { font-weight: 800; }
 /* 12/28 去 AI 味：折叠菜单、票根、预算清单、更多小格、路线图例 */
 .pop-menu { position: relative; display: inline-flex; }
 .pop-menu-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; display: grid; gap: 2px; min-width: 156px; padding: 6px; background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
+.pop-menu-list.is-up { top: auto; bottom: calc(100% + 6px); }
 .pop-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 9px; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; text-decoration: none; white-space: nowrap; }
 .pop-menu-item.is-active { background: color-mix(in srgb, var(--good) 18%, white); }
 .pop-menu-item.is-danger { color: var(--warn); }
@@ -617,14 +618,14 @@ label { font-weight: 800; }
 .stub-route .stub-arrow { color: var(--muted); font-size: 22px; margin: 0 4px; }
 .stub-name { margin-top: 4px; font-size: 20px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
 .stub-tear { margin: 12px -16px 10px; border-top: 2px dashed var(--line); }
-.stub-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.stub-foot-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
+.stub-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.stub-foot-meta { flex: 1 1 0; min-width: min-content; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
 .stub-foot-meta span { color: var(--muted); }
 .stub-foot-meta b { color: var(--ink); }
 .stub-foot-meta > * { white-space: nowrap; }
-.stub-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.stub-actions { flex: none; margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
-.saved-pros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; font-size: 14px; }
+.saved-pros { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; font-size: 14px; }
 .saved-pros > div + div { border-left: 1.5px solid var(--line); padding-left: 12px; }
 .saved-pros-head { font-size: 12px; font-weight: 900; }
 .price-trend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
@@ -653,3 +654,12 @@ label { font-weight: 800; }
 .route-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .route-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .route-legend-dot { display: inline-grid; font-style: normal; font-weight: 900; place-items: center; width: 18px; height: 18px; border-radius: 9px; color: #fff; font-size: 11px; }
+
+/* 12/29 复查：小文字按钮点击区、投票胶囊、长按钮换行、下拉箭头 */
+.link-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: var(--muted); font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.paper > .text-right .link-btn { margin-bottom: -10px; }
+.vote-pill { min-height: 32px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 800; }
+.btn-wrap { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; text-align: left; }
+.compare-label { min-width: 92px; padding-right: 12px; }
+.k-bar > i[style*="width: 100%"] { border-right: 0; }
+select.field { appearance: none; -webkit-appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%233a2e28' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 13px center; }

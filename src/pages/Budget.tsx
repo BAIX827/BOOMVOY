@@ -62,6 +62,7 @@ export default function Budget() {
                   max={1_000_000_000_000}
                   step="0.01"
                   value={c.estimated}
+                  onFocus={(e) => e.target.select()}
                   onChange={(e) => {
                     const estimated = Number(e.target.value)
                     if (!Number.isFinite(estimated) || estimated < 0 || estimated > 1_000_000_000_000) return

@@ -60,15 +60,15 @@ export default function Compare() {
             <table className="mt-4 w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr style={{ color: 'var(--muted)' }}>
-                  <th className="pb-3 font-medium">{t('compare.col')}</th>
+                  <th className="compare-label pb-3 align-top font-medium">{t('compare.col')}</th>
                   {items.map((it) => (
-                    <th key={it!.id} className="pb-3 font-medium">
-                      {it!.name}
-                      <TripButton className="mt-2 mr-3 text-xs underline" onClick={() => setEditing(it!)}>{t('saved.edit')}</TripButton>
+                    <th key={it!.id} className="pb-1 align-top font-medium" style={{ color: 'var(--ink)' }}>
+                      <div>{it!.name}</div>
                       <div className="mt-1">
                         <Tone tone={STATUS[it!.status].tone}>{statusLabel(t, it!.status)}</Tone>
                       </div>
-                      <TripButton className="mt-2 text-xs underline" style={{ color: 'var(--muted)' }} onClick={() => updateCompareBoard(trip.id, board.id, { itemIds: board.itemIds.filter((id) => id !== it!.id) })}>
+                      <TripButton className="link-btn" onClick={() => setEditing(it!)}>{t('saved.edit')}</TripButton>
+                      <TripButton className="link-btn ml-3" onClick={() => updateCompareBoard(trip.id, board.id, { itemIds: board.itemIds.filter((id) => id !== it!.id) })}>
                         {t('compare.removeItem')}
                       </TripButton>
                     </th>
@@ -81,8 +81,8 @@ export default function Compare() {
                 <Row label={t('decision.source')} items={items.map((it) => safeDecisionUrl(it!.url) ? <a className="underline" href={safeDecisionUrl(it!.url)} target="_blank" rel="noreferrer">{t('decision.detail')}</a> : '—')} />
                 {board.kind === 'hotel' && <Row label={t('decision.seaView')} items={items.map((it) => it!.decision?.seaView === 'room' ? t('decision.viewRoom') : t('decision.unknown'))} />}
                 {board.kind === 'restaurant' && <Row label={t('decision.cuisine')} items={items.map((it) => it!.decision?.cuisines?.map((cuisine) => t('decision.cuisine.' + cuisine)).join(' · ') || '—')} />}
-                <Row label="👍" items={items.map((it) => it!.pros?.join('、') || '—')} />
-                <Row label="👎" items={items.map((it) => it!.cons?.join('、') || '—')} />
+                <Row label={t('saved.prosHead')} items={items.map((it) => it!.pros?.join('、') || '—')} />
+                <Row label={t('saved.consHead')} items={items.map((it) => it!.cons?.join('、') || '—')} />
                 {board.kind === 'hotel' && (
                   <>
                     <Row label={t('compare.breakfast')} items={items.map((it) => it!.meta?.breakfast || '—')} />
@@ -111,7 +111,7 @@ export default function Compare() {
                               key={m.id}
                               data-vote={m.id}
                               disabled={!!session && session.memberId !== m.id}
-                              className="rounded-full px-2 py-0.5 text-xs"
+                              className="vote-pill"
                               style={{
                                 background: it!.votes[m.id] ? m.color : 'var(--bg-2)',
                                 color: it!.votes[m.id] ? 'white' : 'var(--ink)',
@@ -268,11 +268,11 @@ function CreateBoard({
 function Row({ label, items }: { label: string; items: ReactNode[] }) {
   return (
     <tr className="border-t" style={{ borderColor: 'var(--line)' }}>
-      <td className="py-3" style={{ color: 'var(--muted)' }}>
+      <td className="compare-label py-3 align-top" style={{ color: 'var(--muted)' }}>
         {label}
       </td>
       {items.map((v, i) => (
-        <td key={i} className="py-3">
+        <td key={i} className="py-3 pr-4 align-top">
           {v}
         </td>
       ))}

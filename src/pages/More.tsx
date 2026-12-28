@@ -11,7 +11,7 @@ const TILES = [
   { to: 'expenses', label: 'trip.expenses', emoji: '🧾', tone: 'bg-lav' },
   { to: 'calendar', label: 'k.more.calendar', emoji: '📅', tone: 'bg-sky' },
   { to: 'group', label: 'trip.group', emoji: '👫', tone: 'bg-paper' },
-  { to: 'notes', label: 'journey.settings', emoji: '⚙️', tone: 'bg-paper' },
+  { to: 'notes', label: 'k.more.settings', emoji: '⚙️', tone: 'bg-paper' },
 ] as const
 
 export default function More() {

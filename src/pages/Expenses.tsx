@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useApp, useTrip } from '../store'
 import { BUDGET_CATS } from '../catalog'
 import { formatDay, money, toISODate } from '../lib'
-import { settle } from '../domain'
+import { expenseHomeAmount, settle } from '../domain'
 import { Label, Modal } from '../ui'
 import { namedCat, useT } from '../i18n'
 import type { Expense, GiftItem } from '../types'
@@ -52,8 +52,8 @@ export default function Expenses() {
         ) : (
           <ul className="mt-3 space-y-2">
             {transfers.map((tr, i) => (
-              <li key={i} className="flex justify-between text-sm">
-                <span>
+              <li key={i} className="flex items-center justify-between gap-3 text-sm">
+                <span className="whitespace-nowrap">
                   {name(tr.from)} → {name(tr.to)}
                 </span>
                 <div className="flex flex-wrap items-center justify-end gap-3"><span className="font-medium">{money(tr.amount, trip.homeCurrency)}</span><TripButton className="btn btn-soft px-3 py-1 text-xs" onClick={() => recordSettlement(trip.id, tr)}>{t('aa.recordTransfer')}</TripButton></div>
@@ -80,14 +80,16 @@ export default function Expenses() {
               <div>
                 {e.currency === trip.homeCurrency
                   ? money(e.amount, e.currency)
-                  : `${e.currency} ${e.amount.toLocaleString()} ≈ ${money(e.homeAmount ?? e.amount * 0.0102, trip.homeCurrency)}`}
+                  : `${e.currency} ${e.amount.toLocaleString()} ≈ ${money(expenseHomeAmount(trip, e), trip.homeCurrency)}`}
               </div>
-              <TripButton className="text-xs" style={{ color: 'var(--muted)' }} onClick={() => removeExpense(trip.id, e.id)}>
-                {t('aa.delete')}
-              </TripButton>
-              <TripButton className="ml-2 text-xs" style={{ color: 'var(--muted)' }} onClick={() => { setEditing(e); setOpen(true) }}>
-                {t('aa.edit')}
-              </TripButton>
+              <div className="whitespace-nowrap">
+                <TripButton className="link-btn" style={{ color: 'var(--muted)' }} onClick={() => { setEditing(e); setOpen(true) }}>
+                  {t('aa.edit')}
+                </TripButton>
+                <TripButton className="link-btn ml-3" style={{ color: 'var(--muted)' }} onClick={() => removeExpense(trip.id, e.id)}>
+                  {t('aa.delete')}
+                </TripButton>
+              </div>
             </div>
           </div>
         ))}
@@ -97,7 +99,7 @@ export default function Expenses() {
         <h2 className="display mb-3 text-2xl">{t('aa.gifts')}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {trip.gifts.map((g) => (
-            <div key={g.id} className="paper flex items-center justify-between p-3">
+            <div key={g.id} className="paper flex items-center justify-between gap-3 p-3">
               <div>
                 <div className="font-medium">
                   {g.forWhom} → {g.item}
@@ -106,7 +108,7 @@ export default function Expenses() {
                   {g.city}
                 </div>
               </div>
-              <div className="flex flex-col gap-2"><TripSelect
+              <div className="flex flex-none flex-col"><TripSelect
                 className="field w-auto"
                 value={g.status}
                 onChange={(e) => updateGift(trip.id, g.id, { status: e.target.value as typeof g.status })}
@@ -114,7 +116,7 @@ export default function Expenses() {
                 <option value="need">{t('aa.giftNeed')}</option>
                 <option value="bought">{t('aa.giftBought')}</option>
                 <option value="packed">{t('aa.giftPacked')}</option>
-              </TripSelect><TripButton className="text-xs underline" onClick={() => { setGiftEditing(g); setGiftOpen(true) }}>{t('aa.giftEdit')}</TripButton></div>
+              </TripSelect><TripButton className="link-btn" onClick={() => { setGiftEditing(g); setGiftOpen(true) }}>{t('aa.giftEdit')}</TripButton></div>
             </div>
           ))}
         </div>

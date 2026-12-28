@@ -127,6 +127,7 @@ export default function Bookings() {
                       <div className="stub-foot-meta">
                         {b.confirmation && <div><span>{t('book.confShort')}</span> <b>{b.confirmation}</b></div>}
                         {b.cost && <b>{money(b.cost.amount, b.cost.currency)}</b>}
+                        {!b.confirmation && !b.cost && !linked && <TripButton className="link-btn" onClick={() => { setEditing(b); setOpen(true) }}>{t('book.fillIn')}</TripButton>}
                         {linked && <Tone tone="good">{t('book.expenseLinked')}</Tone>}
                       </div>
                       <div className="stub-actions">

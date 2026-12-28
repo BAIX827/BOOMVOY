@@ -121,7 +121,11 @@ export default function MapPage() {
       </div>
 
       {days.some((day) => activePlaces(day).some((place) => !place.coords)) && <p className="text-sm">{t('route.missing', { n: days.reduce((count, day) => count + activePlaces(day).filter((place) => !place.coords).length, 0) })}</p>}
-      <p className="text-xs" style={{ color: 'var(--muted)' }}>{t('journey.numbered')} {t('route.legend')}</p>
+      <div className="route-legend">
+        <span><svg width="26" height="8" aria-hidden="true"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" /></svg>{t('route.solid')}</span>
+        <span><svg width="26" height="8" aria-hidden="true"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--ink)" strokeWidth="3" strokeDasharray="4 4" strokeLinecap="round" /></svg>{t('route.dashed')}</span>
+        <span><i className="route-legend-dot" style={{ background: 'var(--ink)' }} aria-hidden="true">1</i>{t('route.order')}</span>
+      </div>
       {filter === 'all' ? (
         <div className="paper p-5">
           <h2 className="display text-2xl">{t('map.nodes')}</h2>

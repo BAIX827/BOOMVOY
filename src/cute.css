@@ -256,11 +256,12 @@ label { font-weight: 800; }
 
 /* Day · 当天行程 */
 .k-day { display: flex; flex-direction: column; gap: 14px; max-width: 760px; margin: 0 auto; }
-.k-day-head { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.k-day-head { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px; }
 .k-day-art { width: 104px; height: 78px; padding: 4px 6px; }
 .k-day-title .k-title { font-size: clamp(24px, 6vw, 32px); }
-.k-day-title .k-sub { margin: 3px 0 0; display: flex; align-items: center; gap: 4px; }
-.k-day-wx { align-self: start; min-height: 34px; font-size: 13px; }
+.k-day-title .k-sub { margin: 3px 0 0; }
+.k-day-title .k-sub svg { display: inline; vertical-align: -2px; }
+.k-day-wx { display: inline-block; padding: 10px 2px; margin: -10px -2px; color: var(--ink); font-weight: 900; }
 .k-day-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .k-day-step { flex-shrink: 0; width: 40px; height: 40px; }
 .k-day-step:disabled { opacity: .3; box-shadow: none; }
@@ -316,19 +317,17 @@ label { font-weight: 800; }
 @media (max-width: 479px) {
   .k-day-head { grid-template-columns: 84px minmax(0, 1fr); }
   .k-day-art { width: 84px; height: 64px; }
-  .k-day-wx { grid-column: 2; justify-self: start; }
   .k-stop-thumb { width: 64px; height: 52px; font-size: 24px; }
 }
 
 /* More · 工具格子 */
 .k-more { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-.k-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.k-more-tile { min-height: 116px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); text-decoration: none; }
+.k-more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; }
+.k-more-tile { padding: 14px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--ink); text-decoration: none; }
 .k-more-tile:hover { transform: translateY(-1px); }
 .k-more-emoji { font-size: 30px; line-height: 1; }
 .k-more-tile strong { display: block; font-size: 16px; font-weight: 900; }
 .k-more-tile small { display: block; margin-top: 2px; font-size: 12px; opacity: .7; font-weight: 800; }
-@media (min-width: 768px) { .k-more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Notebook · 清单 / 票夹 / 随记 */
 .travel-notebook { padding: 18px 16px 22px !important; border: var(--outline) !important; border-radius: 24px !important; background: #fff !important; box-shadow: 0 5px 0 var(--ink) !important; }
@@ -601,3 +600,56 @@ label { font-weight: 800; }
 .trip-bottom-nav a.is-current { background: var(--butter) !important; color: var(--ink) !important; }
 /* Wide screens switch the notebook from the sidebar only. */
 @media (min-width: 1024px) { .notebook-page .notebook-tabs { display: none !important; } .notebook-page .notebook-content { margin-top: 18px; } }
+
+/* 12/28 去 AI 味：折叠菜单、票根、预算清单、更多小格、路线图例 */
+.pop-menu { position: relative; display: inline-flex; }
+.pop-menu-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; display: grid; gap: 2px; min-width: 156px; padding: 6px; background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
+.pop-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 9px; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; text-decoration: none; white-space: nowrap; }
+.pop-menu-item.is-active { background: color-mix(in srgb, var(--good) 18%, white); }
+.pop-menu-item.is-danger { color: var(--warn); }
+.pop-menu-item:disabled { opacity: .45; }
+@media (hover: hover) { .pop-menu-item:not(:disabled):hover { background: #fff3dc; } .pop-menu-item.is-active:hover { background: color-mix(in srgb, var(--good) 24%, white); } }
+.chip-menu { position: relative; min-height: 32px; cursor: pointer; }
+.chip-menu::after { content: ''; position: absolute; inset: -6px -4px; }
+.btn-more { min-width: 44px; padding: 0 10px !important; font-size: 18px; letter-spacing: 1px; line-height: 1; }
+
+.stub-route { margin-top: 4px; font-family: var(--font-display); font-size: 32px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.stub-route .stub-arrow { color: var(--muted); font-size: 22px; margin: 0 4px; }
+.stub-name { margin-top: 4px; font-size: 20px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+.stub-tear { margin: 12px -16px 10px; border-top: 2px dashed var(--line); }
+.stub-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stub-foot-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
+.stub-foot-meta span { color: var(--muted); }
+.stub-foot-meta b { color: var(--ink); }
+.stub-foot-meta > * { white-space: nowrap; }
+.stub-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+
+.saved-pros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; font-size: 14px; }
+.saved-pros > div + div { border-left: 1.5px solid var(--line); padding-left: 12px; }
+.saved-pros-head { font-size: 12px; font-weight: 900; }
+.price-trend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.price-trend-now { font-family: var(--font-display); font-size: 22px; font-weight: 900; }
+.price-trend svg { flex: none; }
+.price-trend-note { color: var(--muted); font-size: 13px; font-weight: 700; }
+
+.budget-hero-num { font-family: var(--font-display); font-size: 40px; font-weight: 900; line-height: 1.1; }
+.budget-bar { position: relative; height: 18px; margin-top: 12px; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
+.budget-bar i { position: absolute; inset: 0 auto 0 0; }
+.budget-bar .is-booked, .budget-mini .is-booked { background: color-mix(in srgb, var(--coral-deep, #f2845c) 35%, white); }
+.budget-bar .is-paid, .budget-mini .is-paid { background: var(--coral-deep, #f2845c); }
+.budget-bar .is-over, .budget-mini .is-over { background: var(--warn); }
+.budget-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.budget-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
+.budget-list { display: grid; grid-template-columns: max-content minmax(32px, 1fr) max-content; padding: 4px 0; }
+.budget-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; gap: 10px; padding: 10px 16px; }
+.budget-row + .budget-row { border-top: 1.5px solid var(--line); }
+.budget-mini { position: relative; height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, white); }
+.budget-mini i { position: absolute; inset: 0 auto 0 0; }
+.budget-amount { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 14px; white-space: nowrap; }
+.budget-amount span { color: var(--muted); }
+.budget-est { width: 4.6em; min-height: 32px !important; padding: 2px 2px !important; border-color: transparent !important; border-bottom: 2px dashed var(--line) !important; border-radius: 4px !important; background: transparent !important; color: var(--muted) !important; font-size: 16px; text-align: right; }
+.budget-est:focus { border-color: var(--ink) !important; background: #fff !important; color: var(--ink) !important; }
+
+.route-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.route-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.route-legend-dot { display: inline-grid; font-style: normal; font-weight: 900; place-items: center; width: 18px; height: 18px; border-radius: 9px; color: #fff; font-size: 11px; }

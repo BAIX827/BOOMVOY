@@ -63,7 +63,7 @@ export default function CalendarPage() {
     <h1 className="k-title">{t('cal.title')}</h1>
 
     <section className="k-card k-cal-card" aria-labelledby="cal-events">
-      <div className="k-cal-head"><span className="k-cal-icon bg-sky" aria-hidden="true">📅</span><div><h2 id="cal-events">{t('cal.events')}</h2><p className="k-sub">{t('cal.eventsHint')}</p></div></div>
+      <div className="k-cal-head"><span className="k-cal-icon bg-sky" aria-hidden="true">📅</span><h2 id="cal-events">{t('cal.events')}</h2></div>
 
       <label className="k-brief-q" htmlFor="cal-scope">{t('cal.scope')}</label>
       <select id="cal-scope" className="field" value={scope} onChange={(event) => setScope(event.target.value)}>
@@ -84,7 +84,7 @@ export default function CalendarPage() {
     </section>
 
     <section className="k-card k-cal-card" aria-labelledby="cal-reminders">
-      <div className="k-cal-head"><span className="k-cal-icon bg-mint" aria-hidden="true">☑️</span><div><h2 id="cal-reminders">{t('cal.reminders')}</h2><p className="k-sub">{t('cal.remindersHint')}</p></div></div>
+      <div className="k-cal-head"><span className="k-cal-icon bg-mint" aria-hidden="true">☑️</span><h2 id="cal-reminders">{t('cal.reminders')}</h2></div>
       {reminders.length ? <ul className="k-cal-list">
         {reminders.map((item) => {
           const on = !skip.has(item.uid)

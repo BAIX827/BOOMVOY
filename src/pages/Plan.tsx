@@ -136,10 +136,15 @@ export default function Plan() {
         <ArtTile city={day.city} theme={trip.theme} tone="bg-mint" className="k-card-s k-day-art" eager sizes="140px" />
         <div className="k-day-title">
           <h1 className="k-title">{t('k.day.title', { n: dayNumber, city: day.city })}</h1>
-          <p className="k-sub">{t('k.day.meta', { date: formatDayLong(day.date, locale), stops: places.length })}{dist.km > 0 ? t('k.day.km', { km: dist.km.toFixed(1) }) : ''}</p>
+          <p className="k-sub">
+            {formatDayLong(day.date, locale)} ·{' '}
+            <Link className="k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{day.weather.source === 'placeholder' ? `🌡️ ${t('wx.pending')}` : `${WEATHER[day.weather.condition].icon} ${day.weather.tMin} ~ ${day.weather.tMax}°`}</Link>
+          </p>
+          <p className="k-sub">
+            {t('k.day.stops', { stops: places.length })}{dist.km > 0 ? t('k.day.km', { km: dist.km.toFixed(1) }) : ''}
+          </p>
           {day.stay && <p className="k-sub"><BedDouble size={13} aria-hidden="true" /> {day.stay}</p>}
         </div>
-        <Link className="chip k-day-wx no-underline" to={href('weather')} title={weatherCompact(day.weather, t)}>{day.weather.source === 'placeholder' ? `🌡️ ${t('wx.pending')}` : `${WEATHER[day.weather.condition].icon} ${day.weather.tMin} ~ ${day.weather.tMax}°`}</Link>
       </header>
 
       <div className="k-day-bar">

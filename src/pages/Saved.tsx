@@ -1,4 +1,4 @@
-import { TripButton, TripInput, TripSelect, TripTextarea } from '../TripControls'
+import { TripButton, TripInput, TripSelect, TripTextarea, useTripReadOnly } from '../TripControls'
 import { useState, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp, useTrip } from '../store'
@@ -7,7 +7,7 @@ import type { DecisionStatus, SavedKind, SavedItem } from '../types'
 import ScheduleSaved from '../ScheduleSaved'
 import { Link } from 'react-router-dom'
 import { useTripContext } from '../useTripContext'
-import { Label, Modal, Tone } from '../ui'
+import { Label, Modal, PopMenu, toneBg } from '../ui'
 import { money, safeWebUrl } from '../lib'
 import { kindLabel, statusLabel, useT } from '../i18n'
 import { STATUS } from '../catalog'
@@ -21,6 +21,7 @@ export default function Saved() {
   const trip = useTrip(id)
   const { addSaved, updateSaved, removeSaved, addCompareBoard, updateCompareBoard } = useApp()
   const { t } = useT()
+  const readOnly = useTripReadOnly()
   const [kind, setKind] = useState<SavedKind | 'all'>('all')
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<SavedItem | undefined>()
@@ -51,88 +52,84 @@ export default function Saved() {
       <div className="grid gap-3 md:grid-cols-2">
         {items.map((s) => {
           const safeUrl = safeWebUrl(s.url)
+          const board = trip.compares.find((item) => item.kind === s.kind)
+          const inCompare = trip.compares.some((item) => item.itemIds.includes(s.id))
+          const canSchedule = ['hotel', 'restaurant', 'place', 'activity', 'souvenir'].includes(s.kind)
+          const history = (s.priceHistory || []).filter((h) => Number.isFinite(h.amount))
+          const change = history.length >= 2 ? history[history.length - 1].amount - history[0].amount : 0
           return <article key={s.id} className="paper p-4">
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="text-xs" style={{ color: 'var(--muted)' }}>
-                  {KINDS[s.kind].icon} {kindLabel(t, s.kind)}
-                </div>
+              <div className="min-w-0">
+                <div className="text-xs" style={{ color: 'var(--muted)' }}>{kindLabel(t, s.kind)}</div>
                 <div className="display text-2xl leading-tight">{s.name}</div>
                 {s.subtitle && <div className="text-sm" style={{ color: 'var(--muted)' }}>{s.subtitle}</div>}
               </div>
-              <Tone tone={STATUS[s.status].tone}>{statusLabel(t, s.status)}</Tone>
+              <PopMenu
+                ariaLabel={t('book.changeStatus')}
+                disabled={readOnly}
+                triggerClassName="chip chip-menu"
+                triggerStyle={{ background: toneBg(STATUS[s.status].tone) }}
+                label={<>{statusLabel(t, s.status)} <span aria-hidden="true">▾</span></>}
+                items={(Object.keys(STATUS) as DecisionStatus[]).map((st) => ({ key: st, label: statusLabel(t, st), active: s.status === st, onSelect: () => updateSaved(trip.id, s.id, { status: st }) }))}
+              />
             </div>
-            <div className="mt-3 flex flex-wrap gap-2 text-sm">
-              {s.price && <span className="chip">{money(s.price.amount, s.price.currency)}</span>}
-              {s.rating && <span className="chip">⭐ {s.rating}</span>}
-              {s.watchTarget && s.price && (
-                <span className="chip">{t('saved.watch', { price: money(s.watchTarget, s.price.currency) })}</span>
-              )}
-            </div>
-            {s.pros && s.pros.length > 0 && (
-              <ul className="mt-3 space-y-1 text-sm">
-                {s.pros.map((p) => (
-                  <li key={p}>👍 {p}</li>
-                ))}
-              </ul>
+            {(s.price || s.rating || history.length >= 2) && (
+              <div className="price-trend">
+                {s.price && <span className="price-trend-now">{money(s.price.amount, s.price.currency)}</span>}
+                {history.length >= 2 && <PriceSpark values={history.map((h) => h.amount)} label={t('saved.price', { history: history.map((h) => `${h.date.slice(5)} ${h.amount}`).join(' → ') })} />}
+                <span className="price-trend-note">
+                  {[
+                    change ? `${change < 0 ? '↓' : '↑'} ${money(Math.abs(change), s.price?.currency || trip.homeCurrency)}` : '',
+                    s.watchTarget && s.price ? t('saved.watch', { price: money(s.watchTarget, s.price.currency) }) : '',
+                    s.rating ? `⭐ ${s.rating}` : '',
+                  ].filter(Boolean).join(' · ')}
+                </span>
+              </div>
             )}
-            {s.cons && s.cons.length > 0 && (
-              <ul className="mt-1 space-y-1 text-sm">
-                {s.cons.map((p) => (
-                  <li key={p}>👎 {p}</li>
-                ))}
-              </ul>
+            {((s.pros && s.pros.length > 0) || (s.cons && s.cons.length > 0)) && (
+              <div className="saved-pros">
+                <div>
+                  <div className="saved-pros-head" style={{ color: 'var(--good)' }}>{t('saved.prosHead')}</div>
+                  {(s.pros || []).map((p) => <div key={p}>{p}</div>)}
+                </div>
+                <div>
+                  <div className="saved-pros-head" style={{ color: 'var(--warn)' }}>{t('saved.consHead')}</div>
+                  {(s.cons || []).map((p) => <div key={p}>{p}</div>)}
+                </div>
+              </div>
             )}
             {s.status === 'rejected' && s.rejectReason && (
               <p className="mt-2 text-sm" style={{ color: 'var(--muted)' }}>
                 {t('saved.reject', { reason: s.rejectReason })}
               </p>
             )}
-            {s.notes && <p className="mt-2 text-sm">{s.notes}</p>}
-            {s.priceHistory && s.priceHistory.length > 0 && (
-              <p className="mt-2 text-xs" style={{ color: 'var(--muted)' }}>
-                {t('saved.price', { history: s.priceHistory.map((h) => `${h.date.slice(5)} ${h.amount}`).join(' → ') })}
-              </p>
-            )}
-            <div className="mt-3 flex flex-wrap gap-1">
-              {(Object.keys(STATUS) as DecisionStatus[]).map((st) => (
-                <TripButton
-                  key={st}
-                  className={s.status === st ? 'btn px-2 py-1 text-xs' : 'btn btn-ghost px-2 py-1 text-xs'}
-                  onClick={() => updateSaved(trip.id, s.id, { status: st })}
-                >
-                  {statusLabel(t, st)}
-                </TripButton>
-              ))}
-            </div>
-            {safeUrl && (
-              <a className="mt-3 inline-block text-sm" href={safeUrl} target="_blank" rel="noreferrer">
-                {t('saved.open')}
-              </a>
-            )}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {['hotel', 'restaurant', 'place', 'activity', 'souvenir'].includes(s.kind) && <TripButton className="btn px-3 py-2 text-sm" onClick={() => setScheduling(s)}>{t('journey.schedule')}</TripButton>}
-              {(() => {
-                const board = trip.compares.find((item) => item.kind === s.kind)
-                const added = !!board?.itemIds.includes(s.id)
-                return (
-                  <TripButton
-                    className="btn btn-soft px-3 py-1 text-xs"
-                    disabled={added}
+            {s.notes && <p className="mt-3 text-sm" style={{ color: 'var(--muted)' }}>{s.notes}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {inCompare
+                ? <Link className="btn px-4 py-1 text-sm no-underline" to={href('compare')}>{t('trip.compare')} →</Link>
+                : <TripButton
+                    className="btn px-4 py-1 text-sm"
                     onClick={() => {
                       if (board) updateCompareBoard(trip.id, board.id, { itemIds: [...board.itemIds, s.id] })
                       else addCompareBoard(trip.id, { kind: s.kind, title: t('compare.autoTitle', { kind: kindLabel(t, s.kind) }), itemIds: [s.id] })
                     }}
                   >
-                    {added ? t('saved.inCompare') : t('saved.addCompare')}
-                  </TripButton>
-                )
-              })()}
-              {trip.compares.some((board) => board.itemIds.includes(s.id)) && <Link className="btn btn-ghost px-3 py-1 text-xs no-underline" to={href('compare')}>{t('trip.compare')} →</Link>}
-              <TripButton className="btn btn-ghost px-3 py-1 text-xs" onClick={() => { setEditing(s); setOpen(true) }}>{t('saved.edit')}</TripButton>
-              <TripButton className="btn btn-ghost px-3 py-1 text-xs" onClick={() => removeSaved(trip.id, s.id)}>
-                {t('saved.delete')}
-              </TripButton>
+                    {t('saved.addCompare')}
+                  </TripButton>}
+              {safeUrl && <a className="text-sm" href={safeUrl} target="_blank" rel="noreferrer">{t('saved.open')}</a>}
+              <span className="ml-auto">
+                <PopMenu
+                  ariaLabel={t('book.moreActions')}
+                  disabled={readOnly}
+                  triggerClassName="btn btn-ghost btn-more"
+                  label="···"
+                  items={[
+                    ...(canSchedule ? [{ key: 'schedule', label: t('journey.schedule'), onSelect: () => setScheduling(s) }] : []),
+                    { key: 'edit', label: t('saved.edit'), onSelect: () => { setEditing(s); setOpen(true) } },
+                    { key: 'delete', label: t('saved.delete'), danger: true, onSelect: () => removeSaved(trip.id, s.id) },
+                  ]}
+                />
+              </span>
             </div>
           </article>
         })}
@@ -235,5 +232,20 @@ export function SavedEditor({
         </TripButton>
       </div>
     </Modal>
+  )
+}
+
+function PriceSpark({ values, label }: { values: number[]; label: string }) {
+  const w = 86, h = 26, pad = 4
+  const min = Math.min(...values), max = Math.max(...values)
+  const span = max - min || 1
+  const pts = values.map((v, i) => [pad + (i * (w - pad * 2)) / (values.length - 1), pad + ((max - v) * (h - pad * 2)) / span])
+  const last = pts[pts.length - 1]
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
+      <title>{label}</title>
+      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="var(--coral-deep)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={last[0]} cy={last[1]} r="3.5" fill="var(--coral-deep)" />
+    </svg>
   )
 }

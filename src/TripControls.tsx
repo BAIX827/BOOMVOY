@@ -10,3 +10,4 @@ export function TripButton(props: ButtonHTMLAttributes<HTMLButtonElement> & { 'd
 export function TripInput(props: InputHTMLAttributes<HTMLInputElement>) { const session = useAccess(); return <input {...props} disabled={props.disabled || session?.role === 'viewer'} /> }
 export function TripSelect(props: SelectHTMLAttributes<HTMLSelectElement>) { const session = useAccess(); return <select {...props} disabled={props.disabled || session?.role === 'viewer'} /> }
 export function TripTextarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) { const session = useAccess(); return <textarea {...props} readOnly={props.readOnly || session?.role === 'viewer'} /> }
+export function useTripReadOnly() { const session = useAccess(); return session?.role === 'viewer' }

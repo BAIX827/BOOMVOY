@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cls } from './lib'
 import { useT } from './i18n'
@@ -155,9 +155,8 @@ export function CoverArt({ kind, title, polaroid }: { kind: string; title: strin
   )
 }
 
-export function Tone({ tone, children }: { tone: string; children: ReactNode }) {
-  const bg =
-    tone === 'good'
+export function toneBg(tone: string) {
+  return tone === 'good'
       ? 'color-mix(in srgb, var(--good) 18%, white)'
       : tone === 'warn'
         ? 'color-mix(in srgb, var(--warn) 18%, white)'
@@ -166,8 +165,11 @@ export function Tone({ tone, children }: { tone: string; children: ReactNode }) 
           : tone === 'info'
             ? 'color-mix(in srgb, var(--accent-2) 28%, white)'
             : 'var(--bg-2)'
+}
+
+export function Tone({ tone, children }: { tone: string; children: ReactNode }) {
   return (
-    <span className="chip" style={{ background: bg }}>
+    <span className="chip" style={{ background: toneBg(tone) }}>
       {children}
     </span>
   )
@@ -203,6 +205,48 @@ export function LangSwitch({ compact }: { compact?: boolean }) {
           {id === 'zh' ? t('profile.zh') : t('profile.en')}
         </button>
       ))}
+    </div>
+  )
+}
+
+export type PopMenuItem = { key: string; label: ReactNode; onSelect?: () => void; href?: string; active?: boolean; disabled?: boolean; danger?: boolean }
+
+/** Small dropdown used to fold secondary actions (status choices, ··· menus) behind one button. */
+export function PopMenu({ label, items, triggerClassName, triggerStyle, ariaLabel, disabled }: {
+  label: ReactNode
+  items: PopMenuItem[]
+  triggerClassName?: string
+  triggerStyle?: CSSProperties
+  ariaLabel?: string
+  disabled?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const menuId = useId()
+  useEffect(() => {
+    if (!open) return
+    const onDown = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false) }
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [open])
+  return (
+    <div className="pop-menu" ref={rootRef}>
+      <button type="button" className={triggerClassName} style={triggerStyle} aria-label={ariaLabel} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} disabled={disabled} onClick={() => setOpen((value) => !value)}>
+        {label}
+      </button>
+      {open && (
+        <div className="pop-menu-list" role="menu" id={menuId}>
+          {items.map((item) => item.href ? (
+            <a key={item.key} role="menuitem" className="pop-menu-item" href={item.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>{item.label}</a>
+          ) : (
+            <button key={item.key} type="button" role="menuitemradio" aria-checked={!!item.active} disabled={item.disabled} className={cls('pop-menu-item', item.active && 'is-active', item.danger && 'is-danger')} onClick={() => { setOpen(false); item.onSelect?.() }}>
+              {item.label}{item.active ? <span aria-hidden="true">✓</span> : null}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

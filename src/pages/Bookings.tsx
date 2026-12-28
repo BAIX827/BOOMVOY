@@ -5,7 +5,8 @@ import { useParams } from 'react-router-dom'
 import { useApp, useTrip } from '../store'
 import { BOOKING_STATUS, KINDS } from '../catalog'
 import type { BookingStatus, SavedKind } from '../types'
-import { Label, Modal, Tone } from '../ui'
+import { Label, Modal, PopMenu, Tone, toneBg } from '../ui'
+import { useTripReadOnly } from '../TripControls'
 import { formatDay, money, safeWebUrl, toISODate } from '../lib'
 import BookingSearch from '../BookingSearch'
 import { bookingStatusLabel, kindLabel, useT } from '../i18n'
@@ -37,6 +38,7 @@ export default function Bookings() {
   const { t, locale } = useT()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Booking | undefined>()
+  const readOnly = useTripReadOnly()
   if (!trip) return null
 
   const groups = Object.keys(KINDS) as SavedKind[]
@@ -73,70 +75,78 @@ export default function Bookings() {
                 {items.map((b) => {
                   const safeUrl = safeWebUrl(b.url)
                   const expenseCost = b.cost && validAmount(b.cost.amount) && b.cost.currency.length <= 12 ? b.cost : undefined
+                  const linked = trip.expenses.some((expense) => expense.bookingId === b.id)
+                  const canSync = b.status === 'paid' && !!expenseCost && b.name.length <= MAX_TEXT_LENGTH && !linked
+                  const route = splitRoute(b.name)
+                  const when = b.date ? formatDay(b.date, locale) + (b.kind === 'hotel' && b.checkout ? ` → ${formatDay(b.checkout, locale)}` : '') : t('book.dateTbd')
+                  const setStatus = (st: BookingStatus) => {
+                    const needsRate = b.cost && b.cost.currency !== trip.homeCurrency && b.homeAmount == null && b.exchangeRate == null
+                    if (needsRate && (st === 'booked' || st === 'paid')) {
+                      setEditing({ ...b, status: st })
+                      setOpen(true)
+                    } else updateBooking(trip.id, b.id, { status: st })
+                  }
+                  const syncExpense = () => {
+                    if (!expenseCost) return
+                    addExpense(trip.id, {
+                      title: b.name,
+                      amount: expenseCost.amount,
+                      currency: expenseCost.currency,
+                      homeAmount: validAmount(b.homeAmount) ? b.homeAmount : expenseCost.currency === trip.homeCurrency ? expenseCost.amount : undefined,
+                      exchangeRate: validExchangeRate(b.exchangeRate) ? b.exchangeRate : undefined,
+                      category: bookingBudgetCategory(b.kind),
+                      date: validDate(b.date) ? b.date! : toISODate(new Date()),
+                      paidBy: trip.members.find((member) => member.id === 'me')?.id || trip.members[0]?.id || '',
+                      split: 'equal',
+                      excluded: [],
+                      status: 'paid',
+                      notes: b.notes && b.notes.length <= MAX_TEXT_LENGTH ? b.notes : undefined,
+                      bookingId: b.id,
+                    })
+                  }
                   return <div key={b.id} className="ticket p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="font-medium">{b.name}</div>
-                        {b.date && (b.date < trip.startDate || b.date > trip.endDate || b.checkout && b.checkout > trip.endDate) && <p className="mt-1 text-sm">{t('settings.bookingOutside')}</p>}
-                        <div className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-                          {b.date ? formatDay(b.date, locale) : t('book.dateTbd')}
-                          {b.kind === 'hotel' && b.checkout ? ` → ${formatDay(b.checkout, locale)}` : ''}
-                          {b.confirmation ? ` · ${b.confirmation}` : ''}
-                          {b.cost ? ` · ${money(b.cost.amount, b.cost.currency)}` : ''}
-                        </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 text-sm" style={{ color: 'var(--muted)' }}>
+                        {[route?.lead, when].filter(Boolean).join(' · ')}
                       </div>
-                      <Tone tone={BOOKING_STATUS[b.status].tone}>{bookingStatusLabel(t, b.status)}</Tone>
+                      <PopMenu
+                        ariaLabel={t('book.changeStatus')}
+                        disabled={readOnly}
+                        triggerClassName="chip chip-menu"
+                        triggerStyle={{ background: toneBg(BOOKING_STATUS[b.status].tone) }}
+                        label={<>{bookingStatusLabel(t, b.status)} <span aria-hidden="true">▾</span></>}
+                        items={(Object.keys(BOOKING_STATUS) as BookingStatus[]).map((st) => ({ key: st, label: bookingStatusLabel(t, st), active: b.status === st, onSelect: () => setStatus(st) }))}
+                      />
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-1">
-                      {(Object.keys(BOOKING_STATUS) as BookingStatus[]).map((st) => (
-                        <TripButton
-                          key={st}
-                          className={b.status === st ? 'btn px-2 py-1 text-xs' : 'btn btn-ghost px-2 py-1 text-xs'}
-                          onClick={() => {
-                            const needsRate = b.cost && b.cost.currency !== trip.homeCurrency && b.homeAmount == null && b.exchangeRate == null
-                            if (needsRate && (st === 'booked' || st === 'paid')) {
-                              setEditing({ ...b, status: st })
-                              setOpen(true)
-                            } else updateBooking(trip.id, b.id, { status: st })
-                          }}
-                        >
-                          {bookingStatusLabel(t, st)}
-                        </TripButton>
-                      ))}
-                      {safeUrl && (
-                        <a className="btn btn-soft px-2 py-1 text-xs no-underline" href={safeUrl} target="_blank" rel="noreferrer">
-                          {t('book.openSite')}
-                        </a>
-                      )}
-                      <TripButton className="btn btn-ghost px-2 py-1 text-xs" onClick={() => { setEditing(b); setOpen(true) }}>
-                        {t('book.edit')}
-                      </TripButton>
-                      {b.status === 'paid' && expenseCost && b.name.length <= MAX_TEXT_LENGTH && !trip.expenses.some((expense) => expense.bookingId === b.id) && (
-                        <TripButton
-                          className="btn btn-soft px-2 py-1 text-xs"
-                          onClick={() => addExpense(trip.id, {
-                            title: b.name,
-                            amount: expenseCost.amount,
-                            currency: expenseCost.currency,
-                            homeAmount: validAmount(b.homeAmount) ? b.homeAmount : expenseCost.currency === trip.homeCurrency ? expenseCost.amount : undefined,
-                            exchangeRate: validExchangeRate(b.exchangeRate) ? b.exchangeRate : undefined,
-                            category: bookingBudgetCategory(b.kind),
-                            date: validDate(b.date) ? b.date! : toISODate(new Date()),
-                            paidBy: trip.members.find((member) => member.id === 'me')?.id || trip.members[0]?.id || '',
-                            split: 'equal',
-                            excluded: [],
-                            status: 'paid',
-                            notes: b.notes && b.notes.length <= MAX_TEXT_LENGTH ? b.notes : undefined,
-                            bookingId: b.id,
-                          })}
-                        >
-                          {t('book.toExpense')}
-                        </TripButton>
-                      )}
-                      {trip.expenses.some((expense) => expense.bookingId === b.id) && <Tone tone="good">{t('book.expenseLinked')}</Tone>}
-                      <TripButton className="btn btn-ghost px-2 py-1 text-xs" onClick={() => removeBooking(trip.id, b.id)}>
-                        {t('book.delete')}
-                      </TripButton>
+                    {route
+                      ? <div className="stub-route">{route.from}<span className="stub-arrow" aria-label="→">→</span>{route.to}</div>
+                      : <div className="stub-name">{b.name}</div>}
+                    {b.date && (b.date < trip.startDate || b.date > trip.endDate || b.checkout && b.checkout > trip.endDate) && <p className="mt-1 text-sm">{t('settings.bookingOutside')}</p>}
+                    <div className="stub-tear" aria-hidden="true" />
+                    <div className="stub-foot">
+                      <div className="stub-foot-meta">
+                        {b.confirmation && <div><span>{t('book.confShort')}</span> <b>{b.confirmation}</b></div>}
+                        {b.cost && <b>{money(b.cost.amount, b.cost.currency)}</b>}
+                        {linked && <Tone tone="good">{t('book.expenseLinked')}</Tone>}
+                      </div>
+                      <div className="stub-actions">
+                        {safeUrl && (
+                          <a className="btn btn-soft px-3 py-1 text-xs no-underline" href={safeUrl} target="_blank" rel="noreferrer">
+                            {t('book.openSite')} ↗
+                          </a>
+                        )}
+                        <PopMenu
+                          ariaLabel={t('book.moreActions')}
+                          disabled={readOnly}
+                          triggerClassName="btn btn-ghost btn-more"
+                          label="···"
+                          items={[
+                            { key: 'edit', label: t('book.edit'), onSelect: () => { setEditing(b); setOpen(true) } },
+                            ...(canSync ? [{ key: 'sync', label: t('book.toExpense'), onSelect: syncExpense }] : []),
+                            { key: 'delete', label: t('book.delete'), danger: true, onSelect: () => removeBooking(trip.id, b.id) },
+                          ]}
+                        />
+                      </div>
                     </div>
                     {b.notes && <p className="mt-2 text-sm" style={{ color: 'var(--muted)' }}>{b.notes}</p>}
                   </div>
@@ -273,4 +283,12 @@ function AddBooking({
       </div>
     </Modal>
   )
+}
+
+/** "JQ23 MEL → HND" → lead "JQ23", from MEL, to HND, so the ticket can show the route in large type. */
+function splitRoute(name: string) {
+  const match = name.match(/^(.*?)\s*\b([A-Z]{3})\s*(?:→|->|–|-)\s*([A-Z]{3})\b\s*(.*)$/)
+  if (!match) return undefined
+  const lead = [match[1], match[4]].map((part) => part.trim()).filter(Boolean).join(' ')
+  return { lead, from: match[2], to: match[3] }
 }

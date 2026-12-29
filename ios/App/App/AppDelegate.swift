@@ -105,6 +105,7 @@ final class AppleSignIn: NSObject, WKScriptMessageHandler, ASAuthorizationContro
 final class BoomVoyController: CAPBridgeViewController {
     private var account: AppleSignIn?
     private var calendar: TripCalendar?
+    private var printer: PagePrinter?
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         guard let web = webView else { return }
@@ -116,6 +117,42 @@ final class BoomVoyController: CAPBridgeViewController {
         let calendar = TripCalendar(web: web)
         self.calendar = calendar
         web.configuration.userContentController.add(calendar, name: TripCalendar.handlerName)
+        let printer = PagePrinter(web: web)
+        self.printer = printer
+        web.configuration.userContentController.add(printer, name: PagePrinter.handlerName)
+    }
+}
+
+/// 分享页的「打印」. WKWebView ignores `window.print()`, so the page (src/printPage.ts) sends
+/// `webkit.messageHandlers.print.postMessage({ title })` and the system print panel (AirPrint / save as PDF) opens here.
+final class PagePrinter: NSObject, WKScriptMessageHandler {
+    static let handlerName = "print"
+    private weak var web: WKWebView?
+
+    init(web: WKWebView) {
+        self.web = web
+        super.init()
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == "capacitor",
+              message.frameInfo.securityOrigin.host == "localhost", let web, UIPrintInteractionController.isPrintingAvailable else { return }
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = String((((message.body as? [String: Any])?["title"] as? String) ?? "BoomVoy").prefix(80))
+        let panel = UIPrintInteractionController.shared
+        panel.printInfo = info
+        let formatter = web.viewPrintFormatter()
+        formatter.perPageContentInsets = UIEdgeInsets(top: 28, left: 28, bottom: 28, right: 28)
+        let renderer = UIPrintPageRenderer()
+        renderer.addPrintFormatter(formatter, startingAtPageAt: 0)
+        panel.printPageRenderer = renderer
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // iPad shows the panel as a popover, so it needs a place to point at: the top right, where the button is.
+            panel.present(from: CGRect(x: web.bounds.maxX - 180, y: web.safeAreaInsets.top + 60, width: 1, height: 1), in: web, animated: true)
+        } else {
+            panel.present(animated: true)
+        }
     }
 }
 

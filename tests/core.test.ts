@@ -42,7 +42,7 @@ function tripFixture(): Trip {
       { id: 'hotel', name: '住宿', estimated: 500, booked: 1, paid: 1 },
     ],
     expenses: [
-      { id: 'ex1', title: 'Flight', amount: 500, currency: 'USD', homeAmount: 750, exchangeRate: 1.5, category: '机票', date: '2026-09-01', paidBy: 'a', split: 'equal', excluded: [], status: 'paid' },
+      { id: 'ex1', bookingId: 'bk1', title: 'Flight', amount: 500, currency: 'USD', homeAmount: 750, exchangeRate: 1.5, category: '机票', date: '2026-09-01', paidBy: 'a', split: 'equal', excluded: [], status: 'paid' },
     ],
     gifts: [],
     notes: '',

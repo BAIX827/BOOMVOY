@@ -104,12 +104,20 @@ export function dayDistance(places: PlaceStop[]) {
   return { km, minutes }
 }
 
+/** Tickets marked paid count as spent. Once one is synced to the ledger its expense counts instead, so nothing is added twice. */
+function paidOutsideLedger(trip: Trip, category?: string) {
+  const synced = new Set(trip.expenses.map((expense) => expense.bookingId).filter(Boolean))
+  return trip.bookings
+    .filter((booking) => booking.status === 'paid' && !synced.has(booking.id) && (!category || bookingBudgetCategory(booking.kind) === category))
+    .reduce((sum, booking) => sum + (bookingHomeAmount(trip, booking) || 0), 0)
+}
+
 export function budgetTotals(trip: Trip) {
   const estimated = trip.budget.reduce((sum, category) => sum + category.estimated, 0)
   const booked = trip.bookings
     .filter((booking) => booking.status === 'booked' || booking.status === 'paid')
     .reduce((sum, booking) => sum + (bookingHomeAmount(trip, booking) || 0), 0)
-  const paid = trip.expenses.reduce((sum, expense) => sum + expenseHomeAmount(trip, expense), 0)
+  const paid = trip.expenses.reduce((sum, expense) => sum + expenseHomeAmount(trip, expense), 0) + paidOutsideLedger(trip)
   return { estimated, booked, paid }
 }
 
@@ -142,7 +150,7 @@ export function budgetCategoryActuals(trip: Trip, category: string) {
     .reduce((sum, booking) => sum + (bookingHomeAmount(trip, booking) || 0), 0)
   const paid = trip.expenses
     .filter((expense) => expense.category === category)
-    .reduce((sum, expense) => sum + expenseHomeAmount(trip, expense), 0)
+    .reduce((sum, expense) => sum + expenseHomeAmount(trip, expense), 0) + paidOutsideLedger(trip, category)
   return { booked, paid }
 }
 

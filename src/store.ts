@@ -132,6 +132,21 @@ function sampleSavedCity(item: Trip['saved'][number]) {
   return city && item.kind === 'hotel' && !item.meta?.city ? { ...item, meta: { ...item.meta, city } } : item
 }
 
+// The sample's expenses predate paid tickets counting in the budget; tie them to their tickets so they are not counted twice (12-29).
+const SAMPLE_EXPENSE_LINK: Record<string, { booking: string; from: number; amount: number }> = {
+  'ex-1': { booking: 'bk-1', from: 1258, amount: 629 },
+  'ex-2': { booking: 'bk-3', from: 804, amount: 804 },
+  'ex-3': { booking: 'bk-6', from: 36, amount: 36 },
+}
+
+export function linkSampleExpenses(trip: Trip): Trip['expenses'] {
+  return trip.expenses.map((expense) => {
+    const link = SAMPLE_EXPENSE_LINK[expense.id]
+    if (!link || expense.bookingId || expense.amount !== link.from || !trip.bookings.some((booking) => booking.id === link.booking)) return expense
+    return { ...expense, bookingId: link.booking, amount: link.amount }
+  })
+}
+
 function migratePersisted(state: unknown) {
   const stored = state as Partial<AppState>
   const safeProfile = stored.profile && typeof stored.profile === 'object' ? { ...stored.profile as unknown as Record<string, unknown> } : {}
@@ -145,7 +160,7 @@ function migratePersisted(state: unknown) {
       .filter((trip) => trip.id !== 'template-bali')
       .map((trip) =>
         trip.id === 'template-gor' && trip.template ? localizeSample(oceanRoadTrip(), locale) : trip.id === 'japan-2026'
-          ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa'), bookings: trip.bookings.map(sampleHotelCheckout), saved: trip.saved.map(sampleSavedCity) }
+          ? { ...trip, compares: trip.compares.filter((board) => board.id !== 'cmp-hotel-osa'), bookings: trip.bookings.map(sampleHotelCheckout), saved: trip.saved.map(sampleSavedCity), expenses: linkSampleExpenses(trip) }
           : trip,
       ),
   }
@@ -550,7 +565,7 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'boomvoy-v1',
-      version: 6,
+      version: 7,
       storage: createJSONStorage(() => localStorage),
       migrate: migratePersisted,
     },

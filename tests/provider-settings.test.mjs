@@ -31,6 +31,7 @@ async function start(options = {}) {
     rateLimit: 1000, fetchImpl: async () => { throw new Error('unexpected provider call') }, ...options })
   servers.push(server)
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  server.unref() // an open server must not stop the runner from reaching its after() hooks
   return { server, base: `http://127.0.0.1:${server.address().port}` }
 }
 after(async () => {

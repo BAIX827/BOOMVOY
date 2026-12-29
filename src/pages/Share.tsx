@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, Users } from 'lucide-react'
+import { printPage } from '../printPage'
 import { saveFile } from '../saveFile'
 import { itineraryExport } from '../tripExport'
 import { tripHref } from '../journey'
@@ -32,7 +33,7 @@ export default function Share() {
         <div className="share-controls flex items-center justify-between gap-3">
           <Link className="share-back" to={tripHref(trip.id)}>{t('share.back')}</Link>
           <div className="flex gap-2">
-            <button className="btn btn-ghost" onClick={() => window.print()}>{t('journey.printTrip')}</button>
+            <button className="btn btn-ghost" onClick={() => printPage(trip.name)}>{t('journey.printTrip')}</button>
             <button className="btn btn-accent" onClick={exportTrip}>{t('journey.exportTrip')}</button>
           </div>
         </div>

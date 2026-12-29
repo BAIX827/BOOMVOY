@@ -873,8 +873,9 @@ export function japanTrip(): Trip {
     expenses: [
       {
         id: 'ex-1',
+        bookingId: 'bk-1',
         title: '去程机票',
-        amount: 1258,
+        amount: 629,
         currency: 'AUD',
         category: '机票',
         date: '2026-06-21',
@@ -885,6 +886,7 @@ export function japanTrip(): Trip {
       },
       {
         id: 'ex-2',
+        bookingId: 'bk-3',
         title: '新宿酒店',
         amount: 804,
         currency: 'AUD',
@@ -897,6 +899,7 @@ export function japanTrip(): Trip {
       },
       {
         id: 'ex-3',
+        bookingId: 'bk-6',
         title: 'Shibuya Sky 门票',
         amount: 36,
         currency: 'AUD',

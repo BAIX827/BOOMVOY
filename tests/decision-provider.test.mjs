@@ -21,6 +21,7 @@ async function start(options = {}) {
   const server = createDecisionServer({ apiKey: 'fake-test-key', fetchImpl: async () => json({ places: [place] }), ...options })
   servers.push(server)
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  server.unref() // an open server must not stop the runner from reaching its after() hooks
   return `http://127.0.0.1:${server.address().port}`
 }
 after(async () => {
